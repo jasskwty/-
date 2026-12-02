@@ -1,0 +1,21 @@
+# إعداد Render لحاسبة حلم الغد (يقراه Render لحاله عن طريق Blueprint)
+services:
+  - type: web
+    name: helm-algad-gpa
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: helm-algad-gpa
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD
+        generateValue: true
