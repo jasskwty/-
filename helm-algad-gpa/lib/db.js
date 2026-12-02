@@ -50,6 +50,11 @@ const SCHEMA = `
     id BIGSERIAL PRIMARY KEY, ts BIGINT NOT NULL, role TEXT NOT NULL, action TEXT NOT NULL,
     ok BOOLEAN NOT NULL DEFAULT TRUE, ip TEXT, device TEXT, detail TEXT);
   CREATE INDEX IF NOT EXISTS admin_events_ts ON admin_events(ts);
+  -- الطالب يعدّل درجاته أكثر من مرة: الإحصائيات تاخذ آخر نتيجة لكل طالب في كل صف بس
+  CREATE INDEX IF NOT EXISTS calcs_latest ON calcs(visitor, track, ts DESC);
+  CREATE INDEX IF NOT EXISTS calc_scores_calc ON calc_scores(calc_id);
+  CREATE OR REPLACE VIEW latest_calcs AS
+    SELECT DISTINCT ON (visitor, track) * FROM calcs ORDER BY visitor, track, ts DESC, id DESC;
 `;
 
 // الجداول تنسوى لحالها أول مرة
@@ -146,25 +151,25 @@ export async function stats() {
   const since14 = kwDay(Date.now() - 13 * 864e5);
 
   const [
-    [{ total_calcs }], [{ today_visitors }], [{ all_visitors }], [{ clickers }], topTrack,
+    [{ total_calcs, total_ops }], [{ today_visitors }], [{ all_visitors }], [{ clickers }], topTrack,
     subjects, byTrack, byStudy, [bands], letters, [avg], clickRows, hourRows, days,
   ] = await Promise.all([
-    sql`SELECT COUNT(*)::int total_calcs FROM calcs`,
+    sql`SELECT (SELECT COUNT(*) FROM latest_calcs)::int total_calcs, (SELECT COUNT(*) FROM calcs)::int total_ops`,
     sql`SELECT COUNT(DISTINCT visitor)::int today_visitors FROM visits WHERE day = ${today}`,
     sql`SELECT COUNT(DISTINCT visitor)::int all_visitors FROM visits`,
     sql`SELECT COUNT(DISTINCT visitor)::int clickers FROM clicks WHERE target IN ${sql(CONTACT_TARGETS)}`,
-    sql`SELECT track, COUNT(*)::int n FROM calcs GROUP BY track ORDER BY n DESC LIMIT 1`,
-    sql`SELECT name, ROUND(AVG(score)::numeric, 1)::float avg, COUNT(*)::int n FROM calc_scores GROUP BY name ORDER BY avg ASC`,
-    sql`SELECT track, COUNT(*)::int n FROM calcs GROUP BY track ORDER BY n DESC`,
-    sql`SELECT study, COUNT(*)::int n FROM calcs GROUP BY study ORDER BY n DESC`,
+    sql`SELECT track, COUNT(*)::int n FROM latest_calcs GROUP BY track ORDER BY n DESC LIMIT 1`,
+    sql`SELECT s.name, ROUND(AVG(s.score)::numeric, 1)::float avg, COUNT(*)::int n FROM calc_scores s JOIN latest_calcs c ON c.id = s.calc_id GROUP BY s.name ORDER BY avg ASC`,
+    sql`SELECT track, COUNT(*)::int n FROM latest_calcs GROUP BY track ORDER BY n DESC`,
+    sql`SELECT study, COUNT(*)::int n FROM latest_calcs GROUP BY study ORDER BY n DESC`,
     sql`SELECT
         COUNT(*) FILTER (WHERE percent >= 90)::int top,
         COUNT(*) FILTER (WHERE percent >= 70 AND percent < 90)::int mid,
         COUNT(*) FILTER (WHERE percent >= 60 AND percent < 70)::int low,
         COUNT(*) FILTER (WHERE percent < 60)::int fail
-      FROM calcs`,
-    sql`SELECT letter, COUNT(*)::int n FROM calcs GROUP BY letter`,
-    sql`SELECT ROUND(AVG(percent)::numeric, 2)::float percent, ROUND(AVG(gpa)::numeric, 2)::float gpa FROM calcs`,
+      FROM latest_calcs`,
+    sql`SELECT letter, COUNT(*)::int n FROM latest_calcs GROUP BY letter`,
+    sql`SELECT ROUND(AVG(percent)::numeric, 2)::float percent, ROUND(AVG(gpa)::numeric, 2)::float gpa FROM latest_calcs`,
     sql`SELECT target, COUNT(*)::int n FROM clicks GROUP BY target`,
     sql`SELECT hour, COUNT(*)::int n FROM (
         SELECT hour FROM visits UNION ALL SELECT hour FROM calcs UNION ALL SELECT hour FROM clicks) h GROUP BY hour`,
@@ -174,6 +179,7 @@ export async function stats() {
   return {
     kpis: {
       totalCalcs: total_calcs,
+      totalOps: total_ops,
       visitorsToday: today_visitors,
       visitorsAll: all_visitors,
       clickRate: all_visitors ? clickers / all_visitors : 0,
@@ -241,9 +247,9 @@ export async function ownerStats() {
     sql`SELECT day, COUNT(*)::int n FROM clicks WHERE day >= ${since30} GROUP BY day`,
     sql`SELECT ts, track, study, ROUND(percent::numeric, 2)::float percent, ROUND(gpa::numeric, 2)::float gpa, letter
         FROM calcs ORDER BY ts DESC LIMIT 60`,
-    sql`SELECT LEAST(FLOOR(percent / 5) * 5, 95)::int bucket, COUNT(*)::int n FROM calcs GROUP BY bucket ORDER BY bucket`,
+    sql`SELECT LEAST(FLOOR(percent / 5) * 5, 95)::int bucket, COUNT(*)::int n FROM latest_calcs GROUP BY bucket ORDER BY bucket`,
     sql`SELECT c.track, s.name, ROUND(AVG(s.score)::numeric, 1)::float avg, COUNT(*)::int n
-        FROM calc_scores s JOIN calcs c ON c.id = s.calc_id GROUP BY c.track, s.name ORDER BY c.track, avg`,
+        FROM calc_scores s JOIN latest_calcs c ON c.id = s.calc_id GROUP BY c.track, s.name ORDER BY c.track, avg`,
     sql`SELECT COALESCE(device, 'غير معروف') device, COUNT(DISTINCT visitor)::int n FROM visits GROUP BY 1 ORDER BY n DESC`,
     sql`SELECT ts, role, action, ok, ip, device, detail FROM admin_events ORDER BY ts DESC LIMIT 200`,
     sql`SELECT role, created, last_seen, ip, device, expires FROM sessions WHERE expires > ${now} ORDER BY last_seen DESC NULLS LAST`,
@@ -288,7 +294,7 @@ export function ownerCsv(s) {
   const add = (...r) => rows.push(r);
   const k = s.kpis;
   add('الملخص', 'إجمالي الزوار', k.visitorsAll); add('الملخص', 'زوار اليوم', k.visitorsToday);
-  add('الملخص', 'العمليات الكاملة', k.totalCalcs); add('الملخص', 'متوسط النسبة', k.avgPercent ?? '');
+  add('الملخص', 'الطلاب اللي حسبوا (آخر نتيجة لكل طالب)', k.totalCalcs); add('الملخص', 'كل مرات الحساب (مع التعديلات)', k.totalOps); add('الملخص', 'متوسط النسبة', k.avgPercent ?? '');
   add('الملخص', 'متوسط GPA', k.avgGpa ?? ''); add('الملخص', 'نسبة النقر على القناة والقروبات %', (k.clickRate * 100).toFixed(1));
   add('القمع', 'زوار', s.funnel.visitors); add('القمع', 'حسبوا معدلهم', s.funnel.calculators);
   add('القمع', 'ضغطوا قناة أو قروب', s.funnel.contacted); add('القمع', 'حفظوا البطاقة', s.funnel.carded);

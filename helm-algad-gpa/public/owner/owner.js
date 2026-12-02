@@ -138,7 +138,7 @@ function render(s) {
   const card = s.clicks.find((c) => c.key === 'card')?.n || 0;
   kpiCards($('#kpis'), [
     ['كل الزوار', nf.format(k.visitorsAll), `زوار اليوم ${nf.format(k.visitorsToday)} · الزيارات ${nf.format(f.visits_total)}`],
-    ['حسبوا معدلهم', nf.format(k.totalCalcs), `${pct(f.calculators, f.visitors)} من الزوار`],
+    ['طلاب حسبوا معدلهم', nf.format(k.totalCalcs), `حسبوا ${nf.format(k.totalOps)} مرة مع التعديلات · ${pct(f.calculators, f.visitors)} من الزوار`],
     ['نسبة النقر', `${(k.clickRate * 100).toFixed(1)}%`, 'ضغطوا القناة أو قروب أو الفاينل'],
     ['كل النقرات', nf.format(f.clicks_total), `منها ${nf.format(card)} بطاقة نتيجة`],
     ['متوسط النسبة', k.avgPercent != null ? `${k.avgPercent}%` : '—', `GPA ${k.avgGpa != null ? k.avgGpa.toFixed(2) : '—'}`],

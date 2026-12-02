@@ -38,4 +38,30 @@ test('الإحصائيات والتقرير على Postgres', { skip: !url && 'D
   assert.equal(await db.sessionValid('tok-1'), false);
 
   await sql.end();
+  globalThis.__helmSql = null;
+  globalThis.__helmReady = null;
+});
+
+test('تعديل الطالب لدرجاته ما يتحسب طالب جديد', { skip: !url && 'DATABASE_URL غير محدد' }, async () => {
+  const db = await import('../lib/db.js');
+  const sql = db.getSql();
+  await db.ready();
+  await sql`TRUNCATE visits, calcs, calc_scores, clicks RESTART IDENTITY`;
+  const subs = activeSubjects('10', '', 'morning');
+  const save = (v, score, ts) => {
+    const scores = Object.fromEntries(subs.map((s) => [s.key, score]));
+    const r = computeResult(subs, scores);
+    return db.recordCalc(v, { track: '10', study: 'morning', percent: r.percent, gpa: r.gpa, letter: r.letter, scores: subs.map((s) => ({ key: s.key, name: s.name, score })) }, ts);
+  };
+  await save('student-aaaa', 60, 1000);
+  await save('student-aaaa', 70, 2000);
+  await save('student-aaaa', 90, 3000); // آخر تعديل
+  await save('student-bbbb', 80, 1500);
+  const s = await db.stats();
+  assert.equal(s.kpis.totalCalcs, 2);
+  assert.equal(s.kpis.totalOps, 4);
+  assert.equal(s.kpis.avgPercent, 85);
+  assert.equal(s.subjects[0].n, 2);
+  await sql.end();
+  globalThis.__helmSql = null;
 });
