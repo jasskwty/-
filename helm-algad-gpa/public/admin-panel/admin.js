@@ -26,7 +26,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
   $('#loginError').textContent = '';
-  const r = await fetch('api/login', {
+  const r = await fetch('/admin-panel/api/login', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user: fd.get('user'), pass: fd.get('pass') }),
   });
@@ -36,11 +36,11 @@ $('#loginForm').addEventListener('submit', async (e) => {
   load();
 });
 $('#logoutBtn').addEventListener('click', async () => {
-  await fetch('api/logout', { method: 'POST' });
+  await fetch('/admin-panel/api/logout', { method: 'POST' });
   showLogin();
 });
 $('#refreshBtn').addEventListener('click', () => load());
-$('#exportBtn').href = 'api/export.csv';
+$('#exportBtn').href = '/admin-panel/api/export';
 
 // ===== الرسوم =====
 function kpis(k) {
@@ -158,7 +158,7 @@ function render(s) {
 
 async function load() {
   try {
-    const j = await api('api/stats');
+    const j = await api('/admin-panel/api/stats');
     $('#loginView').hidden = true;
     $('#dashView').hidden = false;
     render(j.stats);

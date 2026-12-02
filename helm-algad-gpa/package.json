@@ -4,9 +4,15 @@
   "description": "حاسبة حلم الغد للمعدل والـ GPA - الثانوية في الكويت 2026/2027",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server.js",
-    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+    "dev": "node --env-file-if-exists=.env server.js",
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "postgres": "^3.4.10"
   }
 }

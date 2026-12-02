@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeSubjects, computeResult, gradeFor, cumulative, neededIn12 } from '../shared/config.js';
-import { openDb, recordCalc, recordClick, recordVisit, stats, csvReport } from '../db.js';
+import { activeSubjects, computeResult, gradeFor, cumulative, neededIn12 } from '../public/shared/config.js';
 
 const fill = (subs, v) => Object.fromEntries(subs.map((s, i) => [s.key, typeof v === 'function' ? v(i) : v]));
 
@@ -41,21 +40,3 @@ test('التراكمي والهدف (مثال الإكسل 85/88/92)', () => {
   assert.equal(cumulative({ g10: 100, g11: 100, g12: 100 }), 100);
 });
 
-test('الإحصائيات والتقرير', () => {
-  const db = openDb(':memory:');
-  recordVisit(db, 'visitor-aaaa');
-  recordVisit(db, 'visitor-bbbb');
-  recordClick(db, 'visitor-aaaa', 'group12s');
-  recordClick(db, 'visitor-aaaa', 'card');
-  const subs = activeSubjects('12', 's', 'morning');
-  const r = computeResult(subs, fill(subs, 95));
-  recordCalc(db, 'visitor-aaaa', { track: '12s', study: 'morning', percent: r.percent, gpa: r.gpa, letter: r.letter, scores: subs.map((s) => ({ key: s.key, name: s.name, score: 95 })) });
-  const s = stats(db);
-  assert.equal(s.kpis.totalCalcs, 1);
-  assert.equal(s.kpis.visitorsToday, 2);
-  assert.equal(s.kpis.clickRate, 0.5);
-  assert.equal(s.kpis.topTrack, '12 علمي');
-  assert.equal(s.bands[0].n, 1);
-  assert.equal(s.clicks.find((c) => c.key === 'card').n, 1);
-  assert.ok(csvReport(db).startsWith('﻿'));
-});
