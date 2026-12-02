@@ -35,7 +35,7 @@ h1 { font-family: var(--title); font-weight: 400; color: var(--purple); margin: 
 .kpi strong { font-size: 1.9rem; line-height: 1.2; }
 .kpi small { font-size: .75rem; color: var(--muted); }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
 .panel { background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 16px; min-width: 0; }
 .panel.wide { grid-column: 1 / -1; }
 .panel h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--purple); }
@@ -43,7 +43,7 @@ h1 { font-family: var(--title); font-weight: 400; color: var(--purple); margin: 
 .empty { color: var(--muted); text-align: center; padding: 24px 0; margin: 0; }
 
 .hbars { display: grid; gap: 8px; }
-.hbar { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 10px; align-items: center; font-size: .9rem; }
+.hbar { display: grid; grid-template-columns: minmax(90px, 210px) 1fr auto; gap: 10px; align-items: center; font-size: .9rem; }
 .hl { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ht { background: #f3ecfb; height: 16px; border-radius: 999px; overflow: hidden; }
 .hf { height: 100%; border-radius: 999px; min-width: 3px; }
@@ -64,3 +64,7 @@ h1 { font-family: var(--title); font-weight: 400; color: var(--purple); margin: 
 .cv { font: 700 11px var(--body); fill: var(--ink); }
 .cl { font: 600 11px var(--body); fill: var(--muted); }
 .peak { margin: 6px 0 0; font-weight: 800; color: var(--salmon); }
+
+.welcome { margin: 4px 0 2px; font-weight: 800; color: var(--salmon); font-size: 1.05rem; }
+.family-note { text-align: center; margin: 22px 0 0; font-weight: 800; color: var(--purple-2); font-size: 1.05rem; }
+.kpi strong { overflow-wrap: anywhere; }

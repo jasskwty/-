@@ -179,7 +179,6 @@ export function csvFromStats(s) {
   rows.push(['الملخص', 'إجمالي العمليات', k.totalCalcs]);
   rows.push(['الملخص', 'زوار اليوم', k.visitorsToday]);
   rows.push(['الملخص', 'إجمالي الزوار', k.visitorsAll]);
-  rows.push(['الملخص', 'نسبة النقر على القروبات والواتساب %', (k.clickRate * 100).toFixed(1)]);
   rows.push(['الملخص', 'أكثر صف استخداماً', k.topTrack]);
   rows.push(['الملخص', 'متوسط النسبة', k.avgPercent ?? '']);
   rows.push(['الملخص', 'متوسط GPA', k.avgGpa ?? '']);
@@ -188,7 +187,6 @@ export function csvFromStats(s) {
   for (const r of s.byStudy) rows.push(['نوع الدراسة', r.label, r.n]);
   for (const r of s.bands) rows.push(['شرائح المعدلات', r.label, r.n]);
   for (const r of s.letters) rows.push(['التقديرات', r.letter, r.n]);
-  for (const r of s.clicks) rows.push(['النقرات', r.label, r.n]);
   s.hours.forEach((n, h) => rows.push(['أوقات الذروة (توقيت الكويت)', `${String(h).padStart(2, '0')}:00`, n]));
   const esc = (v) => {
     const t = String(v);

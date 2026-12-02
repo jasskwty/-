@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تشويقي: بيت عيلة حلم الغد</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=block">
+<style>
+  :root { --purple: #35185f; --purple-2: #4b2a86; --salmon: #ef8b6c; --salmon-2: #f6a98d; --green: #4caa52; --ink: #2a1747; --line: #e7dcf6; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: 'Tajawal', sans-serif; color: var(--ink); }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: linear-gradient(180deg, #f4ecfd 0%, #faf2f7 60%, #fdeee6 100%); }
+  .abs { position: absolute; will-change: transform, opacity; }
+  .center { left: 0; right: 0; text-align: center; }
+  .title { font-family: 'Lalezar', sans-serif; font-weight: 400; }
+  .accent { color: var(--salmon); }
+  .dark { inset: 0; background: radial-gradient(circle at 70% 20%, #5a33a0 0%, var(--purple) 55%, #220e40 100%); }
+  .hook { font-family: 'Lalezar'; color: #fff; font-size: 124px; line-height: 1.2; }
+  #blob1 { width: 520px; height: 520px; border-radius: 50%; background: var(--purple-2); box-shadow: 0 0 0 26px var(--salmon-2); top: -200px; right: -190px; }
+  #blob2 { width: 420px; height: 420px; border-radius: 50%; background: rgba(239,139,108,.2); bottom: -150px; left: -150px; }
+
+  #brand { font-weight: 800; font-size: 46px; color: var(--purple-2); }
+  .big { font-family: 'Lalezar'; font-size: 140px; color: var(--purple); line-height: 1.15; }
+
+  #phone { left: 260px; top: 420px; width: 560px; height: 1212px; border-radius: 74px; background: #1b0d31; padding: 18px; box-shadow: 0 40px 90px rgba(53,24,95,.45), 0 0 0 5px #4b2a86 inset; }
+  #screen { position: relative; width: 100%; height: 100%; border-radius: 58px; overflow: hidden; background: #f6effd; }
+  #screen img { position: absolute; top: 0; left: 0; width: 524px; }
+  #notch { position: absolute; top: 28px; left: 50%; width: 170px; height: 40px; margin-left: -85px; background: #1b0d31; border-radius: 30px; z-index: 2; }
+  .chip { display: inline-flex; align-items: center; gap: 16px; background: #fff; border: 4px solid var(--line); border-radius: 999px; padding: 18px 44px; font-weight: 800; font-size: 50px; color: var(--purple); box-shadow: 0 16px 40px rgba(53,24,95,.15); }
+
+  .soft { font-family: 'Lalezar'; font-size: 116px; color: var(--purple); line-height: 1.2; }
+  #love { font-family: 'Lalezar'; font-size: 150px; color: var(--salmon); line-height: 1.2; }
+
+  #cta1 { font-family: 'Lalezar'; font-size: 128px; color: #fff; line-height: 1.15; }
+  #link { display: inline-block; direction: ltr; background: #fff; color: var(--purple); font-weight: 800; font-size: 54px; padding: 18px 46px; border-radius: 999px; border: 5px solid var(--salmon-2); }
+  #chBox { left: 110px; right: 110px; top: 1180px; background: #fff; border-radius: 56px; border: 6px solid #bfe6c9; padding: 40px 30px 46px; text-align: center; }
+  #chBox p { font-size: 42px; font-weight: 700; color: #6a5a86; }
+  #chBox h2 { font-family: 'Lalezar'; font-weight: 400; font-size: 92px; color: var(--purple); line-height: 1.25; }
+  #chBtn { display: inline-block; margin-top: 22px; background: #25a35a; color: #fff; font-weight: 800; font-size: 54px; padding: 20px 60px; border-radius: 999px; }
+  .heart { position: absolute; top: 0; left: 0; font-size: 64px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="blob2"></div>
+  <div class="abs" id="blob1"></div>
+
+  <!-- ١ -->
+  <div class="abs dark" id="dark1"></div>
+  <div class="abs center hook" id="h1" style="top:600px">عمرك حسيت</div>
+  <div class="abs center hook" id="h2" style="top:780px">إن فيه أحد</div>
+  <div class="abs center hook" id="h3" style="top:960px">يطمّن عليك؟ 🤍</div>
+
+  <!-- ٢ -->
+  <div class="abs center" id="brand" style="top:470px">✦ حلم الغد</div>
+  <div class="abs center big" id="b1" style="top:600px">ما نشوفكم أرقام</div>
+  <div class="abs center big" id="b2" style="top:820px">نشوفكم <span class="accent">أهلنا 💜</span></div>
+
+  <!-- ٣ -->
+  <div class="abs" id="phone"><div id="screen"><div id="notch"></div><img id="shot" src="assets/dash-full.png" alt=""></div></div>
+  <div class="abs center" id="c1" style="top:270px"><span class="chip">🏡 بيت عيلة حلم الغد</span></div>
+  <div class="abs center" id="c2" style="top:270px"><span class="chip">🤝 نعرف وين تتعبون</span></div>
+  <div class="abs center" id="c3" style="top:270px"><span class="chip">💜 ومن كل الصفوف معنا</span></div>
+  <div class="abs center" id="c4" style="top:270px"><span class="chip">🌙 ومتى تسهرون تذاكرون</span></div>
+
+  <!-- ٤ -->
+  <div id="hearts1"></div>
+  <div class="abs center soft" id="s1" style="top:560px">عشان نوقف معكم</div>
+  <div class="abs center soft" id="s2" style="top:740px">بكل خطوة</div>
+  <div class="abs center" id="love" style="top:960px">يا روحي يا حياتي 🤍</div>
+
+  <!-- ٥ -->
+  <div class="abs dark" id="dark2"></div>
+  <div id="hearts2"></div>
+  <div class="abs center" id="cta1" style="top:330px">احسب معدلك<br><span style="color:var(--salmon-2)">وصير من العيلة 💜</span></div>
+  <div class="abs center" id="linkWrap" style="top:760px"><span id="link">🔗 helmalgad.vercel.app</span></div>
+  <div class="abs" id="chBox">
+    <p>تابع قناتنا على الواتساب</p>
+    <h2>حلم الغد | ثانوي 🤍</h2>
+    <span id="chBtn">تابع القناة</span>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+  const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const backOut = (k) => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  function set(el, { o = 1, x = 0, y = 0, s = 1, r = 0 } = {}) {
+    el.style.opacity = o;
+    el.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+  }
+  // سطر يدخل بنعومة ويطلع
+  function line(id, t, a, out0, out1, rise = 60) {
+    const k = easeOut(prog(t, a, a + 0.6));
+    const out = easeInOut(prog(t, out0, out1));
+    set($(id), { o: prog(t, a, a + 0.4) * (1 - out), y: lerp(rise, 0, k) - out * 60, s: 1 - out * 0.05 });
+  }
+
+  // قلوب طايرة (ثابتة لكل تشغيل)
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const mkHearts = (box, n) => Array.from({ length: n }, (_, i) => {
+    const d = document.createElement('span');
+    d.className = 'heart';
+    d.textContent = ['🤍', '💜', '🤍', '🧡'][i % 4];
+    $(box).append(d);
+    return { el: d, x: 60 + rnd() * 960, delay: rnd() * 2.5, speed: 160 + rnd() * 180, sway: 20 + rnd() * 40, size: 0.6 + rnd() * 0.9, ph: rnd() * 6 };
+  });
+  const H1 = mkHearts('hearts1', 22), H2 = mkHearts('hearts2', 26);
+  function hearts(list, t, start, end) {
+    for (const h of list) {
+      const lt = t - start - h.delay;
+      if (lt < 0 || t > end) { h.el.style.opacity = 0; continue; }
+      const y = 1980 - lt * h.speed;
+      h.el.style.opacity = clamp(lt * 2) * clamp((y + 100) / 400) * (1 - prog(t, end - 0.4, end));
+      h.el.style.transform = `translate(${h.x + Math.sin(lt * 1.6 + h.ph) * h.sway}px, ${y}px) scale(${h.size})`;
+    }
+  }
+
+  const PAGE_SCALE = 524 / 390;
+  const SCROLL = [[0, 0], [8.6, 0], [10.2, 540], [11.9, 540], [12.9, 1150], [13.7, 1150], [14.6, 1957]];
+
+  window.DURATION = 23;
+  window.PREVIEW_TIMES = [2.4, 6.4, 9.2, 11.3, 13.3, 14.9, 17.8, 21.5];
+  window.render = function (t) {
+    set($('blob1'), { x: Math.sin(t * 0.8) * 20, y: Math.cos(t * 0.7) * 20 });
+    set($('blob2'), { x: Math.cos(t * 0.6) * 24, y: Math.sin(t * 0.9) * 18 });
+
+    // ١ (0 - 4.3)
+    set($('dark1'), { o: 1 - easeOut(prog(t, 4.0, 4.5)) });
+    line('h1', t, 0.2, 3.7, 4.2);
+    line('h2', t, 1.0, 3.7, 4.2);
+    line('h3', t, 1.8, 3.7, 4.2);
+    set($('h3'), { o: $('h3').style.opacity, y: 0, s: lerp(0.8, 1, backOut(prog(t, 1.8, 2.4))) * (1 - easeInOut(prog(t, 3.7, 4.2)) * 0.1) });
+
+    // ٢ (4.3 - 8)
+    line('brand', t, 4.4, 7.4, 7.9, -30);
+    line('b1', t, 4.6, 7.4, 7.9);
+    const b2k = backOut(prog(t, 5.6, 6.3));
+    set($('b2'), { o: prog(t, 5.6, 5.9) * (1 - easeInOut(prog(t, 7.4, 7.9))), s: lerp(0.6, 1, b2k) });
+
+    // ٣ (7.9 - 15.6)
+    const phIn = easeOut(prog(t, 7.9, 8.7));
+    const phOut = easeInOut(prog(t, 15.1, 15.7));
+    set($('phone'), { o: phIn * (1 - phOut), y: lerp(900, 0, phIn) + phOut * 1100, r: lerp(5, 0, phIn) });
+    let sc = 0;
+    for (let i = 1; i < SCROLL.length; i++) {
+      const [ta, va] = SCROLL[i - 1], [tb, vb] = SCROLL[i];
+      if (t >= ta) sc = t >= tb ? vb : lerp(va, vb, easeInOut(prog(t, ta, tb)));
+    }
+    $('shot').style.transform = `translateY(${-sc * PAGE_SCALE}px)`;
+    [['c1', 8.4, 10.1], ['c2', 10.3, 12.1], ['c3', 12.3, 13.7], ['c4', 13.9, 15.4]].forEach(([id, a, b]) => {
+      const k = backOut(prog(t, a, a + 0.45));
+      const out = easeOut(prog(t, b - 0.3, b));
+      set($(id), { o: t < a || t > b ? 0 : Math.min(1, k) * (1 - out), s: lerp(0.6, 1, k), y: -out * 40 });
+    });
+
+    // ٤ (15.6 - 19.2)
+    hearts(H1, t, 15.4, 19.2);
+    line('s1', t, 15.8, 18.8, 19.3);
+    line('s2', t, 16.4, 18.8, 19.3);
+    const lk = backOut(prog(t, 17.0, 17.7));
+    set($('love'), { o: prog(t, 17.0, 17.3) * (1 - easeInOut(prog(t, 18.8, 19.3))), s: lerp(0.4, 1, lk) * (1 + (t > 17.7 ? Math.sin((t - 17.7) * 5) * 0.025 : 0)) });
+
+    // ٥ (19.1 - 23)
+    const d2 = easeOut(prog(t, 19.1, 19.6));
+    $('dark2').style.clipPath = `circle(${d2 * 150}% at 50% 100%)`;
+    $('dark2').style.opacity = d2 ? 1 : 0;
+    hearts(H2, t, 19.4, 99);
+    set($('cta1'), { o: prog(t, 19.5, 19.7), s: lerp(0.5, 1, backOut(prog(t, 19.5, 20.1))) });
+    set($('linkWrap'), { o: prog(t, 20.1, 20.4), y: lerp(40, 0, easeOut(prog(t, 20.1, 20.5))) });
+    set($('chBox'), { o: prog(t, 20.5, 20.7), y: lerp(500, 0, backOut(prog(t, 20.5, 21.2))) });
+    $('chBtn').style.transform = `scale(${t > 21.3 ? 1 + Math.sin((t - 21.3) * 7) * 0.04 : 1})`;
+  };
+  window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode()))).then(() => { render(0); return true; });
+</script>
+</body>
+</html>
