@@ -128,7 +128,7 @@ function renderSubjects() {
     li.style.setProperty('--i', list.children.length);
     const name = document.createElement('div');
     name.className = 'sname';
-    name.innerHTML = `<span></span><small>الوزن: ${s.weight} وحدة</small>`;
+    name.innerHTML = '<span></span>';
     name.firstChild.textContent = s.name;
     li.append(name);
 
