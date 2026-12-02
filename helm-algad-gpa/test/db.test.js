@@ -13,7 +13,7 @@ test('الإحصائيات والتقرير على Postgres', { skip: !url && 'D
 
   await db.recordVisit('visitor-aaaa');
   await db.recordVisit('visitor-bbbb');
-  await db.recordClick('visitor-aaaa', 'group12s');
+  await db.recordClick('visitor-aaaa', 'group12');
   await db.recordClick('visitor-aaaa', 'card');
   const subs = activeSubjects('12', 's', 'morning');
   const scores = Object.fromEntries(subs.map((s) => [s.key, 95]));

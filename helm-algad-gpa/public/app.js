@@ -404,8 +404,8 @@ function restoreManual() {
 const GROUPS = [
   { key: 'group10', label: 'العاشر', emoji: '📘' },
   { key: 'group11', label: 'الحادي عشر', emoji: '📗' },
-  { key: 'group12s', label: '12 علمي', emoji: '🔬' },
-  { key: 'group12a', label: '12 أدبي', emoji: '📜' },
+  { key: 'group12', label: 'الثاني عشر', emoji: '🎓' },
+  { key: 'qudurat', label: 'القدرات', emoji: '🧠' },
 ];
 const grid = $('#groupGrid');
 for (const g of GROUPS) {

@@ -107,14 +107,14 @@ const TRACK_LABELS = { '10': 'العاشر', '11s': '11 علمي', '11a': '11 أ
 export const CLICK_LABELS = {
   group10: 'قروب العاشر',
   group11: 'قروب الحادي عشر',
-  group12s: 'قروب 12 علمي',
-  group12a: 'قروب 12 أدبي',
+  group12: 'قروب الثاني عشر',
+  qudurat: 'قروب القدرات',
   channel: 'قناة الواتساب',
   finalReview: 'اشتراك مراجعة الفاينل',
   instagram: 'إنستقرام',
   card: 'تحميل بطاقة النتيجة',
 };
-const CONTACT_TARGETS = ['channel', 'group10', 'group11', 'group12s', 'group12a', 'finalReview'];
+const CONTACT_TARGETS = ['channel', 'group10', 'group11', 'group12', 'qudurat', 'finalReview'];
 
 export async function stats() {
   const sql = getSql();

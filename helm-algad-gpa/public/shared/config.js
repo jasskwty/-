@@ -3,10 +3,10 @@
 // morningOnly: true  => المادة تنشال تلقائياً في الدراسة المسائية والمنازل.
 
 export const LINKS = {
-  group10: 'https://whatsapp.com',
-  group11: 'https://whatsapp.com',
-  group12s: 'https://whatsapp.com',
-  group12a: 'https://whatsapp.com',
+  group10: 'https://chat.whatsapp.com/LnZYfBwsmLeB3o56g16XJT',
+  group11: 'https://chat.whatsapp.com/DC9tZ9U42a238AUYjK9rjh',
+  group12: 'https://chat.whatsapp.com/FQCiJxot5U9HxINhjgpmJS', // علمي وأدبي
+  qudurat: 'https://chat.whatsapp.com/KkZxPOnRIPYD4yo3EZySzg',
   channel: 'https://whatsapp.com/channel/0029Vb94Rnb8fewtDaCu692R',
   finalReview: 'https://wa.me/96555846498',
   instagram: 'https://instagram.com/r6rd',
