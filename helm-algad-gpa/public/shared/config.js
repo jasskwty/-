@@ -9,10 +9,11 @@ export const LINKS = {
   qudurat: 'https://chat.whatsapp.com/KkZxPOnRIPYD4yo3EZySzg',
   channel: 'https://whatsapp.com/channel/0029Vb94Rnb8fewtDaCu692R',
   finalReview: 'https://wa.me/96555846498',
-  instagram: 'https://instagram.com/r6rd',
+  instagram: 'https://www.instagram.com/r6rd',
+  tiktok: 'https://www.tiktok.com/@r6rd.studu',
 };
 
-export const CONTACT = { phone: '55846498', instagram: 'r6rd' };
+export const CONTACT = { phone: '55846498', instagram: 'r6rd', tiktok: 'r6rd.studu' };
 
 // هوية الموقع: الاسم والألوان اللي تطلع في بطاقة النتيجة. لنسخة عميل ثاني تتغير هني بس.
 export const BRAND = {

@@ -141,6 +141,7 @@ export const CLICK_LABELS = {
   channel: 'قناة الواتساب',
   finalReview: 'اشتراك مراجعة الفاينل',
   instagram: 'إنستقرام',
+  tiktok: 'تيك توك',
   card: 'تحميل بطاقة النتيجة',
 };
 const CONTACT_TARGETS = ['channel', 'group10', 'group11', 'group12', 'qudurat', 'finalReview'];

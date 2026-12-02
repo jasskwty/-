@@ -426,6 +426,8 @@ setAttr('#channelBtn', 'href', LINKS.channel);
 setAttr('#instaLink', 'href', LINKS.instagram);
 setAttr('#cardDownload', 'download', BRAND.fileName);
 setAttr('#instaName', 'textContent', CONTACT.instagram);
+setAttr('#tiktokLink', 'href', LINKS.tiktok);
+setAttr('#tiktokName', 'textContent', CONTACT.tiktok);
 setAttr('#phone1', 'textContent', CONTACT.phone);
 setAttr('#phone2', 'textContent', CONTACT.phone);
 document.addEventListener('click', (e) => {
