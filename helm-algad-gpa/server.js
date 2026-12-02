@@ -56,5 +56,5 @@ http.createServer(async (req, res) => {
 }).listen(PORT, () => {
   console.log(`حاسبة حلم الغد (تجربة محلية): http://localhost:${PORT}`);
   console.log(`لوحة التحكم: http://localhost:${PORT}/admin-panel/`);
-  if (!process.env.DATABASE_URL) console.warn('⚠️  DATABASE_URL غير محدد، الإحصائيات ولوحة التحكم ما راح تشتغل');
+  if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) console.warn('⚠️  DATABASE_URL غير محدد، الإحصائيات ولوحة التحكم ما راح تشتغل');
 });
