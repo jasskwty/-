@@ -1,0 +1,461 @@
+import {
+  TRACKS, LINKS, CONTACT, DETAIL_PARTS, trackKey, activeSubjects, computeResult, gradeFor,
+  cumulative, neededIn12, CUMULATIVE_WEIGHTS,
+} from '/shared/config.js';
+import { drawResultCard } from '/card.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const STORE = 'helm-state-v1';
+const GRADES_STORE = 'helm-grades-v1';
+
+// ===== الحالة =====
+const defaults = { grade: '12', section: 's', study: 'morning', mode: 'quick', scores: {}, cum: {}, target: {} };
+let state = load(STORE, defaults);
+let gradeResults = load(GRADES_STORE, {}); // { '10': {percent,gpa}, '11': …, '12': … }
+
+function load(key, fallback) {
+  try { return { ...fallback, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch { return { ...fallback }; }
+}
+function save() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(state));
+    localStorage.setItem(GRADES_STORE, JSON.stringify(gradeResults));
+  } catch { /* وضع التصفح الخاص */ }
+}
+
+// ===== التسجيل المجهول =====
+const visitor = (() => {
+  let v = localStorage.getItem('helm-visitor');
+  if (!v) {
+    v = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try { localStorage.setItem('helm-visitor', v); } catch {}
+  }
+  return v;
+})();
+function track(kind, data = {}) {
+  const body = JSON.stringify({ visitor, ...data });
+  const url = `/api/track/${kind}`;
+  if (kind === 'click' && navigator.sendBeacon) {
+    navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }));
+    return;
+  }
+  fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+}
+track('visit');
+
+// ===== أدوات =====
+const fmt = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m));
+const pct = (n) => `${fmt(n)}%`;
+const parseNum = (v) => (v === '' || v == null ? null : Number(v));
+const letterClass = (l) => `g-${l[0].toLowerCase()}`;
+const tk = () => trackKey(state.grade, state.section);
+const subjects = () => activeSubjects(state.grade, state.section, state.study);
+const entry = (key) => ((state.scores[tk()] ||= {})[key] ||= {});
+
+function scoreOf(key) {
+  const e = entry(key);
+  if (state.mode === 'quick') {
+    const v = parseNum(e.q);
+    return v != null && v >= 0 && v <= 100 ? v : null;
+  }
+  let sum = 0;
+  for (const p of DETAIL_PARTS) {
+    const v = parseNum(e[p.key]);
+    if (v == null || v < 0 || v > p.max) return null;
+    sum += v;
+  }
+  return sum;
+}
+
+// ===== أزرار الاختيار =====
+function syncSegments() {
+  document.querySelectorAll('.seg').forEach((seg) => {
+    const name = seg.dataset.name;
+    seg.querySelectorAll('button').forEach((b) => {
+      b.setAttribute('aria-checked', String(b.dataset.value === state[name]));
+      b.tabIndex = b.dataset.value === state[name] ? 0 : -1;
+    });
+  });
+  const isTenth = state.grade === '10';
+  $('#sectionField').querySelectorAll('button').forEach((b) => { b.disabled = isTenth; });
+  $('#sectionHint').hidden = !isTenth;
+  $('#eveningNote').hidden = state.study !== 'evening';
+}
+document.querySelectorAll('.seg').forEach((seg) => {
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const name = seg.dataset.name;
+    if (name === 'mode') switchMode(b.dataset.value);
+    state[name] = b.dataset.value;
+    save();
+    syncSegments();
+    renderSubjects();
+  });
+  seg.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const btns = [...seg.querySelectorAll('button:not(:disabled)')];
+    const i = btns.indexOf(document.activeElement);
+    const next = btns[(i + (e.key === 'ArrowLeft' ? 1 : -1) + btns.length) % btns.length];
+    next?.click();
+    next?.focus();
+  });
+});
+
+// عند التحويل من التفصيلي للسريع ننقل المجموع
+function switchMode(next) {
+  if (next === state.mode) return;
+  if (next === 'quick') {
+    for (const s of subjects()) {
+      const sum = scoreOf(s.key);
+      if (sum != null) entry(s.key).q = String(sum);
+    }
+  }
+}
+
+// ===== قائمة المواد =====
+function renderSubjects() {
+  const list = $('#subjectList');
+  const detail = state.mode === 'detail';
+  $('.subjects').classList.toggle('detail', detail);
+  $('#detailHead').hidden = !detail;
+  list.innerHTML = '';
+  for (const s of subjects()) {
+    const e = entry(s.key);
+    const li = document.createElement('li');
+    li.className = 'subject';
+    li.dataset.key = s.key;
+    const name = document.createElement('div');
+    name.className = 'sname';
+    name.innerHTML = `<span></span><small>الوزن: ${s.weight} وحدة</small>`;
+    name.firstChild.textContent = s.name;
+    li.append(name);
+
+    if (!detail) {
+      li.append(numInput(s, 'q', 100, e.q, 'من 100'));
+    } else {
+      const parts = document.createElement('div');
+      parts.className = 'parts';
+      for (const p of DETAIL_PARTS) parts.append(numInput(s, p.key, p.max, e[p.key], `${p.name} /${p.max}`, `${p.name.replace('ال', '')} ${p.max}`));
+      li.append(parts);
+      const sum = document.createElement('span');
+      sum.className = 'sum';
+      li.append(sum);
+    }
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    li.append(badge);
+    list.append(li);
+    updateRow(li);
+  }
+  update();
+}
+
+function numInput(s, part, max, value, label, ph) {
+  const inp = document.createElement('input');
+  inp.type = 'number';
+  inp.inputMode = 'decimal';
+  inp.min = '0';
+  inp.max = String(max);
+  inp.step = '0.25';
+  inp.placeholder = ph || '—';
+  inp.value = value ?? '';
+  inp.dataset.part = part;
+  inp.dataset.max = String(max);
+  inp.setAttribute('aria-label', `${s.name} - ${label}`);
+  return inp;
+}
+
+function updateRow(li) {
+  const key = li.dataset.key;
+  li.querySelectorAll('input').forEach((inp) => {
+    const v = parseNum(inp.value);
+    inp.classList.toggle('bad', v != null && (Number.isNaN(v) || v < 0 || v > Number(inp.dataset.max)));
+  });
+  const sc = scoreOf(key);
+  const badge = li.querySelector('.badge');
+  const sum = li.querySelector('.sum');
+  if (sum) sum.textContent = sc == null ? '—' : fmt(sc);
+  if (sc == null) {
+    badge.textContent = '—';
+    badge.className = 'badge';
+    li.classList.remove('fail');
+  } else {
+    const g = gradeFor(sc);
+    badge.textContent = g.letter;
+    badge.className = `badge ${letterClass(g.letter)}`;
+    badge.title = `${g.label} · ${g.points.toFixed(1)} نقطة`;
+    li.classList.toggle('fail', sc < 50);
+  }
+}
+
+$('#subjectList').addEventListener('input', (e) => {
+  const inp = e.target.closest('input');
+  if (!inp) return;
+  const li = inp.closest('.subject');
+  entry(li.dataset.key)[inp.dataset.part] = inp.value;
+  updateRow(li);
+  update();
+  save();
+});
+// Enter ينقل للخانة اللي بعدها
+$('#subjectList').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const all = [...document.querySelectorAll('#subjectList input')];
+  const i = all.indexOf(e.target);
+  if (i > -1) { e.preventDefault(); (all[i + 1] || $('#shareBtn')).focus(); }
+});
+
+$('#clearBtn').addEventListener('click', () => {
+  if (!confirm('أكيد تبي تمسح كل درجات هالصف؟')) return;
+  state.scores[tk()] = {};
+  save();
+  renderSubjects();
+});
+
+// ===== النتيجة اللحظية =====
+let current = null;
+let sentSig = '';
+let sendTimer;
+const RING = 2 * Math.PI * 52;
+
+function currentScores() {
+  const out = {};
+  for (const s of subjects()) {
+    const v = scoreOf(s.key);
+    if (v != null) out[s.key] = v;
+  }
+  return out;
+}
+
+function update() {
+  const subs = subjects();
+  const scores = currentScores();
+  const r = computeResult(subs, scores);
+  current = r && { ...r, scores, subs };
+  const ring = $('#ringFg');
+  $('#mPercent').textContent = r ? pct(r.percent) : '—';
+  $('#mGpa').textContent = r ? r.gpa.toFixed(2) : '—';
+  $('#mLetter').textContent = r ? r.letter : '—';
+  syncMini();
+  if (!r) {
+    $('#rPercent').textContent = '—';
+    $('#rGpa').textContent = '—';
+    $('#rLetter').textContent = '—';
+    $('#rLabel').innerHTML = '&nbsp;';
+    $('#rTotal').textContent = '—';
+    $('#rMax').innerHTML = '&nbsp;';
+    $('#rStatus').hidden = true;
+    $('#rProgress').textContent = 'دخّل درجاتك وتطلع النتيجة على طول';
+    ring.style.strokeDashoffset = RING;
+    $('#shareBtn').disabled = true;
+    return;
+  }
+  $('#rPercent').textContent = pct(r.percent);
+  $('#rGpa').textContent = r.gpa.toFixed(2);
+  $('#rLetter').textContent = r.letter;
+  $('#rLabel').textContent = gradeFor(r.percent).label;
+  $('#rTotal').textContent = fmt(r.total);
+  $('#rMax').textContent = `من ${r.maxTotal}`;
+  ring.style.strokeDashoffset = RING * (1 - r.percent / 100);
+  ring.style.stroke = r.percent >= 90 ? '#4caa52' : r.percent >= 70 ? '#ef8b6c' : r.percent >= 50 ? '#e0a03a' : '#d94848';
+
+  const complete = r.filled === r.count;
+  $('#rProgress').textContent = complete ? `✅ كل المواد (${r.count}) محسوبة` : `عبّيت ${r.filled} من ${r.count} مادة، والنتيجة على اللي عبّيته`;
+  const st = $('#rStatus');
+  st.hidden = false;
+  st.className = `status ${r.status}`;
+  st.textContent = r.status === 'pass'
+    ? (complete ? '🎉 ناجح في كل المواد' : 'ناجح في المواد اللي عبّيتها')
+    : r.status === 'resit'
+      ? `⚠️ دور ثاني في ${r.failed} ${r.failed === 1 ? 'مادة' : 'مواد'} (أقل من 50)`
+      : `❌ راسب: ${r.failed} مواد أقل من 50 (الحد 3 مواد للدور الثاني)`;
+  $('#shareBtn').disabled = false;
+
+  if (complete) {
+    gradeResults[state.grade] = { percent: r.percent, gpa: r.gpa };
+    save();
+    fillCumulativeFromCalc();
+    // نسجل العملية بعد ما يوقف الطالب كتابة، ومرة وحدة لكل نتيجة
+    const sig = JSON.stringify([tk(), state.study, scores]);
+    clearTimeout(sendTimer);
+    sendTimer = setTimeout(() => {
+      if (sig === sentSig) return;
+      sentSig = sig;
+      track('calc', { track: tk(), study: state.study, scores });
+    }, 2500);
+  }
+}
+
+// الشريط الثابت يظهر بالجوال لما تكون النتيجة برا الشاشة وفيه درجات
+let resultVisible = false;
+function syncMini() {
+  $('#miniBar').classList.toggle('show', !!current && !resultVisible && subjectsVisible);
+}
+let subjectsVisible = false;
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (e.target.id === 'result') resultVisible = e.isIntersecting;
+    else subjectsVisible = e.isIntersecting;
+  }
+  syncMini();
+});
+io.observe($('#result'));
+io.observe($('.subjects'));
+$('#miniBar').addEventListener('click', () => $('#result').scrollIntoView({ behavior: 'smooth', block: 'center' }));
+
+// ===== التراكمي والهدف =====
+const cumInputs = { g10: $('#c10'), g11: $('#c11'), g12: $('#c12') };
+const tInputs = { g10: $('#t10'), g11: $('#t11'), target: $('#tTarget') };
+const valid = (v) => v != null && !Number.isNaN(v) && v >= 0 && v <= 100;
+
+function fillCumulativeFromCalc() {
+  for (const [g, key] of [['10', 'g10'], ['11', 'g11'], ['12', 'g12']]) {
+    const res = gradeResults[g];
+    const inp = cumInputs[key];
+    if (res && !state.cum[key + 'Manual']) {
+      inp.value = fmt(res.percent);
+      inp.classList.add('auto');
+      inp.title = 'من الحاسبة';
+    }
+  }
+  for (const [g, key] of [['10', 'g10'], ['11', 'g11']]) {
+    const res = gradeResults[g];
+    if (res && !state.target[key + 'Manual']) tInputs[key].value = fmt(res.percent);
+  }
+  updateCumulative();
+  updateTarget();
+}
+
+function updateCumulative() {
+  const v = Object.fromEntries(Object.entries(cumInputs).map(([k, i]) => [k, parseNum(i.value)]));
+  if (!Object.values(v).every(valid)) {
+    $('#cumPercent').textContent = '—';
+    $('#cumGpa').textContent = '—';
+    $('#cumLetter').textContent = '—';
+    return;
+  }
+  const p = cumulative(v);
+  // GPA كل صف: من الحاسبة إذا النسبة نفسها، وإلا من سلّم التقديرات
+  const gpaFor = (g, key) => {
+    const res = gradeResults[g];
+    return res && !state.cum[key + 'Manual'] && Math.abs(res.percent - v[key]) < 0.01 ? res.gpa : gradeFor(v[key]).points;
+  };
+  const w = CUMULATIVE_WEIGHTS;
+  const gpa = w.g10 * gpaFor('10', 'g10') + w.g11 * gpaFor('11', 'g11') + w.g12 * gpaFor('12', 'g12');
+  $('#cumPercent').textContent = pct(p);
+  $('#cumGpa').textContent = gpa.toFixed(2);
+  $('#cumLetter').textContent = gradeFor(p).letter;
+}
+
+function updateTarget() {
+  const v = Object.fromEntries(Object.entries(tInputs).map(([k, i]) => [k, parseNum(i.value)]));
+  const out = $('#targetOut');
+  if (!Object.values(v).every(valid)) { out.textContent = 'اكتب نسبك والمعدل اللي تبيه'; return; }
+  const need = neededIn12(v);
+  if (need > 100) {
+    out.innerHTML = `تحتاج <b>${pct(need)}</b> في الثاني عشر، وهذا فوق 100% 😔<br>جرّب هدف أقل شوي.`;
+  } else if (need <= 0) {
+    out.innerHTML = '🎉 هدفك متحقق من الحين، أي نسبة نجاح في الثاني عشر توصلك له!';
+  } else {
+    const g = gradeFor(need);
+    const tone = need <= 50 ? 'ممكن بسهولة 👌' : 'هدف تقدر توصله 💪';
+    out.innerHTML = `تحتاج <b>${pct(need)}</b> في الثاني عشر (${g.letter} · ${g.label})<br>${tone}`;
+  }
+}
+
+for (const [key, inp] of Object.entries(cumInputs)) {
+  inp.addEventListener('input', () => {
+    state.cum[key + 'Manual'] = inp.value !== '';
+    state.cum[key] = inp.value;
+    inp.classList.remove('auto');
+    save();
+    updateCumulative();
+  });
+}
+for (const [key, inp] of Object.entries(tInputs)) {
+  inp.addEventListener('input', () => {
+    state.target[key + 'Manual'] = inp.value !== '';
+    state.target[key] = inp.value;
+    save();
+    updateTarget();
+  });
+}
+function restoreManual() {
+  for (const [k, i] of Object.entries(cumInputs)) if (state.cum[k + 'Manual']) i.value = state.cum[k];
+  for (const [k, i] of Object.entries(tInputs)) if (state.target[k + 'Manual'] || k === 'target') i.value = state.target[k] ?? '';
+}
+
+// ===== القروبات والروابط =====
+const GROUPS = [
+  { key: 'group10', label: 'العاشر', emoji: '📘' },
+  { key: 'group11', label: 'الحادي عشر', emoji: '📗' },
+  { key: 'group12s', label: '12 علمي', emoji: '🔬' },
+  { key: 'group12a', label: '12 أدبي', emoji: '📜' },
+];
+const grid = $('#groupGrid');
+for (const g of GROUPS) {
+  const div = document.createElement('div');
+  div.className = 'group';
+  div.innerHTML = `<span class="emoji" aria-hidden="true">${g.emoji}</span><strong></strong><a class="btn btn-green" target="_blank" rel="noopener">ادخل القروب 👈</a>`;
+  div.querySelector('strong').textContent = g.label;
+  const a = div.querySelector('a');
+  a.href = LINKS[g.key];
+  a.dataset.track = g.key;
+  a.setAttribute('aria-label', `ادخل قروب ${g.label}`);
+  grid.append(div);
+}
+$('#finalBtn').href = LINKS.finalReview;
+$('#instaLink').href = LINKS.instagram;
+$('#instaName').textContent = CONTACT.instagram;
+$('#phone1').textContent = CONTACT.phone;
+$('#phone2').textContent = CONTACT.phone;
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-track]');
+  if (a) track('click', { target: a.dataset.track });
+});
+
+// ===== بطاقة النتيجة =====
+let cardBlobUrl;
+$('#shareBtn').addEventListener('click', async () => {
+  if (!current) return;
+  const btn = $('#shareBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ لحظة…';
+  try {
+    const blob = await drawResultCard({
+      trackLabel: TRACKS[tk()].label,
+      study: state.study,
+      result: current,
+      subjects: current.subs,
+      scores: current.scores,
+      contact: CONTACT,
+    });
+    if (cardBlobUrl) URL.revokeObjectURL(cardBlobUrl);
+    cardBlobUrl = URL.createObjectURL(blob);
+    $('#cardImg').src = cardBlobUrl;
+    $('#cardDownload').href = cardBlobUrl;
+    $('#cardModal').hidden = false;
+    track('click', { target: 'card' });
+    $('#cardShare').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([blob], 'x.png', { type: 'image/png' })] }));
+    $('#cardShare').onclick = async () => {
+      try {
+        await navigator.share({ files: [new File([blob], 'نتيجتي-حلم-الغد.png', { type: 'image/png' })], title: 'نتيجتي - حلم الغد' });
+      } catch { /* الطالب سكّر المشاركة */ }
+    };
+    $('#cardClose').focus();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📸 حفظ النتيجة كصورة';
+  }
+});
+const closeModal = () => { $('#cardModal').hidden = true; $('#shareBtn').focus(); };
+$('#cardClose').addEventListener('click', closeModal);
+$('#cardModal').addEventListener('click', (e) => { if (e.target.id === 'cardModal') closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#cardModal').hidden) closeModal(); });
+
+// ===== البداية =====
+syncSegments();
+restoreManual();
+renderSubjects();
+fillCumulativeFromCalc();

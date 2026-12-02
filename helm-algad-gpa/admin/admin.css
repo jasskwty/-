@@ -1,0 +1,66 @@
+:root {
+  --purple: #35185f; --purple-2: #4b2a86; --salmon: #ef8b6c; --salmon-2: #f6a98d; --green: #4caa52;
+  --ink: #2a1747; --muted: #7a6a93; --line: #e7dcf6;
+  --body: 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --title: 'Lalezar', 'Tajawal', sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--body); color: var(--ink); background: linear-gradient(180deg, #f6effd, #fdf0ea); min-height: 100vh; }
+button, input { font: inherit; }
+[hidden] { display: none !important; }
+.brand { color: var(--purple-2); font-weight: 800; font-size: .9rem; }
+h1 { font-family: var(--title); font-weight: 400; color: var(--purple); margin: 2px 0; font-size: 2rem; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 800; cursor: pointer; background: var(--purple); color: #fff; text-decoration: none; }
+.btn.ghost { background: #fff; color: var(--purple); border: 2px solid var(--line); }
+.btn.green { background: var(--green); }
+.btn:focus-visible, input:focus-visible { outline: 3px solid var(--salmon); outline-offset: 2px; }
+
+.login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.login-box { width: min(380px, 100%); background: #fff; border: 2px solid var(--line); border-radius: 24px; padding: 26px; display: grid; gap: 14px; box-shadow: 0 10px 30px rgba(53,24,95,.1); text-align: center; }
+.login-box label { display: grid; gap: 6px; text-align: start; font-weight: 700; }
+.login-box input { border: 1.5px solid var(--line); border-radius: 12px; padding: 11px; background: #fdfbff; }
+.error { color: #c03535; min-height: 1.2em; margin: 0; font-weight: 700; }
+
+.dash { width: min(1200px, 100%); margin: 0 auto; padding: 18px 14px 40px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.top small { color: var(--muted); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 14px; display: grid; gap: 4px; }
+.kpi:first-child { background: var(--purple); color: #fff; border-color: var(--salmon-2); }
+.kpi:first-child span, .kpi:first-child small { color: #e9ddff; }
+.kpi span { font-size: .82rem; color: var(--muted); font-weight: 700; }
+.kpi strong { font-size: 1.9rem; line-height: 1.2; }
+.kpi small { font-size: .75rem; color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.panel { background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 16px; min-width: 0; }
+.panel.wide { grid-column: 1 / -1; }
+.panel h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--purple); }
+.panel h2 small { color: var(--muted); font-weight: 500; font-size: .78rem; margin-inline-start: 6px; }
+.empty { color: var(--muted); text-align: center; padding: 24px 0; margin: 0; }
+
+.hbars { display: grid; gap: 8px; }
+.hbar { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 10px; align-items: center; font-size: .9rem; }
+.hl { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ht { background: #f3ecfb; height: 16px; border-radius: 999px; overflow: hidden; }
+.hf { height: 100%; border-radius: 999px; min-width: 3px; }
+.hv { font-weight: 800; direction: ltr; font-size: .85rem; white-space: nowrap; }
+
+.donut { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center; }
+.donut svg { width: 150px; height: 150px; }
+.dt { font: 800 18px var(--body); fill: var(--purple); }
+.ds { font: 600 9px var(--body); fill: var(--muted); }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .88rem; }
+.legend li { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; }
+.legend i { width: 12px; height: 12px; border-radius: 4px; }
+.legend b { direction: ltr; font-size: .8rem; }
+@media (max-width: 420px) { .donut { grid-template-columns: 1fr; justify-items: center; } }
+
+.cols { width: 100%; height: auto; max-height: 240px; direction: ltr; }
+.cv { font-size: 13px; }
+.cv { font: 700 11px var(--body); fill: var(--ink); }
+.cl { font: 600 11px var(--body); fill: var(--muted); }
+.peak { margin: 6px 0 0; font-weight: 800; color: var(--salmon); }

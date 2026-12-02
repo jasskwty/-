@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة التحكم · حلم الغد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+  <section class="login" id="loginView" hidden>
+    <form class="login-box" id="loginForm" autocomplete="on">
+      <span class="brand">✦ حلم الغد</span>
+      <h1>لوحة التحكم</h1>
+      <label>اسم المستخدم<input name="user" autocomplete="username" required></label>
+      <label>كلمة المرور<input name="pass" type="password" autocomplete="current-password" required></label>
+      <p class="error" id="loginError" role="alert"></p>
+      <button class="btn" type="submit">دخول</button>
+    </form>
+  </section>
+
+  <div class="dash" id="dashView" hidden>
+    <header class="top">
+      <div>
+        <span class="brand">✦ حلم الغد</span>
+        <h1>لوحة التحكم</h1>
+        <small id="updated"></small>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="refreshBtn" type="button">↻ تحديث</button>
+        <a class="btn green" id="exportBtn">⬇︎ تصدير التقرير (Excel/CSV)</a>
+        <button class="btn ghost" id="logoutBtn" type="button">خروج</button>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis"></section>
+
+    <div class="grid">
+      <section class="panel wide">
+        <h2>نقاط ضعف الطلاب 📉 <small>المواد مرتبة من الأقل متوسطاً</small></h2>
+        <div id="subjectsChart"></div>
+      </section>
+      <section class="panel">
+        <h2>توزيع الصفوف والأقسام</h2>
+        <div id="trackChart"></div>
+      </section>
+      <section class="panel">
+        <h2>صباحي مقابل مسائي</h2>
+        <div id="studyChart"></div>
+      </section>
+      <section class="panel">
+        <h2>شرائح المعدلات</h2>
+        <div id="bandsChart"></div>
+      </section>
+      <section class="panel">
+        <h2>التقديرات الحرفية</h2>
+        <div id="lettersChart"></div>
+      </section>
+      <section class="panel">
+        <h2>القروبات والتسويق 📣</h2>
+        <div id="clicksChart"></div>
+      </section>
+      <section class="panel">
+        <h2>الزوار آخر 14 يوم</h2>
+        <div id="daysChart"></div>
+      </section>
+      <section class="panel wide">
+        <h2>أوقات الذروة ⏰ <small>بتوقيت الكويت، كل الزيارات والعمليات والنقرات</small></h2>
+        <div id="hoursChart"></div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="assets/admin.js"></script>
+</body>
+</html>

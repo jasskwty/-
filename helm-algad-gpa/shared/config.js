@@ -1,0 +1,148 @@
+// ملف الإعدادات المشترك بين الحاسبة والسيرفر.
+// الأوزان وسلّم التقديرات مطابقة لملف «حاسبة المعدل التراكمي 2026/2027». أي تعديل يصير هنا فقط.
+// morningOnly: true  => المادة تنشال تلقائياً في الدراسة المسائية والمنازل.
+
+export const LINKS = {
+  group10: 'https://whatsapp.com',
+  group11: 'https://whatsapp.com',
+  group12s: 'https://whatsapp.com',
+  group12a: 'https://whatsapp.com',
+  finalReview: 'https://wa.me/96555846498',
+  instagram: 'https://instagram.com/r6rd',
+};
+
+export const CONTACT = { phone: '55846498', instagram: 'r6rd' };
+
+// الوحدات (الوزن النسبي) مأخوذة من ملف «حاسبة المعدل التراكمي 2026/2027».
+const S = (key, name, weight, morningOnly = false) => ({ key, name, weight, ...(morningOnly && { morningOnly }) });
+const PE = S('pe', 'التربية البدنية', 20, true);
+const FREE1 = S('free1', 'مادة حرة 1', 20, true);
+const FREE2 = S('free2', 'مادة حرة 2', 20, true);
+
+export const TRACKS = {
+  '10': {
+    label: 'العاشر',
+    subjects: [
+      S('math', 'الرياضيات', 80), S('arabic', 'اللغة العربية', 60), S('chemistry', 'الكيمياء', 60),
+      S('physics', 'الفيزياء', 60), S('islamic', 'التربية الإسلامية', 40), S('english', 'اللغة الإنجليزية', 40),
+      S('biology', 'الأحياء', 40), S('social', 'تاريخ الكويت (الاجتماعيات)', 40), S('quran', 'القرآن الكريم', 20),
+      S('computer', 'الحاسوب (المعلوماتية)', 20), PE, S('free', 'مادة اختيارية / حرة', 20, true),
+    ],
+  },
+  '11s': {
+    label: 'الحادي عشر علمي',
+    subjects: [
+      S('math', 'الرياضيات', 100), S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80),
+      S('chemistry', 'الكيمياء', 80), S('physics', 'الفيزياء', 80), S('biology', 'الأحياء', 60),
+      S('geology', 'الجيولوجيا', 60), S('islamic', 'التربية الإسلامية', 40), S('quran', 'القرآن الكريم', 20),
+      S('computer', 'الحاسوب', 20), PE, FREE1, FREE2,
+    ],
+  },
+  '11a': {
+    label: 'الحادي عشر أدبي',
+    subjects: [
+      S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80), S('french', 'اللغة الفرنسية', 80),
+      S('history', 'التاريخ', 80), S('geography', 'الجغرافيا', 80), S('psychology', 'علم النفس والاجتماع', 60),
+      S('islamic', 'التربية الإسلامية', 40), S('statistics', 'الإحصاء', 40), S('quran', 'القرآن الكريم', 20),
+      S('computer', 'الحاسوب', 20), PE, FREE1, FREE2,
+    ],
+  },
+  '12s': {
+    label: 'الثاني عشر علمي',
+    subjects: [
+      S('math', 'الرياضيات', 100), S('chemistry', 'الكيمياء', 80), S('physics', 'الفيزياء', 80),
+      S('biology', 'الأحياء', 80), S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80),
+      S('islamic', 'التربية الإسلامية', 40), S('quran', 'القرآن الكريم', 20), PE,
+      S('computer', 'الحاسوب', 20), S('constitution', 'الدستور', 20), FREE1, FREE2,
+    ],
+  },
+  '12a': {
+    label: 'الثاني عشر أدبي',
+    subjects: [
+      S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80), S('french', 'اللغة الفرنسية', 80),
+      S('history', 'التاريخ', 80), S('geography', 'الجغرافيا', 80), S('philosophy', 'الفلسفة', 60),
+      S('islamic', 'التربية الإسلامية', 40), S('statistics', 'الإحصاء', 40), S('quran', 'القرآن الكريم', 20),
+      S('computer', 'الحاسوب', 20), S('constitution', 'الدستور', 20), PE, FREE1, FREE2,
+    ],
+  },
+};
+
+// سلّم التقديرات المعتمد (من نفس الملف): A+ يبدأ من 97، والنجاح من 50
+export const GPA_SCALE = [
+  { min: 97, letter: 'A+', points: 4.0, label: 'امتياز مرتفع' },
+  { min: 94, letter: 'A', points: 3.7, label: 'امتياز' },
+  { min: 90, letter: 'A-', points: 3.3, label: 'امتياز منخفض' },
+  { min: 87, letter: 'B+', points: 3.0, label: 'جيد جداً مرتفع' },
+  { min: 84, letter: 'B', points: 2.7, label: 'جيد جداً' },
+  { min: 80, letter: 'B-', points: 2.3, label: 'جيد جداً منخفض' },
+  { min: 77, letter: 'C+', points: 2.0, label: 'جيد مرتفع' },
+  { min: 74, letter: 'C', points: 1.7, label: 'جيد' },
+  { min: 70, letter: 'C-', points: 1.3, label: 'جيد منخفض' },
+  { min: 60, letter: 'D+', points: 1.0, label: 'مقبول' },
+  { min: 50, letter: 'D', points: 0.7, label: 'مقبول منخفض' },
+  { min: 0, letter: 'F', points: 0.0, label: 'راسب' },
+];
+
+export const PASS_MARK = 50;
+export const MAX_RESIT_SUBJECTS = 3;
+
+export const CUMULATIVE_WEIGHTS = { g10: 0.1, g11: 0.2, g12: 0.7 };
+
+export const DETAIL_PARTS = [
+  { key: 'work', name: 'الأعمال', max: 25 },
+  { key: 'short', name: 'القصير', max: 15 },
+  { key: 'final', name: 'النهائي', max: 60 },
+];
+
+export function trackKey(grade, section) {
+  return grade === '10' ? '10' : `${grade}${section === 'a' ? 'a' : 's'}`;
+}
+
+export function activeSubjects(grade, section, study) {
+  const t = TRACKS[trackKey(grade, section)];
+  return t.subjects.filter((s) => !(study === 'evening' && s.morningOnly));
+}
+
+export function gradeFor(score) {
+  return GPA_SCALE.find((g) => score >= g.min) || GPA_SCALE[GPA_SCALE.length - 1];
+}
+
+// scores: { key: number(0..100) | null }
+export function computeResult(subjects, scores) {
+  let wSum = 0, wScore = 0, wPoints = 0, total = 0, filled = 0, failed = 0;
+  for (const s of subjects) {
+    const v = scores[s.key];
+    if (typeof v !== 'number' || Number.isNaN(v)) continue;
+    filled++;
+    total += v;
+    if (v < PASS_MARK) failed++;
+    wSum += s.weight;
+    wScore += v * s.weight;
+    wPoints += gradeFor(v).points * s.weight;
+  }
+  if (!filled) return null;
+  const percent = wScore / wSum;
+  return {
+    filled,
+    count: subjects.length,
+    total,
+    maxTotal: filled * 100,
+    percent,
+    gpa: wPoints / wSum,
+    letter: gradeFor(percent).letter,
+    label: gradeFor(percent).label,
+    failed,
+    // ناجح / دور ثاني (1-3 مواد) / راسب (أكثر من 3)
+    status: failed === 0 ? 'pass' : failed <= MAX_RESIT_SUBJECTS ? 'resit' : 'fail',
+  };
+}
+
+export function cumulative({ g10, g11, g12 }) {
+  const w = CUMULATIVE_WEIGHTS;
+  return g10 * w.g10 + g11 * w.g11 + g12 * w.g12;
+}
+
+export function neededIn12({ g10, g11, target }) {
+  const w = CUMULATIVE_WEIGHTS;
+  return (target - g10 * w.g10 - g11 * w.g11) / w.g12;
+}
