@@ -3,3 +3,6 @@ build/
 local.properties
 *.apk
 .idea/
+
+# نماذج عرض لعملاء (فيها شعاراتهم) ما تنرفع للمستودع العام
+uula-demo/
