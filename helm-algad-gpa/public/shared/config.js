@@ -14,6 +14,23 @@ export const LINKS = {
 
 export const CONTACT = { phone: '55846498', instagram: 'r6rd' };
 
+// هوية الموقع: الاسم والألوان اللي تطلع في بطاقة النتيجة. لنسخة عميل ثاني تتغير هني بس.
+export const BRAND = {
+  name: 'حلم الغد',
+  badge: '✦ حلم الغد',
+  cardFooter: 'احسب معدلك مع حلم الغد',
+  cardContact: 'واتساب 55846498 · Instagram: r6rd',
+  fileName: 'نتيجتي-حلم-الغد.png',
+  fonts: { title: "'Lalezar', 'Tajawal', sans-serif", body: "'Tajawal', sans-serif" },
+  card: {
+    bg: ['#f4ecfd', '#faf2f7', '#fdeee6'],
+    cornerRing: '#f6a98d', corner: '#4b2a86', glow: 'rgba(239,139,108,.18)',
+    title: '#35185f', badge: '#4b2a86', accent: '#ef8b6c', ink: '#2a1747', muted: '#7a6a93',
+    box: '#ffffff', list: 'rgba(255,255,255,.85)', line: '#e7dcf6', ringTrack: '#ece2f8', good: '#4caa52',
+    footer: '#35185f', footerBorder: '#f6a98d', footerTitle: '#f6a98d', footerText: '#ffffff',
+  },
+};
+
 // الوحدات (الوزن النسبي) مأخوذة من ملف «حاسبة المعدل التراكمي 2026/2027».
 const S = (key, name, weight, morningOnly = false) => ({ key, name, weight, ...(morningOnly && { morningOnly }) });
 const PE = S('pe', 'التربية البدنية', 20, true);

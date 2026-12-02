@@ -1,5 +1,5 @@
 import {
-  TRACKS, LINKS, CONTACT, DETAIL_PARTS, trackKey, activeSubjects, computeResult, gradeFor,
+  TRACKS, LINKS, CONTACT, BRAND, DETAIL_PARTS, trackKey, activeSubjects, computeResult, gradeFor,
   cumulative, neededIn12, CUMULATIVE_WEIGHTS,
 } from '/shared/config.js';
 import { drawResultCard } from '/card.js';
@@ -407,8 +407,9 @@ const GROUPS = [
   { key: 'group12', label: 'الثاني عشر', emoji: '🎓' },
   { key: 'qudurat', label: 'القدرات', emoji: '🧠' },
 ];
+// الأجزاء هذي ممكن ما تكون موجودة في نسخة عميل ثاني، فكل سطر يتأكد قبل
 const grid = $('#groupGrid');
-for (const g of GROUPS) {
+for (const g of grid ? GROUPS : []) {
   const div = document.createElement('div');
   div.className = 'group';
   div.innerHTML = `<span class="emoji" aria-hidden="true">${g.emoji}</span><strong></strong><a class="btn btn-green" target="_blank" rel="noopener">ادخل القروب 👈</a>`;
@@ -419,12 +420,14 @@ for (const g of GROUPS) {
   a.setAttribute('aria-label', `ادخل قروب ${g.label}`);
   grid.append(div);
 }
-$('#finalBtn').href = LINKS.finalReview;
-$('#channelBtn').href = LINKS.channel;
-$('#instaLink').href = LINKS.instagram;
-$('#instaName').textContent = CONTACT.instagram;
-$('#phone1').textContent = CONTACT.phone;
-$('#phone2').textContent = CONTACT.phone;
+const setAttr = (sel, key, val) => { const e = $(sel); if (e) e[key] = val; };
+setAttr('#finalBtn', 'href', LINKS.finalReview);
+setAttr('#channelBtn', 'href', LINKS.channel);
+setAttr('#instaLink', 'href', LINKS.instagram);
+setAttr('#cardDownload', 'download', BRAND.fileName);
+setAttr('#instaName', 'textContent', CONTACT.instagram);
+setAttr('#phone1', 'textContent', CONTACT.phone);
+setAttr('#phone2', 'textContent', CONTACT.phone);
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-track]');
   if (a) track('click', { target: a.dataset.track });
@@ -455,7 +458,7 @@ $('#shareBtn').addEventListener('click', async () => {
     $('#cardShare').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([blob], 'x.png', { type: 'image/png' })] }));
     $('#cardShare').onclick = async () => {
       try {
-        await navigator.share({ files: [new File([blob], 'نتيجتي-حلم-الغد.png', { type: 'image/png' })], title: 'نتيجتي - حلم الغد' });
+        await navigator.share({ files: [new File([blob], BRAND.fileName, { type: 'image/png' })], title: `نتيجتي - ${BRAND.name}` });
       } catch { /* الطالب سكّر المشاركة */ }
     };
     $('#cardClose').focus();
