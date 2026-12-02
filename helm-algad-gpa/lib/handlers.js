@@ -3,7 +3,8 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { TRACKS, activeSubjects, computeResult } from '../public/shared/config.js';
 import * as db from './db.js';
 
-const SESSION_MS = 12 * 3600 * 1000;
+// الجهاز يظل مسجل دخول سنة كاملة، إلا إذا ضغطت «خروج»
+const SESSION_MS = 365 * 24 * 3600 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_FAILS = 8;
 
