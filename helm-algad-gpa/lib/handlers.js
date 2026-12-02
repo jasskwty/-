@@ -1,5 +1,5 @@
 // منطق الطلبات: نفس الكود يشتغل على Vercel وعلى السيرفر المحلي (server.js)
-import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { TRACKS, activeSubjects, computeResult } from '../public/shared/config.js';
 import * as db from './db.js';
 
@@ -94,9 +94,10 @@ export async function trackHandler(req, res, kind) {
 }
 
 // ===== /admin-panel/api/:action =====
-const SALT = randomBytes(16);
-let passHash = null;
-const hash = (p) => scryptSync(p, SALT, 32);
+// بصمة SHA-256 لكلمة مرور اللوحة، مو كلمة المرور نفسها، وما يقدر أحد يرجع منها لكلمة المرور.
+// عشان تغيّرها: printf '%s' 'كلمة-جديدة' | sha256sum
+const ADMIN_PASSWORD_SHA256 = '531208debe4fdecb248d8b19a3dc5eaca0a0d85e5f69f8c3caa7882cca15a9e6';
+const sha256 = (p) => createHash('sha256').update(p, 'utf8').digest();
 
 function cookies(req) {
   return Object.fromEntries(
@@ -108,12 +109,7 @@ function sessionCookie(req, token, maxAge) {
   const secure = req.headers['x-forwarded-proto'] === 'https' || process.env.VERCEL ? '; Secure' : '';
   return `helm_admin=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure}`;
 }
-// اللوحة مفتوحة بدون كلمة مرور (طلب صاحب الموقع).
-// عشان ترجع كلمة المرور: خل ADMIN_LOGIN_REQUIRED = true
-const ADMIN_LOGIN_REQUIRED = false;
-
 async function isAdmin(req) {
-  if (!ADMIN_LOGIN_REQUIRED) return true;
   const t = cookies(req).helm_admin;
   return !!t && (await db.sessionValid(t));
 }
@@ -127,18 +123,15 @@ export async function adminHandler(req, res, action) {
   }
 
   if (action === 'login' && req.method === 'POST') {
-    const user = process.env.ADMIN_USER || 'admin';
-    const pass = process.env.ADMIN_PASSWORD;
-    if (!pass) return json(res, 503, { ok: false, error: 'لازم تحط ADMIN_PASSWORD في إعدادات الاستضافة' });
+    const user = 'admin';
     const ip = clientIp(req);
     if ((await db.failedLogins(ip, LOGIN_WINDOW_MS)) >= LOGIN_MAX_FAILS) {
       return json(res, 429, { ok: false, error: 'محاولات كثيرة، جرّب بعد ربع ساعة' });
     }
     let body;
     try { body = await readJson(req, 2048); } catch { return json(res, 400, { ok: false }); }
-    passHash ||= hash(pass);
-    const userOk = typeof body.user === 'string' && body.user === user;
-    const passOk = typeof body.pass === 'string' && timingSafeEqual(hash(body.pass), passHash);
+    const userOk = typeof body.user === 'string' && body.user.trim() === user;
+    const passOk = typeof body.pass === 'string' && timingSafeEqual(sha256(body.pass.trim()), Buffer.from(ADMIN_PASSWORD_SHA256, 'hex'));
     if (!userOk || !passOk) {
       await db.addFailedLogin(ip);
       return json(res, 401, { ok: false, error: 'اسم المستخدم أو كلمة المرور غلط' });
