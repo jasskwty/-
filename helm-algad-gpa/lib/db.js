@@ -109,11 +109,12 @@ export const CLICK_LABELS = {
   group11: 'قروب الحادي عشر',
   group12s: 'قروب 12 علمي',
   group12a: 'قروب 12 أدبي',
+  channel: 'قناة الواتساب',
   finalReview: 'اشتراك مراجعة الفاينل',
   instagram: 'إنستقرام',
   card: 'تحميل بطاقة النتيجة',
 };
-const CONTACT_TARGETS = ['group10', 'group11', 'group12s', 'group12a', 'finalReview'];
+const CONTACT_TARGETS = ['channel', 'group10', 'group11', 'group12s', 'group12a', 'finalReview'];
 
 export async function stats() {
   const sql = getSql();

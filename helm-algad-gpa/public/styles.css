@@ -259,3 +259,20 @@ main { position: relative; z-index: 1; width: min(1100px, 100%); margin: 0 auto;
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* قناة الواتساب */
+.channel {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; text-decoration: none;
+  background: linear-gradient(135deg, #e9f8ee, #ffffff); border: 2px solid #bfe6c9; border-radius: 22px;
+  padding: 14px 16px; margin-bottom: 18px; box-shadow: var(--shadow); transition: transform .25s cubic-bezier(.3, 1.5, .5, 1), box-shadow .25s;
+}
+.channel:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(37, 163, 90, .18); }
+.channel-ico { font-size: 2rem; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: #25a35a; }
+.channel-text { display: grid; gap: 2px; }
+.channel-text strong { font-size: 1.15rem; color: var(--purple); }
+.channel-text small { color: var(--muted); font-weight: 700; }
+.channel .btn { padding: 10px 18px; font-size: .95rem; animation: pulse 2.2s ease-in-out infinite; }
+@media (max-width: 420px) {
+  .channel { grid-template-columns: auto 1fr; }
+  .channel .btn { grid-column: 1 / -1; }
+}

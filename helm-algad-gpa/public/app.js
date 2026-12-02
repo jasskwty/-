@@ -420,6 +420,7 @@ for (const g of GROUPS) {
   grid.append(div);
 }
 $('#finalBtn').href = LINKS.finalReview;
+$('#channelBtn').href = LINKS.channel;
 $('#instaLink').href = LINKS.instagram;
 $('#instaName').textContent = CONTACT.instagram;
 $('#phone1').textContent = CONTACT.phone;
@@ -471,7 +472,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#car
 // ===== الأنيميشن =====
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setupReveal() {
-  const targets = document.querySelectorAll('.picker, .calc-layout > *, .cumulative, .section-title, .group, .promo, .footer');
+  const targets = document.querySelectorAll('.picker, .calc-layout > *, .cumulative, .channel, .section-title, .group, .promo, .footer');
   targets.forEach((t, i) => {
     t.classList.add('reveal');
     if (t.classList.contains('group')) t.style.setProperty('--d', `${(i % 4) * 90}ms`);

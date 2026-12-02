@@ -7,6 +7,7 @@ export const LINKS = {
   group11: 'https://whatsapp.com',
   group12s: 'https://whatsapp.com',
   group12a: 'https://whatsapp.com',
+  channel: 'https://whatsapp.com/channel/0029Vb94Rnb8fewtDaCu692R',
   finalReview: 'https://wa.me/96555846498',
   instagram: 'https://instagram.com/r6rd',
 };

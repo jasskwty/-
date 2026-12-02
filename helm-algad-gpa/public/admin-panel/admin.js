@@ -47,7 +47,7 @@ function kpis(k) {
   const items = [
     ['إجمالي العمليات', nf.format(k.totalCalcs), 'نتيجة كاملة انحسبت'],
     ['زوار اليوم', nf.format(k.visitorsToday), `من ${nf.format(k.visitorsAll)} زائر كلهم`],
-    ['نسبة النقر على القروبات والواتساب', `${(k.clickRate * 100).toFixed(1)}%`, 'من الزوار ضغطوا قروب أو اشتراك'],
+    ['نسبة النقر على القروبات والواتساب', `${(k.clickRate * 100).toFixed(1)}%`, 'من الزوار ضغطوا القناة أو قروب أو اشتراك'],
     ['أكثر صف استخداماً', k.topTrack, ''],
     ['متوسط النسبة', k.avgPercent != null ? `${k.avgPercent}%` : '—', 'لكل العمليات'],
     ['متوسط GPA', k.avgGpa != null ? k.avgGpa.toFixed(2) : '—', 'من 4.00'],
@@ -150,7 +150,7 @@ function render(s) {
   hbars($('#bandsChart'), s.bands, { color: (r, i) => ['#4caa52', '#4f9fd9', '#e0a03a', '#d94848'][i] });
   const order = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
   hbars($('#lettersChart'), order.map((l) => ({ label: l, n: s.letters.find((x) => x.letter === l)?.n || 0 })).filter((r) => r.n));
-  hbars($('#clicksChart'), s.clicks, { color: (r) => (r.key === 'finalReview' ? '#35185f' : r.key === 'card' ? '#ef8b6c' : r.key === 'instagram' ? '#b8447e' : '#4caa52') });
+  hbars($('#clicksChart'), s.clicks, { color: (r) => (r.key === 'finalReview' ? '#35185f' : r.key === 'card' ? '#ef8b6c' : r.key === 'instagram' ? '#b8447e' : r.key === 'channel' ? '#25a35a' : '#4caa52') });
   columns($('#hoursChart'), s.hours, s.hours.map((_, h) => `${String(h).padStart(2, '0')}:00`));
   columns($('#daysChart'), s.days.map((d) => d.visitors), s.days.map((d) => d.day.slice(5)), { highlight: false });
   $('#updated').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-KW', { hour: '2-digit', minute: '2-digit' })}`;
