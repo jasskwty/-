@@ -145,8 +145,11 @@ export const CLICK_LABELS = {
 };
 const CONTACT_TARGETS = ['channel', 'group10', 'group11', 'group12', 'qudurat', 'finalReview'];
 
-export async function stats() {
+// latest = false (لوحة الشباب): كل مرة حساب تنعد، مع التعديلات، مثل ما كانت
+// latest = true  (لوحة المالك): آخر نتيجة لكل طالب في كل صف بس
+export async function stats({ latest = false } = {}) {
   const sql = getSql();
+  const T = sql(latest ? 'latest_calcs' : 'calcs');
   const today = kwDay();
   const since14 = kwDay(Date.now() - 13 * 864e5);
 
@@ -154,22 +157,22 @@ export async function stats() {
     [{ total_calcs, total_ops }], [{ today_visitors }], [{ all_visitors }], [{ clickers }], topTrack,
     subjects, byTrack, byStudy, [bands], letters, [avg], clickRows, hourRows, days,
   ] = await Promise.all([
-    sql`SELECT (SELECT COUNT(*) FROM latest_calcs)::int total_calcs, (SELECT COUNT(*) FROM calcs)::int total_ops`,
+    sql`SELECT (SELECT COUNT(*) FROM ${T})::int total_calcs, (SELECT COUNT(*) FROM calcs)::int total_ops`,
     sql`SELECT COUNT(DISTINCT visitor)::int today_visitors FROM visits WHERE day = ${today}`,
     sql`SELECT COUNT(DISTINCT visitor)::int all_visitors FROM visits`,
     sql`SELECT COUNT(DISTINCT visitor)::int clickers FROM clicks WHERE target IN ${sql(CONTACT_TARGETS)}`,
-    sql`SELECT track, COUNT(*)::int n FROM latest_calcs GROUP BY track ORDER BY n DESC LIMIT 1`,
-    sql`SELECT s.name, ROUND(AVG(s.score)::numeric, 1)::float avg, COUNT(*)::int n FROM calc_scores s JOIN latest_calcs c ON c.id = s.calc_id GROUP BY s.name ORDER BY avg ASC`,
-    sql`SELECT track, COUNT(*)::int n FROM latest_calcs GROUP BY track ORDER BY n DESC`,
-    sql`SELECT study, COUNT(*)::int n FROM latest_calcs GROUP BY study ORDER BY n DESC`,
+    sql`SELECT track, COUNT(*)::int n FROM ${T} GROUP BY track ORDER BY n DESC LIMIT 1`,
+    sql`SELECT s.name, ROUND(AVG(s.score)::numeric, 1)::float avg, COUNT(*)::int n FROM calc_scores s JOIN ${T} c ON c.id = s.calc_id GROUP BY s.name ORDER BY avg ASC`,
+    sql`SELECT track, COUNT(*)::int n FROM ${T} GROUP BY track ORDER BY n DESC`,
+    sql`SELECT study, COUNT(*)::int n FROM ${T} GROUP BY study ORDER BY n DESC`,
     sql`SELECT
         COUNT(*) FILTER (WHERE percent >= 90)::int top,
         COUNT(*) FILTER (WHERE percent >= 70 AND percent < 90)::int mid,
         COUNT(*) FILTER (WHERE percent >= 60 AND percent < 70)::int low,
         COUNT(*) FILTER (WHERE percent < 60)::int fail
-      FROM latest_calcs`,
-    sql`SELECT letter, COUNT(*)::int n FROM latest_calcs GROUP BY letter`,
-    sql`SELECT ROUND(AVG(percent)::numeric, 2)::float percent, ROUND(AVG(gpa)::numeric, 2)::float gpa FROM latest_calcs`,
+      FROM ${T}`,
+    sql`SELECT letter, COUNT(*)::int n FROM ${T} GROUP BY letter`,
+    sql`SELECT ROUND(AVG(percent)::numeric, 2)::float percent, ROUND(AVG(gpa)::numeric, 2)::float gpa FROM ${T}`,
     sql`SELECT target, COUNT(*)::int n FROM clicks GROUP BY target`,
     sql`SELECT hour, COUNT(*)::int n FROM (
         SELECT hour FROM visits UNION ALL SELECT hour FROM calcs UNION ALL SELECT hour FROM clicks) h GROUP BY hour`,
@@ -228,7 +231,7 @@ export function csvFromStats(s) {
 // ===== لوحة المالك: كل شي =====
 export async function ownerStats() {
   const sql = getSql();
-  const base = await stats();
+  const base = await stats({ latest: true });
   const since30 = kwDay(Date.now() - 29 * 864e5);
   const now = Date.now();
   const [

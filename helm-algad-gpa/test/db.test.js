@@ -57,7 +57,12 @@ test('تعديل الطالب لدرجاته ما يتحسب طالب جديد',
   await save('student-aaaa', 70, 2000);
   await save('student-aaaa', 90, 3000); // آخر تعديل
   await save('student-bbbb', 80, 1500);
-  const s = await db.stats();
+  // لوحة الشباب: كل مرة حساب
+  const raw = await db.stats();
+  assert.equal(raw.kpis.totalCalcs, 4);
+  assert.equal(raw.kpis.totalOps, 4);
+  // لوحة المالك: آخر نتيجة لكل طالب
+  const s = await db.stats({ latest: true });
   assert.equal(s.kpis.totalCalcs, 2);
   assert.equal(s.kpis.totalOps, 4);
   assert.equal(s.kpis.avgPercent, 85);
