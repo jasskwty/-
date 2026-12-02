@@ -203,3 +203,59 @@ main { position: relative; z-index: 1; width: min(1100px, 100%); margin: 0 auto;
 .mini .go { font-size: .8rem; font-weight: 800; color: var(--salmon-2); }
 @media (min-width: 900px) { .mini { display: none; } }
 @media (max-width: 899px) { body { padding-bottom: 80px; } }
+
+/* ================= الأنيميشن ================= */
+@keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-14px, 12px) scale(1.05); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes bounceIn { 0% { transform: scale(.85); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(76, 170, 82, .55); } 50% { box-shadow: 0 0 0 12px rgba(76, 170, 82, 0); } }
+@keyframes shine { from { transform: translateX(120%) skewX(-20deg); } to { transform: translateX(-220%) skewX(-20deg); } }
+@keyframes sparkle { 0%, 100% { opacity: 1; transform: rotate(0) scale(1); } 50% { opacity: .6; transform: rotate(180deg) scale(1.3); } }
+@keyframes confetti { 0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 1; } 100% { transform: translate3d(var(--x), 105vh, 0) rotate(var(--r)); opacity: .9; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(30px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+.blob { animation: float 9s ease-in-out infinite; }
+.hero > * { animation: fadeUp .7s cubic-bezier(.2, .8, .2, 1) both; }
+.hero > :nth-child(2) { animation-delay: .12s; }
+.hero > :nth-child(3) { animation-delay: .24s; }
+.accent { display: inline-block; animation: pop .7s .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s cubic-bezier(.2, .8, .2, 1) var(--d, 0s), transform .7s cubic-bezier(.2, .8, .2, 1) var(--d, 0s); }
+.reveal.in { opacity: 1; transform: none; }
+
+.subject { animation: fadeUp .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 35ms); transition: border-color .2s, background .2s, transform .15s; }
+.subject:focus-within { border-color: var(--violet); transform: translateX(-3px); box-shadow: 0 4px 14px rgba(106, 63, 181, .12); }
+.badge { transition: background .25s, color .25s; }
+.badge.pop { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.status { animation: bounceIn .45s ease both; }
+.status.fail, .status.resit { animation: shake .45s ease; }
+.ring-wrap:has(.ring-fg.full) { animation: breathe 2.2s ease-in-out infinite; }
+.ring-text strong.tick { animation: pop .35s ease; }
+
+.btn { position: relative; overflow: hidden; }
+.btn::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(120%) skewX(-20deg); pointer-events: none; }
+.btn:hover::after { animation: shine .8s ease; }
+.btn-primary:not(:disabled) { box-shadow: 0 6px 18px rgba(53, 24, 95, .25); }
+.promo .btn { animation: pulse 2.2s ease-in-out infinite; }
+.group { transition: transform .25s cubic-bezier(.3, 1.5, .5, 1), box-shadow .25s; }
+.group:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 14px 30px rgba(53, 24, 95, .14); }
+.group .emoji { display: inline-block; transition: transform .3s; }
+.group:hover .emoji { transform: scale(1.25) rotate(-8deg); }
+.promo h2 { display: inline-block; }
+.promo h2::before, .promo h2::after { content: '✦'; display: inline-block; margin: 0 10px; font-size: .7em; color: #fff; animation: sparkle 2.4s ease-in-out infinite; }
+.promo h2::after { animation-delay: 1.2s; }
+.modal:not([hidden]) .modal-box { animation: modalIn .35s cubic-bezier(.2, .9, .3, 1.2); }
+.cum-out strong, .stat strong, .mini strong { display: inline-block; }
+.cum-out div { transition: transform .2s; }
+.cum-out div:hover { transform: translateY(-3px); }
+.target-out b { display: inline-block; animation: pop .45s ease; }
+
+.confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 60; pointer-events: none; border-radius: 2px; animation: confetti var(--t, 2.6s) cubic-bezier(.25, .6, .5, 1) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}

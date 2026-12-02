@@ -125,6 +125,7 @@ function renderSubjects() {
     const li = document.createElement('li');
     li.className = 'subject';
     li.dataset.key = s.key;
+    li.style.setProperty('--i', list.children.length);
     const name = document.createElement('div');
     name.className = 'sname';
     name.innerHTML = `<span></span><small>الوزن: ${s.weight} وحدة</small>`;
@@ -182,8 +183,10 @@ function updateRow(li) {
     li.classList.remove('fail');
   } else {
     const g = gradeFor(sc);
+    const changed = badge.textContent !== g.letter;
     badge.textContent = g.letter;
     badge.className = `badge ${letterClass(g.letter)}`;
+    if (changed && !reduceMotion && li.isConnected) { void badge.offsetWidth; badge.classList.add('pop'); }
     badge.title = `${g.label} · ${g.points.toFixed(1)} نقطة`;
     li.classList.toggle('fail', sc < 50);
   }
@@ -234,14 +237,15 @@ function update() {
   const r = computeResult(subs, scores);
   current = r && { ...r, scores, subs };
   const ring = $('#ringFg');
-  $('#mPercent').textContent = r ? pct(r.percent) : '—';
-  $('#mGpa').textContent = r ? r.gpa.toFixed(2) : '—';
+  countTo($('#mPercent'), r ? r.percent : null);
+  countTo($('#mGpa'), r ? r.gpa : null, gpaFmt);
   $('#mLetter').textContent = r ? r.letter : '—';
   syncMini();
   if (!r) {
-    $('#rPercent').textContent = '—';
-    $('#rGpa').textContent = '—';
+    countTo($('#rPercent'), null);
+    countTo($('#rGpa'), null);
     $('#rLetter').textContent = '—';
+    ring.classList.remove('full');
     $('#rLabel').innerHTML = '&nbsp;';
     $('#rTotal').textContent = '—';
     $('#rMax').innerHTML = '&nbsp;';
@@ -251,9 +255,9 @@ function update() {
     $('#shareBtn').disabled = true;
     return;
   }
-  $('#rPercent').textContent = pct(r.percent);
-  $('#rGpa').textContent = r.gpa.toFixed(2);
-  $('#rLetter').textContent = r.letter;
+  countTo($('#rPercent'), r.percent);
+  countTo($('#rGpa'), r.gpa, gpaFmt);
+  popIfChanged($('#rLetter'), r.letter);
   $('#rLabel').textContent = gradeFor(r.percent).label;
   $('#rTotal').textContent = fmt(r.total);
   $('#rMax').textContent = `من ${r.maxTotal}`;
@@ -264,13 +268,23 @@ function update() {
   $('#rProgress').textContent = complete ? `✅ كل المواد (${r.count}) محسوبة` : `عبّيت ${r.filled} من ${r.count} مادة، والنتيجة على اللي عبّيته`;
   const st = $('#rStatus');
   st.hidden = false;
-  st.className = `status ${r.status}`;
-  st.textContent = r.status === 'pass'
+  const stText = r.status === 'pass'
     ? (complete ? '🎉 ناجح في كل المواد' : 'ناجح في المواد اللي عبّيتها')
     : r.status === 'resit'
       ? `⚠️ دور ثاني في ${r.failed} ${r.failed === 1 ? 'مادة' : 'مواد'} (أقل من 50)`
       : `❌ راسب: ${r.failed} مواد أقل من 50 (الحد 3 مواد للدور الثاني)`;
+  if (st.textContent !== stText) {
+    st.textContent = stText;
+    st.className = 'status';
+    void st.offsetWidth;
+    st.className = `status ${r.status}`;
+  }
   $('#shareBtn').disabled = false;
+  ring.classList.toggle('full', complete && r.percent >= 90);
+  const celebKey = `${tk()}|${state.study}`;
+  if (complete && r.percent >= 97) {
+    if (celebrated !== celebKey) { celebrated = celebKey; confettiBurst(); }
+  } else if (celebrated === celebKey) celebrated = '';
 
   if (complete) {
     gradeResults[state.grade] = { percent: r.percent, gpa: r.gpa };
@@ -454,7 +468,72 @@ $('#cardClose').addEventListener('click', closeModal);
 $('#cardModal').addEventListener('click', (e) => { if (e.target.id === 'cardModal') closeModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#cardModal').hidden) closeModal(); });
 
+// ===== الأنيميشن =====
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setupReveal() {
+  const targets = document.querySelectorAll('.picker, .calc-layout > *, .cumulative, .section-title, .group, .promo, .footer');
+  targets.forEach((t, i) => {
+    t.classList.add('reveal');
+    if (t.classList.contains('group')) t.style.setProperty('--d', `${(i % 4) * 90}ms`);
+  });
+  if (reduceMotion || !('IntersectionObserver' in window)) { targets.forEach((t) => t.classList.add('in')); return; }
+  const ro = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+  }, { threshold: 0.05 });
+  targets.forEach((t) => ro.observe(t));
+}
+
+// عدّاد الأرقام
+const counters = new WeakMap();
+// format: دالة تحول الرقم لنص (افتراضياً نسبة مئوية)
+function countTo(el, value, format = pct) {
+  if (value == null) { counters.delete(el); el.textContent = '—'; return; }
+  const from = counters.get(el) ?? 0;
+  counters.set(el, value);
+  if (reduceMotion || Math.abs(from - value) < 0.005) { el.textContent = format(value); return; }
+  const start = performance.now(), dur = 550;
+  const step = (now) => {
+    if (counters.get(el) !== value) return; // انلغى بقيمة أحدث
+    const k = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = format(from + (value - from) * e);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const gpaFmt = (n) => n.toFixed(2);
+
+function popIfChanged(el, text) {
+  if (el.textContent === text) return;
+  el.textContent = text;
+  if (reduceMotion) return;
+  el.classList.remove('pop', 'tick');
+  void el.offsetWidth;
+  el.classList.add(el.closest('.ring-text') ? 'tick' : 'pop');
+}
+
+// كونفيتي لما النسبة 97 وفوق
+let celebrated = '';
+function confettiBurst() {
+  if (reduceMotion) return;
+  const colors = ['#35185f', '#ef8b6c', '#4caa52', '#4f9fd9', '#b8447e', '#f6a98d', '#e0a03a'];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement('i');
+    c.className = 'confetti';
+    c.style.left = `${Math.random() * 100}vw`;
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty('--x', `${(Math.random() - 0.5) * 240}px`);
+    c.style.setProperty('--r', `${(Math.random() - 0.5) * 1440}deg`);
+    c.style.setProperty('--t', `${2 + Math.random() * 1.6}s`);
+    c.style.animationDelay = `${Math.random() * 0.4}s`;
+    if (i % 3 === 0) c.style.borderRadius = '50%';
+    document.body.append(c);
+    c.addEventListener('animationend', () => c.remove());
+  }
+}
+
 // ===== البداية =====
+setupReveal();
 syncSegments();
 restoreManual();
 renderSubjects();

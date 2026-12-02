@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إعلان حاسبة حلم الغد</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=block">
+<style>
+  :root { --purple: #35185f; --purple-2: #4b2a86; --salmon: #ef8b6c; --salmon-2: #f6a98d; --green: #4caa52; --blue: #4f9fd9; --ink: #2a1747; --line: #e7dcf6; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: 'Tajawal', sans-serif; color: var(--ink); }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: linear-gradient(180deg, #f4ecfd 0%, #faf2f7 60%, #fdeee6 100%); }
+  .abs { position: absolute; will-change: transform, opacity; }
+  .center { left: 0; right: 0; text-align: center; }
+  .title { font-family: 'Lalezar', sans-serif; font-weight: 400; }
+  .accent { color: var(--salmon); }
+
+  #dark { inset: 0; background: radial-gradient(circle at 70% 20%, #5a33a0 0%, var(--purple) 55%, #220e40 100%); }
+  .hook { font-family: 'Lalezar'; color: #fff; font-size: 128px; line-height: 1.2; }
+  .hook.small { font-size: 92px; color: var(--salmon-2); }
+
+  #blob1 { width: 520px; height: 520px; border-radius: 50%; background: var(--purple-2); box-shadow: 0 0 0 26px var(--salmon-2); top: -200px; right: -190px; }
+  #blob2 { width: 420px; height: 420px; border-radius: 50%; background: rgba(239,139,108,.2); bottom: -150px; left: -150px; }
+
+  #brand { font-weight: 800; font-size: 46px; color: var(--purple-2); }
+  #title { font-size: 150px; color: var(--purple); line-height: 1.15; }
+  #title span { display: inline-block; }
+  #sub { font-weight: 800; font-size: 44px; color: var(--ink); }
+  #sub b { background: var(--purple); color: #fff; padding: 2px 22px 8px; border-radius: 999px; }
+
+  #phone { left: 260px; top: 420px; width: 560px; height: 1212px; border-radius: 74px; background: #1b0d31; padding: 18px; box-shadow: 0 40px 90px rgba(53,24,95,.45), 0 0 0 5px #4b2a86 inset; }
+  #screen { position: relative; width: 100%; height: 100%; border-radius: 58px; overflow: hidden; background: #f6effd; }
+  #screen img { position: absolute; top: 0; left: 0; width: 524px; }
+  #notch { position: absolute; top: 28px; left: 50%; width: 170px; height: 40px; margin-left: -85px; background: #1b0d31; border-radius: 30px; z-index: 2; }
+
+  .chip { display: inline-flex; align-items: center; gap: 18px; background: #fff; border: 4px solid var(--line); border-radius: 999px; padding: 18px 42px; font-weight: 800; font-size: 50px; box-shadow: 0 16px 40px rgba(53,24,95,.15); }
+  .chip i { font-style: normal; display: inline-grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: var(--salmon); color: #fff; font-family: 'Lalezar'; font-size: 46px; }
+
+  #resultPop { left: 150px; right: 150px; top: 1360px; background: var(--purple); color: #fff; border: 6px solid var(--salmon-2); border-radius: 48px; padding: 30px 20px; display: flex; justify-content: space-around; box-shadow: 0 30px 70px rgba(53,24,95,.4); }
+  #resultPop div { display: grid; text-align: center; gap: 2px; }
+  #resultPop span { font-size: 34px; opacity: .85; font-weight: 700; }
+  #resultPop strong { font-size: 84px; direction: ltr; font-weight: 800; line-height: 1.1; }
+
+  .feat { left: 110px; right: 110px; height: 220px; background: #fff; border: 5px solid var(--line); border-radius: 46px; display: flex; align-items: center; gap: 36px; padding: 0 46px; box-shadow: 0 18px 46px rgba(53,24,95,.12); }
+  .feat .ico { flex: none; width: 130px; height: 130px; border-radius: 36px; display: grid; place-items: center; font-size: 72px; }
+  .feat h3 { font-size: 50px; white-space: nowrap; font-weight: 800; color: var(--purple); line-height: 1.2; }
+  .feat p { font-size: 36px; color: #7a6a93; font-weight: 700; margin-top: 6px; }
+
+  #cardImg { left: 270px; top: 560px; width: 540px; border-radius: 40px; box-shadow: 0 40px 90px rgba(53,24,95,.35); border: 6px solid #fff; }
+
+  #cta1 { font-size: 132px; color: #fff; line-height: 1.15; }
+  #cta2 { font-weight: 800; font-size: 54px; color: var(--salmon-2); }
+  #promoBox { left: 90px; right: 90px; top: 1020px; background: #fff; border-radius: 56px; border: 6px solid var(--salmon-2); padding: 46px 30px 50px; text-align: center; }
+  #promoBox p { font-size: 42px; font-weight: 700; color: #6a5a86; }
+  #promoBox h2 { font-family: 'Lalezar'; font-weight: 400; font-size: 104px; color: var(--purple); line-height: 1.2; }
+  #wa { display: inline-flex; gap: 18px; align-items: center; margin-top: 30px; background: var(--green); color: #fff; font-weight: 800; font-size: 58px; padding: 22px 56px; border-radius: 999px; }
+  #wa bdi { direction: ltr; }
+  #foot { font-weight: 800; font-size: 44px; color: #fff; }
+  .conf { position: absolute; width: 22px; height: 30px; border-radius: 5px; top: 0; left: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="blob2"></div>
+  <div class="abs" id="blob1"></div>
+
+  <!-- ١ الهوك -->
+  <div class="abs" id="dark"></div>
+  <div class="abs center hook" id="h1" style="top:610px">نسبتك كم؟</div>
+  <div class="abs center hook" id="h2" style="top:800px">والـ GPA؟</div>
+  <div class="abs center hook small" id="h3" style="top:1010px">وكم تحتاج في الثاني عشر؟ 🤯</div>
+
+  <!-- ٢ العنوان -->
+  <div class="abs center" id="brand" style="top:200px">✦ حلم الغد</div>
+  <div class="abs center title" id="title" style="top:270px"><span id="tw1">حاسبة</span> <span id="tw2" class="accent">المعدل</span><br><span id="tw3">والـ GPA</span></div>
+  <div class="abs center" id="sub" style="top:690px">حسب نظام وزارة التربية <b>2026/2027</b></div>
+
+  <!-- ٣ الجوال -->
+  <div class="abs" id="phone"><div id="screen"><div id="notch"></div><img id="shot" src="assets/app-full.png" alt=""></div></div>
+  <div class="abs center" id="c1" style="top:280px"><span class="chip"><i>1</i>اختار صفك وقسمك</span></div>
+  <div class="abs center" id="c2" style="top:280px"><span class="chip"><i>2</i>دخّل درجاتك من 100</span></div>
+  <div class="abs center" id="c3" style="top:280px"><span class="chip"><i>3</i>نتيجتك تطلع على طول ⚡</span></div>
+  <div class="abs" id="resultPop">
+    <div><span>النسبة</span><strong id="rp">0%</strong></div>
+    <div><span>GPA</span><strong id="rg">0.00</strong></div>
+    <div><span>التقدير</span><strong id="rl">A</strong></div>
+  </div>
+
+  <!-- ٤ المميزات -->
+  <div class="abs center title" id="fTitle" style="top:330px; font-size:100px; color:var(--purple)">كل اللي تحتاجه <span class="accent">بمكان واحد</span></div>
+  <div class="abs feat" id="f1" style="top:560px"><span class="ico" style="background:#efe7fb">📊</span><div><h3>نسبتك الموزونة</h3><p>كل مادة بوزنها الرسمي</p></div></div>
+  <div class="abs feat" id="f2" style="top:820px"><span class="ico" style="background:#fde9e1">⭐</span><div><h3>GPA من 4.00 وتقديرك</h3><p>A+ يبدأ من 97</p></div></div>
+  <div class="abs feat" id="f3" style="top:1080px"><span class="ico" style="background:#e4f0fb">🎯</span><div><h3>كم أحتاج في الثاني عشر؟</h3><p>حط هدفك وتعرف المطلوب</p></div></div>
+  <div class="abs feat" id="f4" style="top:1340px"><span class="ico" style="background:#e3f5e4">🌙</span><div><h3>صباحي ومسائي ومنازل</h3><p>عاشر · حادي عشر · ثاني عشر</p></div></div>
+
+  <!-- ٥ البطاقة -->
+  <div class="abs center title" id="kTitle" style="top:340px; font-size:96px; color:var(--purple)">شارك نتيجتك <span class="accent">بالستوري</span> 📸</div>
+  <img class="abs" id="cardImg" src="assets/card.png" alt="">
+
+  <!-- ٦ الختام -->
+  <div class="abs" id="dark2" style="inset:0; background:radial-gradient(circle at 30% 15%, #5a33a0 0%, var(--purple) 55%, #220e40 100%)"></div>
+  <div id="confetti"></div>
+  <div class="abs center title" id="cta1" style="top:300px">احسب معدلك<br><span style="color:var(--salmon-2)">الحين ببلاش</span></div>
+  <div class="abs center" id="cta2" style="top:660px">الرابط في البايو 👆</div>
+  <div class="abs" id="promoBox">
+    <p>ومقدمين لكم</p>
+    <h2>قروب مراجعة الفاينل</h2>
+    <p>المهم، والمتكرر، ومن الاختبارات السابقة</p>
+    <span id="wa">💬 واتساب <bdi>55846498</bdi></span>
+  </div>
+  <div class="abs center" id="foot" style="top:1700px">Instagram: r6rd · حلم الغد</div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+  const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const backOut = (k) => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  function set(el, { o = 1, x = 0, y = 0, s = 1, r = 0 } = {}) {
+    el.style.opacity = o;
+    el.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+  }
+  // يدخل ويطلع: a بداية الدخول، b نهاية الخروج
+  function inOut(t, a, b, inDur = 0.45, outDur = 0.35) {
+    if (t < a || t > b) return { k: 0, out: t > b ? 1 : 0 };
+    return { k: backOut(prog(t, a, a + inDur)), out: easeOut(prog(t, b - outDur, b)) };
+  }
+
+  const PAGE_SCALE = 524 / 390; // px الصفحة -> px الشاشة
+  const SCROLL = [[0, 0], [6.9, 0], [8.4, 540], [10.1, 540], [11.0, 1270]];
+  const CONF_COLORS = ['#ef8b6c', '#4caa52', '#4f9fd9', '#b8447e', '#f6a98d', '#e0a03a', '#ffffff'];
+  const conf = [];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) {
+    const d = document.createElement('i');
+    d.className = 'conf';
+    d.style.background = CONF_COLORS[i % CONF_COLORS.length];
+    if (i % 3 === 0) d.style.borderRadius = '50%';
+    $('confetti').append(d);
+    conf.push({ el: d, x: rnd() * 1080, delay: rnd() * 1.6, speed: 520 + rnd() * 500, sway: 30 + rnd() * 60, spin: (rnd() - 0.5) * 900, ph: rnd() * 6 });
+  }
+
+  window.DURATION = 25;
+  window.render = function (t) {
+    // ١ الهوك (0 - 3.3)
+    const dk = t < 3.3 ? 1 : 1 - easeOut(prog(t, 3.3, 3.8));
+    set($('dark'), { o: dk });
+    [['h1', 0.15], ['h2', 0.75], ['h3', 1.35]].forEach(([id, a]) => {
+      const k = backOut(prog(t, a, a + 0.5));
+      const out = easeOut(prog(t, 2.95, 3.35));
+      set($(id), { o: Math.min(prog(t, a, a + 0.2), 1 - out), y: lerp(80, 0, k) - out * 120, s: lerp(0.7, 1, k) * (1 + out * 0.3) });
+    });
+
+    // الخلفية
+    set($('blob1'), { x: Math.sin(t * 0.8) * 20, y: Math.cos(t * 0.7) * 20 });
+    set($('blob2'), { x: Math.cos(t * 0.6) * 24, y: Math.sin(t * 0.9) * 18 });
+
+    // ٢ العنوان (3.4 - 6.4)
+    const titleOut = easeInOut(prog(t, 5.9, 6.4));
+    const titleGone = t > 13.4 ? 1 : 0;
+    set($('brand'), { o: (t > 3.4 ? prog(t, 3.4, 3.7) : 0) * (1 - titleOut) * (1 - titleGone), y: lerp(-40, 0, easeOut(prog(t, 3.4, 3.8))) });
+    [['tw1', 3.55], ['tw2', 3.8], ['tw3', 4.05]].forEach(([id, a]) => {
+      const k = backOut(prog(t, a, a + 0.5));
+      set($(id), { o: prog(t, a, a + 0.15), s: lerp(0.3, 1, k), y: lerp(60, 0, k), r: id === 'tw2' ? lerp(-12, 0, k) : 0 });
+    });
+    set($('title'), { o: (1 - titleOut) * (t < 3.5 ? 0 : 1), y: -titleOut * 120, s: 1 - titleOut * 0.2 });
+    set($('sub'), { o: prog(t, 4.5, 4.8) * (1 - titleOut), y: lerp(40, 0, easeOut(prog(t, 4.5, 4.9))) });
+
+    // ٣ الجوال (6.2 - 13.6)
+    const phIn = easeOut(prog(t, 6.2, 7.0));
+    const phOut = easeInOut(prog(t, 13.1, 13.7));
+    set($('phone'), { o: phIn * (1 - phOut), y: lerp(900, 0, phIn) + phOut * 1100, r: lerp(6, 0, phIn) });
+    let sc = 0;
+    for (let i = 1; i < SCROLL.length; i++) {
+      const [ta, va] = SCROLL[i - 1], [tb, vb] = SCROLL[i];
+      if (t >= ta) sc = t >= tb ? vb : lerp(va, vb, easeInOut(prog(t, ta, tb)));
+    }
+    $('shot').style.transform = `translateY(${-sc * PAGE_SCALE}px)`;
+    [['c1', 6.9, 8.2], ['c2', 8.4, 10.1], ['c3', 10.4, 13.2]].forEach(([id, a, b]) => {
+      const { k, out } = inOut(t, a, b);
+      set($(id), { o: k ? Math.min(1, k) * (1 - out) : 0, s: lerp(0.6, 1, k), y: -out * 40 });
+    });
+    const rpk = backOut(prog(t, 11.1, 11.6));
+    set($('resultPop'), { o: prog(t, 11.1, 11.3) * (1 - phOut), y: lerp(200, 0, rpk) + phOut * 600, s: lerp(0.8, 1, rpk) });
+    const cnt = easeOut(prog(t, 11.2, 12.4));
+    $('rp').textContent = (94.03 * cnt).toFixed(2).replace(/\.?0+$/, '') + '%';
+    $('rg').textContent = (3.56 * cnt).toFixed(2);
+    const pv = 94.03 * cnt;
+    $('rl').textContent = [[94, 'A'], [90, 'A-'], [87, 'B+'], [84, 'B'], [80, 'B-'], [77, 'C+'], [74, 'C'], [70, 'C-'], [60, 'D+'], [50, 'D'], [0, 'F']].find(([m]) => pv >= m)[1];
+
+    // ٤ المميزات (13.5 - 17.8)
+    const fOut = easeInOut(prog(t, 17.4, 17.9));
+    set($('fTitle'), { o: prog(t, 13.5, 13.8) * (1 - fOut), y: lerp(-50, 0, easeOut(prog(t, 13.5, 13.9))) - fOut * 80 });
+    ['f1', 'f2', 'f3', 'f4'].forEach((id, i) => {
+      const a = 13.8 + i * 0.35;
+      const k = backOut(prog(t, a, a + 0.55));
+      set($(id), { o: prog(t, a, a + 0.2) * (1 - fOut), x: lerp(-900, 0, k) + fOut * 1100 * (i % 2 ? 1 : -1) });
+    });
+
+    // ٥ البطاقة (17.8 - 21)
+    const kOut = easeInOut(prog(t, 20.6, 21.1));
+    const kk = backOut(prog(t, 18.0, 18.8));
+    set($('kTitle'), { o: prog(t, 17.8, 18.1) * (1 - kOut), s: lerp(0.7, 1, backOut(prog(t, 17.8, 18.3))) });
+    set($('cardImg'), { o: prog(t, 18.0, 18.2) * (1 - kOut), y: lerp(700, 0, kk) - kOut * 200 + Math.sin(t * 2) * 8, r: lerp(18, -3, kk) + Math.sin(t * 1.5) * 1.5, s: lerp(0.8, 1, kk) * (1 - kOut * 0.3) });
+
+    // ٦ الختام (20.8 - 25)
+    const d2 = easeOut(prog(t, 20.8, 21.3));
+    $('dark2').style.clipPath = `circle(${d2 * 150}% at 50% 100%)`;
+    $('dark2').style.opacity = d2 ? 1 : 0;
+    set($('cta1'), { o: prog(t, 21.2, 21.4), s: lerp(0.5, 1, backOut(prog(t, 21.2, 21.8))) });
+    set($('cta2'), { o: prog(t, 21.7, 22.0), y: lerp(30, 0, easeOut(prog(t, 21.7, 22.1))) + Math.sin(t * 6) * (t > 22.1 ? 6 : 0) });
+    const pb = backOut(prog(t, 22.0, 22.7));
+    set($('promoBox'), { o: prog(t, 22.0, 22.2), y: lerp(500, 0, pb) });
+    const pulse = t > 22.8 ? 1 + Math.sin((t - 22.8) * 7) * 0.04 : 1;
+    $('wa').style.transform = `scale(${pulse})`;
+    set($('foot'), { o: prog(t, 22.6, 22.9) });
+    for (const c of conf) {
+      const lt = t - 21.0 - c.delay;
+      if (lt < 0) { c.el.style.opacity = 0; continue; }
+      c.el.style.opacity = 1;
+      c.el.style.transform = `translate(${c.x + Math.sin(lt * 3 + c.ph) * c.sway}px, ${-40 + lt * c.speed}px) rotate(${lt * c.spin}deg)`;
+    }
+  };
+  window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode()))).then(() => { render(0); return true; });
+</script>
+</body>
+</html>
