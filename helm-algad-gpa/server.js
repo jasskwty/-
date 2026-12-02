@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { trackHandler, adminHandler } from './lib/handlers.js';
+import { trackHandler, adminHandler, ownerHandler } from './lib/handlers.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(ROOT, 'public');
@@ -19,7 +19,7 @@ const MIME = {
 
 function applyHeaders(res, path) {
   for (const rule of vercel.headers) {
-    const re = new RegExp('^' + rule.source.replace(/\(\.\*\)/g, '.*') + '$');
+    const re = new RegExp('^' + rule.source.replace(/\(\.\*\)/g, '.*') + '$');  // يدعم (a|b) كما هو
     if (re.test(path)) for (const h of rule.headers) res.setHeader(h.key, h.value);
   }
 }
@@ -48,6 +48,7 @@ http.createServer(async (req, res) => {
     let m;
     if ((m = pathname.match(/^\/api\/track\/([^/]+)$/))) return await trackHandler(req, res, m[1]);
     if ((m = pathname.match(/^\/(?:admin-panel\/api|api\/admin)\/([^/]+)$/))) return await adminHandler(req, res, m[1]);
+    if ((m = pathname.match(/^\/(?:owner\/api|api\/owner)\/([^/]+)$/))) return await ownerHandler(req, res, m[1]);
     return await serveStatic(res, pathname);
   } catch (e) {
     console.error(e);

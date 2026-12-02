@@ -1,0 +1,26 @@
+/* لوحة المالك (فوق تصميم admin.css) */
+.welcome { color: var(--salmon); }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; position: sticky; top: 0; z-index: 5; padding: 8px 0; background: linear-gradient(180deg, #f6effd 70%, transparent); }
+.tabs a { text-decoration: none; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 8px 14px; font-weight: 800; color: var(--purple); font-size: .92rem; }
+.tabs a:hover { border-color: var(--salmon); }
+.sec-title { font-family: var(--title); font-weight: 400; color: var(--purple); font-size: 1.7rem; margin: 26px 0 12px; scroll-margin-top: 70px; }
+.kpis.small .kpi:first-child { grid-column: auto; text-align: start; padding: 20px 18px; }
+.kpis.small .kpi:first-child strong { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.kpis.small .kpi strong { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.panel-head h2 { margin: 0; }
+.btn.danger { background: #fde2e2; color: #c03535; border: 2px solid #f3b4b4; }
+.btn.danger:disabled { opacity: .45; cursor: not-allowed; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.filters button { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; cursor: pointer; color: var(--purple); }
+.filters button[aria-pressed="true"] { background: var(--purple); color: #fff; border-color: var(--purple); }
+.scroll { max-height: 460px; overflow: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tbl th { position: sticky; top: 0; background: #f3ecfb; color: var(--purple); text-align: start; padding: 8px 10px; font-weight: 800; white-space: nowrap; }
+.tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl tr.bad td { background: #fff4f4; color: #b03030; }
+.tbl tr.me td { color: var(--muted); }
+.legend-row { display: flex; gap: 16px; font-weight: 700; font-size: .85rem; margin: -4px 0 6px; color: var(--muted); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px; }
+.dot.v { background: #4b2a86; } .dot.c { background: #ef8b6c; } .dot.k { background: #4caa52; }
+@media (max-width: 600px) { .tbl { font-size: .8rem; } .tbl td, .tbl th { padding: 6px; } }

@@ -62,7 +62,7 @@ export async function trackHandler(req, res, kind) {
   try {
     await db.ready();
     if (kind === 'visit') {
-      await db.recordVisit(body.visitor);
+      await db.recordVisit(body.visitor, Date.now(), deviceType(req.headers['user-agent']));
     } else if (kind === 'click') {
       if (!Object.hasOwn(db.CLICK_LABELS, body.target)) return json(res, 400, { ok: false });
       await db.recordClick(body.visitor, body.target);
@@ -94,11 +94,26 @@ export async function trackHandler(req, res, kind) {
   json(res, 200, { ok: true });
 }
 
-// ===== /admin-panel/api/:action =====
-// بصمة SHA-256 لكلمة مرور اللوحة، مو كلمة المرور نفسها، وما يقدر أحد يرجع منها لكلمة المرور.
-// عشان تغيّرها: printf '%s' 'كلمة-جديدة' | sha256sum
-const ADMIN_PASSWORD_SHA256 = '531208debe4fdecb248d8b19a3dc5eaca0a0d85e5f69f8c3caa7882cca15a9e6';
+// ===== اللوحتين: الشباب (/admin-panel) والمالك (/owner) =====
+// بصمات SHA-256 لكلمات المرور، مو كلمات المرور نفسها، وما يقدر أحد يرجع منها لكلمة المرور.
+// عشان تغيّر وحدة: printf '%s' 'كلمة-جديدة' | sha256sum
+const ROLES = {
+  admin: { user: 'admin', sha256: '531208debe4fdecb248d8b19a3dc5eaca0a0d85e5f69f8c3caa7882cca15a9e6', cookie: 'helm_admin' },
+  owner: { user: 'owner', sha256: 'ebd2342340dc266b1635ea73cd2577364a9fe8a76f8c7d3a41f10268eeaf56b7', cookie: 'helm_owner' },
+};
 const sha256 = (p) => createHash('sha256').update(p, 'utf8').digest();
+
+// نوع الجهاز من المتصفح (بدون أي معلومة شخصية)
+export function deviceOf(ua = '') {
+  ua = String(ua);
+  if (/bot|crawl|spider|preview/i.test(ua)) return 'Bot';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'جهاز آخر';
+  const br = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox'
+    : /Safari/.test(ua) ? 'Safari' : '';
+  return br ? `${os} · ${br}` : os;
+}
+const deviceType = (ua) => deviceOf(ua).split(' · ')[0];
 
 function cookies(req) {
   return Object.fromEntries(
@@ -106,59 +121,103 @@ function cookies(req) {
       .map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]),
   );
 }
-function sessionCookie(req, token, maxAge) {
+function sessionCookie(req, name, token, maxAge) {
   const secure = req.headers['x-forwarded-proto'] === 'https' || process.env.VERCEL ? '; Secure' : '';
-  return `helm_admin=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure}`;
+  return `${name}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure}`;
 }
-async function isAdmin(req) {
-  const t = cookies(req).helm_admin;
-  return !!t && (await db.sessionValid(t));
+async function hasRole(req, role) {
+  const t = cookies(req)[ROLES[role].cookie];
+  return !!t && (await db.sessionRole(t)) === role;
 }
 
-export async function adminHandler(req, res, action) {
+function sendCsv(res, name, body) {
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${name}-${db.kwDay()}.csv"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(body);
+}
+
+async function login(req, res, role) {
+  const cfg = ROLES[role];
+  const ip = clientIp(req);
+  const device = deviceOf(req.headers['user-agent']);
+  if ((await db.failedLogins(ip, LOGIN_WINDOW_MS)) >= LOGIN_MAX_FAILS) {
+    return json(res, 429, { ok: false, error: 'محاولات كثيرة، جرّب بعد ربع ساعة' });
+  }
+  let body;
+  try { body = await readJson(req, 2048); } catch { return json(res, 400, { ok: false }); }
+  const user = typeof body.user === 'string' ? body.user.trim().slice(0, 40) : '';
+  const userOk = user === cfg.user;
+  const passOk = typeof body.pass === 'string' && timingSafeEqual(sha256(body.pass.trim()), Buffer.from(cfg.sha256, 'hex'));
+  if (!userOk || !passOk) {
+    await db.addFailedLogin(ip);
+    await db.logAdminEvent({ role, action: 'login', ok: false, ip, device, detail: `اسم المستخدم: ${user || '—'}` });
+    return json(res, 401, { ok: false, error: 'اسم المستخدم أو كلمة المرور غلط' });
+  }
+  await db.clearFailedLogins(ip);
+  const token = randomBytes(32).toString('base64url');
+  await db.createSession(token, Date.now() + SESSION_MS, { role, ip, device });
+  await db.logAdminEvent({ role, action: 'login', ip, device });
+  return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, cfg.cookie, token, SESSION_MS / 1000) });
+}
+
+async function logout(req, res, role) {
+  const t = cookies(req)[ROLES[role].cookie];
+  if (t) {
+    if ((await db.sessionRole(t)) === role) await db.logAdminEvent({ role, action: 'logout', ip: clientIp(req), device: deviceOf(req.headers['user-agent']) });
+    await db.deleteSession(t);
+  }
+  return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, ROLES[role].cookie, '', 0) });
+}
+
+async function dbReady(res) {
   try {
     await db.ready();
+    return true;
   } catch (e) {
     console.error('db error:', e.message);
-    return json(res, 503, { ok: false, error: 'ما قدرت أتصل بقاعدة البيانات. تأكد من DATABASE_URL' });
+    json(res, 503, { ok: false, error: 'ما قدرت أتصل بقاعدة البيانات. تأكد من DATABASE_URL' });
+    return false;
   }
+}
 
-  if (action === 'login' && req.method === 'POST') {
-    const user = 'admin';
-    const ip = clientIp(req);
-    if ((await db.failedLogins(ip, LOGIN_WINDOW_MS)) >= LOGIN_MAX_FAILS) {
-      return json(res, 429, { ok: false, error: 'محاولات كثيرة، جرّب بعد ربع ساعة' });
-    }
-    let body;
-    try { body = await readJson(req, 2048); } catch { return json(res, 400, { ok: false }); }
-    const userOk = typeof body.user === 'string' && body.user.trim() === user;
-    const passOk = typeof body.pass === 'string' && timingSafeEqual(sha256(body.pass.trim()), Buffer.from(ADMIN_PASSWORD_SHA256, 'hex'));
-    if (!userOk || !passOk) {
-      await db.addFailedLogin(ip);
-      return json(res, 401, { ok: false, error: 'اسم المستخدم أو كلمة المرور غلط' });
-    }
-    await db.clearFailedLogins(ip);
-    const token = randomBytes(32).toString('base64url');
-    await db.createSession(token, Date.now() + SESSION_MS);
-    return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, token, SESSION_MS / 1000) });
-  }
-
-  if (action === 'logout' && req.method === 'POST') {
-    const t = cookies(req).helm_admin;
-    if (t) await db.deleteSession(t);
-    return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, '', 0) });
-  }
+// /admin-panel/api/:action  (لوحة الشباب، وكل شي يسوونه ينسجل للمالك)
+export async function adminHandler(req, res, action) {
+  if (!(await dbReady(res))) return;
+  if (action === 'login' && req.method === 'POST') return login(req, res, 'admin');
+  if (action === 'logout' && req.method === 'POST') return logout(req, res, 'admin');
 
   if ((action === 'stats' || action === 'export') && req.method === 'GET') {
-    if (!(await isAdmin(req))) return json(res, 401, { ok: false });
+    if (!(await hasRole(req, 'admin'))) return json(res, 401, { ok: false });
     const s = await db.stats();
-    if (action === 'stats') return json(res, 200, { ok: true, stats: s });
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="helm-algad-report-${db.kwDay()}.csv"`);
-    res.setHeader('Cache-Control', 'no-store');
-    return res.end(db.csvFromStats(s));
+    const ev = { role: 'admin', ip: clientIp(req), device: deviceOf(req.headers['user-agent']) };
+    if (action === 'export') {
+      await db.logAdminEvent({ ...ev, action: 'export' });
+      return sendCsv(res, 'helm-algad-report', db.csvFromStats(s));
+    }
+    // التحديث التلقائي كل دقيقة ما ينسجل، بس الفتح والتحديث باليد
+    if (req.headers['x-auto-refresh'] !== '1') await db.logAdminEvent({ ...ev, action: 'view' });
+    return json(res, 200, { ok: true, stats: s });
   }
-
   json(res, 404, { ok: false });
 }
+
+// /owner/api/:action  (لوحة المالك)
+export async function ownerHandler(req, res, action) {
+  if (!(await dbReady(res))) return;
+  if (action === 'login' && req.method === 'POST') return login(req, res, 'owner');
+  if (action === 'logout' && req.method === 'POST') return logout(req, res, 'owner');
+  if (!(await hasRole(req, 'owner'))) return json(res, 401, { ok: false });
+
+  if (action === 'stats' && req.method === 'GET') return json(res, 200, { ok: true, stats: await db.ownerStats() });
+  if (action === 'export' && req.method === 'GET') return sendCsv(res, 'helm-algad-owner', db.ownerCsv(await db.ownerStats()));
+  if (action === 'kick-team' && req.method === 'POST') {
+    const n = await db.revokeSessions('admin');
+    await db.logAdminEvent({ role: 'owner', action: 'kick-team', ip: clientIp(req), device: deviceOf(req.headers['user-agent']), detail: `${n} جهاز` });
+    return json(res, 200, { ok: true, removed: n });
+  }
+  json(res, 404, { ok: false });
+}
+
+export { deviceType };

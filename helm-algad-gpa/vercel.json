@@ -6,6 +6,10 @@
     {
       "source": "/admin-panel/api/:action",
       "destination": "/api/admin/:action"
+    },
+    {
+      "source": "/owner/api/:action",
+      "destination": "/api/owner/:action"
     }
   ],
   "headers": [
@@ -31,7 +35,7 @@
       ]
     },
     {
-      "source": "/admin-panel/(.*)",
+      "source": "/(admin-panel|owner)/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

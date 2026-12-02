@@ -39,6 +39,17 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires BIGINT NOT NULL);
   CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, ts BIGINT NOT NULL);
   CREATE INDEX IF NOT EXISTS login_attempts_ip ON login_attempts(ip, ts);
+  -- لوحة المالك: نوع الجهاز، ومين داخل، وسجل نشاط الأدمن
+  ALTER TABLE visits ADD COLUMN IF NOT EXISTS device TEXT;
+  ALTER TABLE sessions ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'admin';
+  ALTER TABLE sessions ADD COLUMN IF NOT EXISTS created BIGINT;
+  ALTER TABLE sessions ADD COLUMN IF NOT EXISTS last_seen BIGINT;
+  ALTER TABLE sessions ADD COLUMN IF NOT EXISTS ip TEXT;
+  ALTER TABLE sessions ADD COLUMN IF NOT EXISTS device TEXT;
+  CREATE TABLE IF NOT EXISTS admin_events (
+    id BIGSERIAL PRIMARY KEY, ts BIGINT NOT NULL, role TEXT NOT NULL, action TEXT NOT NULL,
+    ok BOOLEAN NOT NULL DEFAULT TRUE, ip TEXT, device TEXT, detail TEXT);
+  CREATE INDEX IF NOT EXISTS admin_events_ts ON admin_events(ts);
 `;
 
 // الجداول تنسوى لحالها أول مرة
@@ -52,9 +63,9 @@ export function ready() {
   return globalThis.__helmReady;
 }
 
-export async function recordVisit(visitor, ts = Date.now()) {
+export async function recordVisit(visitor, ts = Date.now(), device = null) {
   const sql = getSql();
-  await sql`INSERT INTO visits (ts, day, hour, visitor) VALUES (${ts}, ${kwDay(ts)}, ${kwHour(ts)}, ${visitor})`;
+  await sql`INSERT INTO visits (ts, day, hour, visitor, device) VALUES (${ts}, ${kwDay(ts)}, ${kwHour(ts)}, ${visitor}, ${device})`;
 }
 
 export async function recordClick(visitor, target, ts = Date.now()) {
@@ -75,15 +86,28 @@ export async function recordCalc(visitor, c, ts = Date.now()) {
 }
 
 // ===== جلسات الآدمن ومحاولات الدخول =====
-export async function createSession(token, expires) {
+export async function createSession(token, expires, { role = 'admin', ip = null, device = null } = {}) {
   const sql = getSql();
-  await sql`DELETE FROM sessions WHERE expires < ${Date.now()}`;
-  await sql`INSERT INTO sessions (token, expires) VALUES (${token}, ${expires})`;
+  const now = Date.now();
+  await sql`DELETE FROM sessions WHERE expires < ${now}`;
+  await sql`INSERT INTO sessions (token, expires, role, created, last_seen, ip, device) VALUES (${token}, ${expires}, ${role}, ${now}, ${now}, ${ip}, ${device})`;
+}
+// يرجع نوع الجلسة (admin أو owner) أو null، ويحدّث آخر ظهور
+export async function sessionRole(token) {
+  const sql = getSql();
+  const now = Date.now();
+  const [row] = await sql`UPDATE sessions SET last_seen = ${now} WHERE token = ${token} AND expires > ${now} RETURNING role`;
+  return row ? row.role : null;
 }
 export async function sessionValid(token) {
-  const sql = getSql();
-  const [row] = await sql`SELECT expires FROM sessions WHERE token = ${token}`;
-  return !!row && Number(row.expires) > Date.now();
+  return (await sessionRole(token)) !== null;
+}
+export async function revokeSessions(role) {
+  const rows = await getSql()`DELETE FROM sessions WHERE role = ${role} RETURNING token`;
+  return rows.length;
+}
+export async function logAdminEvent({ role, action, ok = true, ip = null, device = null, detail = null }) {
+  await getSql()`INSERT INTO admin_events (ts, role, action, ok, ip, device, detail) VALUES (${Date.now()}, ${role}, ${action}, ${ok}, ${ip}, ${device}, ${detail})`;
 }
 export async function deleteSession(token) {
   await getSql()`DELETE FROM sessions WHERE token = ${token}`;
@@ -193,4 +217,93 @@ export function csvFromStats(s) {
     return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
   };
   return '﻿' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
+}
+
+// ===== لوحة المالك: كل شي =====
+export async function ownerStats() {
+  const sql = getSql();
+  const base = await stats();
+  const since30 = kwDay(Date.now() - 29 * 864e5);
+  const now = Date.now();
+  const [
+    [funnel], daysVisits, daysCalcs, daysClicks, recent, hist, byTrackSubject, devices,
+    events, sessionsRows, [counts],
+  ] = await Promise.all([
+    sql`SELECT
+        (SELECT COUNT(DISTINCT visitor) FROM visits)::int visitors,
+        (SELECT COUNT(DISTINCT visitor) FROM calcs)::int calculators,
+        (SELECT COUNT(DISTINCT visitor) FROM clicks WHERE target IN ${sql(CONTACT_TARGETS)})::int contacted,
+        (SELECT COUNT(DISTINCT visitor) FROM clicks WHERE target = 'card')::int carded,
+        (SELECT COUNT(*) FROM visits)::int visits_total,
+        (SELECT COUNT(*) FROM clicks)::int clicks_total`,
+    sql`SELECT day, COUNT(DISTINCT visitor)::int n FROM visits WHERE day >= ${since30} GROUP BY day`,
+    sql`SELECT day, COUNT(*)::int n FROM calcs WHERE day >= ${since30} GROUP BY day`,
+    sql`SELECT day, COUNT(*)::int n FROM clicks WHERE day >= ${since30} GROUP BY day`,
+    sql`SELECT ts, track, study, ROUND(percent::numeric, 2)::float percent, ROUND(gpa::numeric, 2)::float gpa, letter
+        FROM calcs ORDER BY ts DESC LIMIT 60`,
+    sql`SELECT LEAST(FLOOR(percent / 5) * 5, 95)::int bucket, COUNT(*)::int n FROM calcs GROUP BY bucket ORDER BY bucket`,
+    sql`SELECT c.track, s.name, ROUND(AVG(s.score)::numeric, 1)::float avg, COUNT(*)::int n
+        FROM calc_scores s JOIN calcs c ON c.id = s.calc_id GROUP BY c.track, s.name ORDER BY c.track, avg`,
+    sql`SELECT COALESCE(device, 'غير معروف') device, COUNT(DISTINCT visitor)::int n FROM visits GROUP BY 1 ORDER BY n DESC`,
+    sql`SELECT ts, role, action, ok, ip, device, detail FROM admin_events ORDER BY ts DESC LIMIT 200`,
+    sql`SELECT role, created, last_seen, ip, device, expires FROM sessions WHERE expires > ${now} ORDER BY last_seen DESC NULLS LAST`,
+    sql`SELECT
+        (SELECT COUNT(*) FROM admin_events WHERE role = 'admin' AND action = 'login' AND ok)::int admin_logins,
+        (SELECT COUNT(*) FROM admin_events WHERE role = 'admin' AND action = 'login' AND NOT ok)::int admin_failed,
+        (SELECT COUNT(*) FROM admin_events WHERE role = 'admin' AND action = 'view')::int admin_views,
+        (SELECT COUNT(*) FROM admin_events WHERE role = 'admin' AND action = 'export')::int admin_exports,
+        (SELECT MAX(last_seen) FROM sessions WHERE role = 'admin')::bigint admin_last_seen`,
+  ]);
+
+  const days = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = kwDay(Date.now() - i * 864e5);
+    days.push({
+      day: d,
+      visitors: daysVisits.find((r) => r.day === d)?.n || 0,
+      calcs: daysCalcs.find((r) => r.day === d)?.n || 0,
+      clicks: daysClicks.find((r) => r.day === d)?.n || 0,
+    });
+  }
+  const trackLabel = (t) => TRACK_LABELS[t] || t;
+  return {
+    ...base,
+    funnel,
+    days30: days,
+    recent: recent.map((r) => ({ ...r, ts: Number(r.ts), track: trackLabel(r.track) })),
+    histogram: Array.from({ length: 20 }, (_, i) => ({ from: i * 5, n: hist.find((r) => r.bucket === i * 5)?.n || 0 })),
+    subjectsByTrack: byTrackSubject.map((r) => ({ ...r, track: trackLabel(r.track) })),
+    devices: [...devices],
+    team: {
+      ...counts,
+      admin_last_seen: counts.admin_last_seen ? Number(counts.admin_last_seen) : null,
+      sessions: sessionsRows.map((r) => ({ ...r, created: Number(r.created) || null, last_seen: Number(r.last_seen) || null, expires: Number(r.expires) })),
+      events: events.map((r) => ({ ...r, ts: Number(r.ts) })),
+    },
+  };
+}
+
+export function ownerCsv(s) {
+  const rows = [['القسم', 'البند', 'القيمة', 'تفاصيل']];
+  const add = (...r) => rows.push(r);
+  const k = s.kpis;
+  add('الملخص', 'إجمالي الزوار', k.visitorsAll); add('الملخص', 'زوار اليوم', k.visitorsToday);
+  add('الملخص', 'العمليات الكاملة', k.totalCalcs); add('الملخص', 'متوسط النسبة', k.avgPercent ?? '');
+  add('الملخص', 'متوسط GPA', k.avgGpa ?? ''); add('الملخص', 'نسبة النقر على القناة والقروبات %', (k.clickRate * 100).toFixed(1));
+  add('القمع', 'زوار', s.funnel.visitors); add('القمع', 'حسبوا معدلهم', s.funnel.calculators);
+  add('القمع', 'ضغطوا قناة أو قروب', s.funnel.contacted); add('القمع', 'حفظوا البطاقة', s.funnel.carded);
+  for (const r of s.clicks) add('النقرات', r.label, r.n);
+  for (const r of s.subjects) add('متوسط المواد', r.name, r.avg, `${r.n} درجة`);
+  for (const r of s.subjectsByTrack) add('المواد حسب الصف', `${r.track} - ${r.name}`, r.avg, `${r.n} درجة`);
+  for (const r of s.byTrack) add('الصفوف', r.label, r.n); for (const r of s.byStudy) add('نوع الدراسة', r.label, r.n);
+  for (const r of s.bands) add('شرائح المعدلات', r.label, r.n); for (const r of s.letters) add('التقديرات', r.letter, r.n);
+  for (const r of s.histogram) add('توزيع النسب', `${r.from}-${r.from + 5}%`, r.n);
+  for (const r of s.devices) add('أجهزة الزوار', r.device, r.n);
+  for (const d of s.days30) add('آخر 30 يوم', d.day, d.visitors, `عمليات ${d.calcs} · نقرات ${d.clicks}`);
+  s.hours.forEach((n, h) => add('أوقات الذروة', `${String(h).padStart(2, '0')}:00`, n));
+  const kw = (ts) => new Date(ts + KW_OFFSET_MS).toISOString().replace('T', ' ').slice(0, 16);
+  for (const e of s.team.events) add('سجل الأدمن', kw(e.ts), `${e.role} · ${e.action}${e.ok ? '' : ' (فشل)'}`, `${e.device || ''} ${e.ip || ''} ${e.detail || ''}`.trim());
+  for (const r of s.recent) add('آخر العمليات', kw(r.ts), `${r.percent}%`, `${r.track} · ${r.study === 'evening' ? 'مسائي' : 'صباحي'} · GPA ${r.gpa} · ${r.letter}`);
+  const esc = (v) => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  return '\uFEFF' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
 }

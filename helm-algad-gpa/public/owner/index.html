@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة المالك · حلم الغد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="/admin-panel/admin.css">
+  <link rel="stylesheet" href="/owner/owner.css">
+</head>
+<body>
+  <section class="login" id="loginView" hidden>
+    <form class="login-box" id="loginForm" autocomplete="on">
+      <span class="brand">✦ حلم الغد</span>
+      <h1>لوحة المالك 👑</h1>
+      <label>اسم المستخدم<input name="user" autocomplete="username" required></label>
+      <label>كلمة المرور<input name="pass" type="password" autocomplete="current-password" required></label>
+      <p class="error" id="loginError" role="alert"></p>
+      <button class="btn" type="submit">دخول</button>
+    </form>
+  </section>
+
+  <div class="dash" id="dashView" hidden>
+    <header class="top">
+      <div>
+        <span class="brand">✦ حلم الغد</span>
+        <h1>لوحة المالك 👑</h1>
+        <p class="welcome">كل شي، لك بروحك</p>
+        <small id="updated"></small>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="refreshBtn" type="button">↻ تحديث</button>
+        <a class="btn green" id="exportBtn" href="/owner/api/export">⬇︎ التقرير الكامل</a>
+        <button class="btn ghost" id="logoutBtn" type="button">خروج</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="أقسام اللوحة">
+      <a href="#sec-team">👀 الأدمن الثاني</a>
+      <a href="#sec-funnel">📈 الزوار والنقرات</a>
+      <a href="#sec-students">🎓 الطلاب والدرجات</a>
+      <a href="#sec-live">⚡ آخر العمليات</a>
+    </nav>
+
+    <section class="kpis" id="kpis"></section>
+
+    <!-- الأدمن الثاني -->
+    <h2 class="sec-title" id="sec-team">👀 الأدمن الثاني (لوحة الشباب)</h2>
+    <section class="kpis small" id="teamKpis"></section>
+    <div class="grid">
+      <section class="panel wide">
+        <div class="panel-head">
+          <h2>الأجهزة الداخلة الحين</h2>
+          <button class="btn danger" id="kickBtn" type="button">🚪 طلّع الشباب من كل الأجهزة</button>
+        </div>
+        <div id="sessionsTable"></div>
+      </section>
+      <section class="panel wide">
+        <h2>سجل النشاط <small>كل دخول، ومحاولة غلط، وفتح للوحة، وتحميل للتقرير</small></h2>
+        <div class="filters" id="eventFilter">
+          <button type="button" data-f="all" aria-pressed="true">الكل</button>
+          <button type="button" data-f="admin">الشباب بس</button>
+          <button type="button" data-f="owner">أنا بس</button>
+          <button type="button" data-f="fail">المحاولات الغلط</button>
+        </div>
+        <div id="eventsTable" class="scroll"></div>
+      </section>
+    </div>
+
+    <!-- القمع والنقرات -->
+    <h2 class="sec-title" id="sec-funnel">📈 الزوار والنقرات</h2>
+    <div class="grid">
+      <section class="panel wide">
+        <h2>رحلة الزائر <small>من دخل الموقع لين حسب، وضغط القناة أو قروب، وحفظ البطاقة</small></h2>
+        <div id="funnelChart"></div>
+      </section>
+      <section class="panel">
+        <h2>نقرات كل زر</h2>
+        <div id="clicksChart"></div>
+      </section>
+      <section class="panel">
+        <h2>أجهزة الزوار</h2>
+        <div id="devicesChart"></div>
+      </section>
+      <section class="panel wide">
+        <h2>آخر 30 يوم <small>الزوار · العمليات · النقرات</small></h2>
+        <div class="legend-row"><span><i class="dot v"></i>زوار</span><span><i class="dot c"></i>عمليات</span><span><i class="dot k"></i>نقرات</span></div>
+        <div id="days30Chart"></div>
+      </section>
+      <section class="panel wide">
+        <h2>أوقات الذروة ⏰ <small>بتوقيت الكويت</small></h2>
+        <div id="hoursChart"></div>
+      </section>
+    </div>
+
+    <!-- الطلاب -->
+    <h2 class="sec-title" id="sec-students">🎓 الطلاب والدرجات</h2>
+    <div class="grid">
+      <section class="panel wide">
+        <h2>توزيع النسب <small>كل عمود 5%</small></h2>
+        <div id="histChart"></div>
+      </section>
+      <section class="panel wide">
+        <h2>المواد الأصعب (كل الصفوف)</h2>
+        <div id="subjectsChart"></div>
+      </section>
+      <section class="panel wide">
+        <h2>المواد حسب كل صف</h2>
+        <div class="filters" id="trackFilter"></div>
+        <div id="trackSubjects"></div>
+      </section>
+      <section class="panel"><h2>الصفوف والأقسام</h2><div id="trackChart"></div></section>
+      <section class="panel"><h2>صباحي ومسائي</h2><div id="studyChart"></div></section>
+      <section class="panel"><h2>مستويات الطلاب</h2><div id="bandsChart"></div></section>
+      <section class="panel"><h2>التقديرات</h2><div id="lettersChart"></div></section>
+    </div>
+
+    <!-- آخر العمليات -->
+    <h2 class="sec-title" id="sec-live">⚡ آخر العمليات</h2>
+    <section class="panel wide">
+      <div id="recentTable" class="scroll"></div>
+    </section>
+  </div>
+
+  <script type="module" src="/owner/owner.js"></script>
+</body>
+</html>
