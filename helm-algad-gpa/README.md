@@ -74,6 +74,6 @@ node promo/render.cjs
 
 1. في Supabase سوّ مشروع جديد، وانسخ رابط **Transaction pooler** من زر **Connect**.
 2. في Vercel سوّ **Add New ← Project**، واختار المستودع، وخل **Root Directory** على `helm-algad-gpa`.
-3. ضيف المتغيرات الثلاثة (`DATABASE_URL` و `ADMIN_USER` و `ADMIN_PASSWORD`)، وبعدها اضغط **Deploy**.
+3. اضغط **Deploy**، وبعدها اربط قاعدة البيانات من تبويب **Storage**.
 
 </div>
