@@ -62,7 +62,7 @@ npm run dev
 
 في مجلد `promo/`:
 - `helm-algad-promo.mp4`: ريل عمودي 1080×1920، مدته 25 ثانية، بدون صوت عشان تحط الصوت اللي تبيه من إنستقرام أو تيك توك.
-- `helm-algad-teaser.mp4`: فيديو تشويقي 23 ثانية لـ«بيت عيلة حلم الغد» (لوحة التحكم)، والأرقام فيه مموهة. مشاهده في `teaser.html`، وتطلعه بـ `node promo/render.cjs promo/helm-algad-teaser.mp4 --page teaser.html`.
+- `helm-algad-teaser.mp4`: فيديو تشويقي 23 ثانية للوحة التحكم، والأرقام فيه مموهة. مشاهده في `teaser.html`، وتطلعه بـ `node promo/render.cjs promo/helm-algad-teaser.mp4 --page teaser.html`.
 - `promo.html`: المشاهد كلها. عدّل النصوص أو الألوان فيه، بعدين اطلع فيديو جديد بهالأمر:
 
 ```bash

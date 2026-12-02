@@ -9,7 +9,7 @@ function el(tag, attrs = {}, text) {
   return e;
 }
 const nf = new Intl.NumberFormat('en-US');
-const empty = (box) => box.replaceChildren(el('p', { class: 'empty' }, 'ننتظر أول واحد من عيلتنا 🤍'));
+const empty = (box) => box.replaceChildren(el('p', { class: 'empty' }, 'ما فيه بيانات للحين'));
 
 // ===== الدخول =====
 async function api(path, opts) {
@@ -45,11 +45,11 @@ $('#exportBtn').href = '/admin-panel/api/export';
 // ===== الرسوم =====
 function kpis(k) {
   const items = [
-    ['أخوانا اللي حسبوا معدلهم 💜', nf.format(k.totalCalcs), 'كل واحد منهم يعني لنا الكثير'],
-    ['نورونا اليوم 🌙', nf.format(k.visitorsToday), `ومن البداية ${nf.format(k.visitorsAll)} من عيلتنا`],
-    ['معدل عيلتنا', k.avgPercent != null ? `${k.avgPercent}%` : '—', 'ونبيه يكبر سوا'],
-    ['نقاط عيلتنا', k.avgGpa != null ? k.avgGpa.toFixed(2) : '—', 'من 4.00'],
-    ['أكثر صف معنا', k.topTrack, 'حياكم الله 🤍'],
+    ['الطلاب اللي حسبوا معدلهم', nf.format(k.totalCalcs), 'نتيجة كاملة'],
+    ['زوار اليوم', nf.format(k.visitorsToday), `ومن البداية ${nf.format(k.visitorsAll)} زائر`],
+    ['متوسط النسبة', k.avgPercent != null ? `${k.avgPercent}%` : '—', 'لكل الطلاب'],
+    ['متوسط GPA', k.avgGpa != null ? k.avgGpa.toFixed(2) : '—', 'من 4.00'],
+    ['أكثر صف استخداماً', k.topTrack, ''],
   ];
   $('#kpis').replaceChildren(...items.map(([t, v, s]) => {
     const d = el('div', { class: 'kpi' });
@@ -146,19 +146,12 @@ function render(s) {
   });
   donut($('#trackChart'), s.byTrack);
   donut($('#studyChart'), s.byStudy);
-  const bandNames = ['أبطالنا 90%+ 🏆', 'ماشين صح 70–89% 💪', 'قربوا 60–69% 🌤️', 'نشد حيلهم أقل من 60% 🤲'];
+  const bandNames = ['متفوقين 90%+ 🏆', 'جيد 70–89%', 'مقبول 60–69%', 'يحتاجون دعم أقل من 60%'];
   hbars($('#bandsChart'), s.bands.map((r, i) => ({ ...r, label: bandNames[i] })), { color: (r, i) => ['#4caa52', '#4f9fd9', '#e0a03a', '#b8447e'][i] });
   const order = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
   hbars($('#lettersChart'), order.map((l) => ({ label: l, n: s.letters.find((x) => x.letter === l)?.n || 0 })).filter((r) => r.n));
   columns($('#hoursChart'), s.hours, s.hours.map((_, h) => `${String(h).padStart(2, '0')}:00`));
   columns($('#daysChart'), s.days.map((d) => d.visitors), s.days.map((d) => d.day.slice(5)), { highlight: false });
-  const msgs = [
-    'هني نطمن على أخوانا وخواتنا، عشان نوقف معهم أكثر',
-    'يا روحي يا حياتي، كل طالب هني من أهلنا 🤍',
-    'نجاحهم نجاحنا، وتعبهم تعبنا 💜',
-    'الله يوفقهم ويحقق أحلامهم، وحلم الغد معهم دايماً 🌙',
-  ];
-  $('#welcome').textContent = msgs[Math.floor(Date.now() / 60000) % msgs.length];
   $('#updated').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-KW', { hour: '2-digit', minute: '2-digit' })}`;
 }
 

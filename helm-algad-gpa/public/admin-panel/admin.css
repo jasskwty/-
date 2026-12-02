@@ -66,5 +66,15 @@ h1 { font-family: var(--title); font-weight: 400; color: var(--purple); margin: 
 .peak { margin: 6px 0 0; font-weight: 800; color: var(--salmon); }
 
 .welcome { margin: 4px 0 2px; font-weight: 800; color: var(--salmon); font-size: 1.05rem; }
-.family-note { text-align: center; margin: 22px 0 0; font-weight: 800; color: var(--purple-2); font-size: 1.05rem; }
 .kpi strong { overflow-wrap: anywhere; }
+
+/* الإحصائيات الرئيسية كبيرة وبارزة */
+.kpis { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.kpi { padding: 20px 18px; gap: 6px; }
+.kpi span { font-size: .95rem; }
+.kpi strong { font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1.1; }
+.kpi:first-child { grid-column: 1 / -1; text-align: center; padding: 26px 18px; }
+.kpi:first-child strong { font-size: clamp(3rem, 8vw, 4.6rem); }
+.welcome { font-size: 1.25rem; }
+@media (min-width: 900px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 899px) { .kpis { grid-template-columns: repeat(2, 1fr); } .kpi strong { font-size: 2rem; } }
