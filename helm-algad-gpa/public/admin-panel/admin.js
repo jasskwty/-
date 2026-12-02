@@ -35,7 +35,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   e.target.reset();
   load();
 });
-$('#logoutBtn').addEventListener('click', async () => {
+$('#logoutBtn')?.addEventListener('click', async () => {
   await fetch('/admin-panel/api/logout', { method: 'POST' });
   showLogin();
 });

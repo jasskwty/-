@@ -108,7 +108,12 @@ function sessionCookie(req, token, maxAge) {
   const secure = req.headers['x-forwarded-proto'] === 'https' || process.env.VERCEL ? '; Secure' : '';
   return `helm_admin=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure}`;
 }
+// اللوحة مفتوحة بدون كلمة مرور (طلب صاحب الموقع).
+// عشان ترجع كلمة المرور: خل ADMIN_LOGIN_REQUIRED = true
+const ADMIN_LOGIN_REQUIRED = false;
+
 async function isAdmin(req) {
+  if (!ADMIN_LOGIN_REQUIRED) return true;
   const t = cookies(req).helm_admin;
   return !!t && (await db.sessionValid(t));
 }
