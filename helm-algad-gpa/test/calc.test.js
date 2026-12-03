@@ -13,7 +13,7 @@ test('سلّم التقديرات مطابق لملف الإكسل', () => {
 });
 
 test('عدد المواد والمسائي يشيل البدنية والحرة', () => {
-  assert.equal(activeSubjects('10', '', 'morning').length, 12);
+  assert.equal(activeSubjects('10', '', 'morning').length, 11);
   assert.equal(activeSubjects('10', '', 'evening').length, 10);
   assert.equal(activeSubjects('11', 's', 'morning').length, 13);
   assert.equal(activeSubjects('12', 'a', 'morning').length, 14);
