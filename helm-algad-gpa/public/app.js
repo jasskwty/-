@@ -58,13 +58,20 @@ function scoreOf(key) {
     const v = parseNum(e.q);
     return v != null && v >= 0 && v <= 100 ? v : null;
   }
-  let sum = 0;
+  // المسائي والمنازل: النهائي ممكن يكون من 100 (طالب المنازل يكتب النهائي بس)
+  const evening = state.study === 'evening';
+  let sum = 0, any = 0;
   for (const p of DETAIL_PARTS) {
     const v = parseNum(e[p.key]);
-    if (v == null || v < 0 || v > p.max) return null;
-    sum += v;
+    if (v == null) { if (evening) continue; return null; }
+    if (v < 0 || v > partMax(p)) return null;
+    sum += v; any++;
   }
-  return sum;
+  return any && sum <= 100 ? sum : null;
+}
+
+function partMax(p) {
+  return state.study === 'evening' && p.key === 'final' ? 100 : p.max;
 }
 
 // ===== أزرار الاختيار =====
@@ -137,7 +144,7 @@ function renderSubjects() {
     } else {
       const parts = document.createElement('div');
       parts.className = 'parts';
-      for (const p of DETAIL_PARTS) parts.append(numInput(s, p.key, p.max, e[p.key], `${p.name} /${p.max}`, `${p.name.replace('ال', '')} ${p.max}`));
+      for (const p of DETAIL_PARTS) parts.append(numInput(s, p.key, partMax(p), e[p.key], `${p.name} /${partMax(p)}`, `${p.name.replace('ال', '')} ${partMax(p)}`));
       li.append(parts);
       const sum = document.createElement('span');
       sum.className = 'sum';
@@ -343,7 +350,8 @@ function fillCumulativeFromCalc() {
 
 function updateCumulative() {
   const v = Object.fromEntries(Object.entries(cumInputs).map(([k, i]) => [k, parseNum(i.value)]));
-  if (!Object.values(v).every(valid)) {
+  for (const k of Object.keys(v)) if (!valid(v[k])) v[k] = null;
+  if (!Object.values(v).some((x) => x != null)) {
     $('#cumPercent').textContent = '—';
     $('#cumGpa').textContent = '—';
     $('#cumLetter').textContent = '—';
@@ -356,7 +364,12 @@ function updateCumulative() {
     return res && !state.cum[key + 'Manual'] && Math.abs(res.percent - v[key]) < 0.01 ? res.gpa : gradeFor(v[key]).points;
   };
   const w = CUMULATIVE_WEIGHTS;
-  const gpa = w.g10 * gpaFor('10', 'g10') + w.g11 * gpaFor('11', 'g11') + w.g12 * gpaFor('12', 'g12');
+  let gSum = 0, gW = 0;
+  for (const [g, key] of [['10', 'g10'], ['11', 'g11'], ['12', 'g12']]) {
+    if (v[key] == null) continue;
+    gSum += w[key] * gpaFor(g, key); gW += w[key];
+  }
+  const gpa = gSum / gW;
   $('#cumPercent').textContent = pct(p);
   $('#cumGpa').textContent = gpa.toFixed(2);
   $('#cumLetter').textContent = gradeFor(p).letter;
@@ -365,7 +378,8 @@ function updateCumulative() {
 function updateTarget() {
   const v = Object.fromEntries(Object.entries(tInputs).map(([k, i]) => [k, parseNum(i.value)]));
   const out = $('#targetOut');
-  if (!Object.values(v).every(valid)) { out.textContent = 'اكتب نسبك والمعدل اللي تبيه'; return; }
+  for (const k of Object.keys(v)) if (!valid(v[k])) v[k] = null;
+  if (!Object.values(v).some((x) => x != null)) { out.textContent = 'اكتب نسبك والمعدل اللي تبيه'; return; }
   const need = neededIn12(v);
   if (need > 100) {
     out.innerHTML = `تحتاج <b>${pct(need)}</b> في الثاني عشر، وهذا فوق 100% 😔<br>جرّب هدف أقل شوي.`;

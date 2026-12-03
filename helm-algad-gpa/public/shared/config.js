@@ -35,6 +35,7 @@ export const BRAND = {
 // الوحدات (الوزن النسبي) مأخوذة من ملف «حاسبة المعدل التراكمي 2026/2027».
 const S = (key, name, weight, morningOnly = false) => ({ key, name, weight, ...(morningOnly && { morningOnly }) });
 const PE = S('pe', 'التربية البدنية', 20, true);
+const PC = (name) => S('computer', name, 20, true);
 const FREE1 = S('free1', 'مادة حرة 1', 20, true);
 const FREE2 = S('free2', 'مادة حرة 2', 20, true);
 
@@ -45,7 +46,7 @@ export const TRACKS = {
       S('math', 'الرياضيات', 80), S('arabic', 'اللغة العربية', 60), S('chemistry', 'الكيمياء', 60),
       S('physics', 'الفيزياء', 60), S('islamic', 'التربية الإسلامية', 40), S('english', 'اللغة الإنجليزية', 40),
       S('biology', 'الأحياء', 40), S('social', 'تاريخ الكويت (الاجتماعيات)', 40), S('quran', 'القرآن الكريم', 20),
-      S('computer', 'الحاسوب (المعلوماتية)', 20), PE,
+      PC('الحاسوب (المعلوماتية)'), PE,
     ],
   },
   '11s': {
@@ -54,7 +55,7 @@ export const TRACKS = {
       S('math', 'الرياضيات', 100), S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80),
       S('chemistry', 'الكيمياء', 80), S('physics', 'الفيزياء', 80), S('biology', 'الأحياء', 60),
       S('geology', 'الجيولوجيا', 60), S('islamic', 'التربية الإسلامية', 40), S('quran', 'القرآن الكريم', 20),
-      S('computer', 'الحاسوب', 20), PE, FREE1, FREE2,
+      PC('الحاسوب'), PE, FREE1, FREE2,
     ],
   },
   '11a': {
@@ -63,7 +64,7 @@ export const TRACKS = {
       S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80), S('french', 'اللغة الفرنسية', 80),
       S('history', 'التاريخ', 80), S('geography', 'الجغرافيا', 80), S('psychology', 'علم النفس والاجتماع', 60),
       S('islamic', 'التربية الإسلامية', 40), S('statistics', 'الإحصاء', 40), S('quran', 'القرآن الكريم', 20),
-      S('computer', 'الحاسوب', 20), PE, FREE1, FREE2,
+      PC('الحاسوب'), PE, FREE1, FREE2,
     ],
   },
   '12s': {
@@ -72,7 +73,7 @@ export const TRACKS = {
       S('math', 'الرياضيات', 100), S('chemistry', 'الكيمياء', 80), S('physics', 'الفيزياء', 80),
       S('biology', 'الأحياء', 80), S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80),
       S('islamic', 'التربية الإسلامية', 40), S('quran', 'القرآن الكريم', 20), PE,
-      S('computer', 'الحاسوب', 20), S('constitution', 'الدستور', 20), FREE1, FREE2,
+      PC('الحاسوب'), S('constitution', 'الدستور', 20), FREE1, FREE2,
     ],
   },
   '12a': {
@@ -81,7 +82,7 @@ export const TRACKS = {
       S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80), S('french', 'اللغة الفرنسية', 80),
       S('history', 'التاريخ', 80), S('geography', 'الجغرافيا', 80), S('philosophy', 'الفلسفة', 60),
       S('islamic', 'التربية الإسلامية', 40), S('statistics', 'الإحصاء', 40), S('quran', 'القرآن الكريم', 20),
-      S('computer', 'الحاسوب', 20), S('constitution', 'الدستور', 20), PE, FREE1, FREE2,
+      PC('الحاسوب'), S('constitution', 'الدستور', 20), PE, FREE1, FREE2,
     ],
   },
 };
@@ -156,9 +157,14 @@ export function computeResult(subjects, scores) {
   };
 }
 
-export function cumulative({ g10, g11, g12 }) {
-  const w = CUMULATIVE_WEIGHTS;
-  return g10 * w.g10 + g11 * w.g11 + g12 * w.g12;
+// مثل ملف الإكسل: إذا صف ناقص ينحسب التراكمي من الصفوف المدخلة بس
+export function cumulative(v) {
+  let sum = 0, w = 0;
+  for (const [k, wt] of Object.entries(CUMULATIVE_WEIGHTS)) {
+    if (typeof v[k] !== 'number' || Number.isNaN(v[k])) continue;
+    sum += v[k] * wt; w += wt;
+  }
+  return w ? sum / w : null;
 }
 
 export function neededIn12({ g10, g11, target }) {
