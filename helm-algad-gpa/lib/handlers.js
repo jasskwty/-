@@ -1,6 +1,6 @@
 // منطق الطلبات: نفس الكود يشتغل على Vercel وعلى السيرفر المحلي (server.js)
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { TRACKS, activeSubjects, computeResult } from '../public/shared/config.js';
+import { TRACKS, activeSubjects, computeResult, scaleFor } from '../public/shared/config.js';
 import * as db from './db.js';
 
 // الجهاز يظل مسجل دخول سنة كاملة، إلا إذا ضغطت «خروج»
@@ -71,14 +71,14 @@ export async function trackHandler(req, res, kind) {
       if (!Object.hasOwn(TRACKS, track) || !['morning', 'evening'].includes(study) || typeof scores !== 'object' || !scores) {
         return json(res, 400, { ok: false });
       }
-      const subjects = activeSubjects(track.slice(0, 2), track.slice(2), study);
+      const subjects = TRACKS[track].subjects.filter((s) => !(study === 'evening' && s.morningOnly));
       const clean = {};
       for (const s of subjects) {
         const v = scores[s.key];
         if (typeof v === 'number' && v >= 0 && v <= 100) clean[s.key] = Math.round(v * 100) / 100;
       }
       // نحسب النتيجة بالسيرفر من جديد، وما نسجل إلا لما تكتمل كل المواد
-      const r = computeResult(subjects, clean);
+      const r = computeResult(subjects, clean, scaleFor(track));
       if (!r || r.filled !== subjects.length) return json(res, 400, { ok: false });
       await db.recordCalc(body.visitor, {
         track, study, percent: r.percent, gpa: r.gpa, letter: r.letter,

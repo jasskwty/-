@@ -39,15 +39,26 @@ const PC = (name) => S('computer', name, 20, true);
 const FREE1 = S('free1', 'مادة حرة 1', 20, true);
 const FREE2 = S('free2', 'مادة حرة 2', 20, true);
 
+function tenth(explore) {
+  return [
+    S('islamic', 'التربية الإسلامية والقرآن الكريم', 1), S('arabic', 'اللغة العربية', 2),
+    S('english', 'اللغة الإنجليزية', 2), S('math', 'الرياضيات', 2),
+    S('science', 'العلوم (فيزياء / كيمياء / أحياء)', 2), S('social', 'الاجتماعيات (تاريخ الكويت)', 1),
+    S('explore', explore, 1), S('flex', 'المهارات الرقمية والبدنية (FLEX)', 1),
+  ];
+}
+
 export const TRACKS = {
+  // العاشر نظام المسارات 2026/2027: المعدل بالوحدات وله سلّم تقديرات خاص (ملف «حاسبة الصف العاشر نظام المسارات»)
   '10': {
-    label: 'العاشر',
-    subjects: [
-      S('math', 'الرياضيات', 80), S('arabic', 'اللغة العربية', 60), S('chemistry', 'الكيمياء', 60),
-      S('physics', 'الفيزياء', 60), S('islamic', 'التربية الإسلامية', 40), S('english', 'اللغة الإنجليزية', 40),
-      S('biology', 'الأحياء', 40), S('social', 'تاريخ الكويت (الاجتماعيات)', 40), S('quran', 'القرآن الكريم', 20),
-      PC('الحاسوب (المعلوماتية)'), PE,
-    ],
+    label: 'العاشر · الفصل الأول',
+    scale: 'tracks',
+    subjects: tenth('استكشاف 1 (مقرر المسارات)'),
+  },
+  '10b': {
+    label: 'العاشر · الفصل الثاني',
+    scale: 'tracks',
+    subjects: tenth('استكشاف 2 (مقرر المسارات)'),
   },
   '11s': {
     label: 'الحادي عشر علمي',
@@ -103,6 +114,26 @@ export const GPA_SCALE = [
   { min: 0, letter: 'F', points: 0.0, label: 'راسب' },
 ];
 
+// سلّم العاشر (نظام المسارات)
+export const GPA_SCALE_10 = [
+  { min: 97, letter: 'A+', points: 4.0, label: 'امتياز مرتفع' },
+  { min: 94, letter: 'A', points: 3.85, label: 'امتياز' },
+  { min: 90, letter: 'A-', points: 3.7, label: 'امتياز منخفض' },
+  { min: 85, letter: 'B+', points: 3.3, label: 'جيد جداً مرتفع' },
+  { min: 80, letter: 'B', points: 3.0, label: 'جيد جداً' },
+  { min: 75, letter: 'B-', points: 2.7, label: 'جيد جداً منخفض' },
+  { min: 70, letter: 'C+', points: 2.3, label: 'جيد مرتفع' },
+  { min: 65, letter: 'C', points: 2.0, label: 'جيد' },
+  { min: 60, letter: 'C-', points: 1.7, label: 'جيد منخفض' },
+  { min: 55, letter: 'D+', points: 1.3, label: 'مقبول' },
+  { min: 50, letter: 'D', points: 1.0, label: 'مقبول منخفض' },
+  { min: 0, letter: 'F', points: 0.0, label: 'راسب' },
+];
+
+export function scaleFor(track) {
+  return TRACKS[track] && TRACKS[track].scale === 'tracks' ? GPA_SCALE_10 : GPA_SCALE;
+}
+
 export const PASS_MARK = 50;
 export const MAX_RESIT_SUBJECTS = 3;
 
@@ -115,7 +146,9 @@ export const DETAIL_PARTS = [
 ];
 
 export function trackKey(grade, section) {
-  return grade === '10' ? '10' : `${grade}${section === 'a' ? 'a' : 's'}`;
+  // العاشر: زر القسم يصير اختيار الفصل (s = الأول، a = الثاني)
+  if (grade === '10') return section === 'a' ? '10b' : '10';
+  return `${grade}${section === 'a' ? 'a' : 's'}`;
 }
 
 export function activeSubjects(grade, section, study) {
@@ -123,12 +156,12 @@ export function activeSubjects(grade, section, study) {
   return t.subjects.filter((s) => !(study === 'evening' && s.morningOnly));
 }
 
-export function gradeFor(score) {
-  return GPA_SCALE.find((g) => score >= g.min) || GPA_SCALE[GPA_SCALE.length - 1];
+export function gradeFor(score, scale = GPA_SCALE) {
+  return scale.find((g) => score >= g.min) || scale[scale.length - 1];
 }
 
 // scores: { key: number(0..100) | null }
-export function computeResult(subjects, scores) {
+export function computeResult(subjects, scores, scale = GPA_SCALE) {
   let wSum = 0, wScore = 0, wPoints = 0, total = 0, filled = 0, failed = 0;
   for (const s of subjects) {
     const v = scores[s.key];
@@ -138,7 +171,7 @@ export function computeResult(subjects, scores) {
     if (v < PASS_MARK) failed++;
     wSum += s.weight;
     wScore += v * s.weight;
-    wPoints += gradeFor(v).points * s.weight;
+    wPoints += gradeFor(v, scale).points * s.weight;
   }
   if (!filled) return null;
   const percent = wScore / wSum;
@@ -149,8 +182,14 @@ export function computeResult(subjects, scores) {
     maxTotal: filled * 100,
     percent,
     gpa: wPoints / wSum,
-    letter: gradeFor(percent).letter,
-    label: gradeFor(percent).label,
+    // العاشر مسارات: التقدير العام من المعدل (GPA) مثل ملف الإكسل
+    ...(() => {
+      const g = scale === GPA_SCALE_10
+        ? scale.find((x) => wPoints / wSum >= x.points) || scale[scale.length - 1]
+        : gradeFor(percent, scale);
+      return { letter: g.letter, label: g.label };
+    })(),
+    scale,
     failed,
     // ناجح / دور ثاني (1-3 مواد) / راسب (أكثر من 3)
     status: failed === 0 ? 'pass' : failed <= MAX_RESIT_SUBJECTS ? 'resit' : 'fail',

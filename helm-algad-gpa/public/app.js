@@ -1,5 +1,5 @@
 import {
-  TRACKS, LINKS, CONTACT, BRAND, DETAIL_PARTS, trackKey, activeSubjects, computeResult, gradeFor,
+  TRACKS, LINKS, CONTACT, BRAND, DETAIL_PARTS, trackKey, activeSubjects, computeResult, gradeFor, scaleFor,
   cumulative, neededIn12, CUMULATIVE_WEIGHTS,
 } from '/shared/config.js';
 import { drawResultCard } from '/card.js';
@@ -84,9 +84,13 @@ function syncSegments() {
     });
   });
   const isTenth = state.grade === '10';
-  $('#sectionField').querySelectorAll('button').forEach((b) => { b.disabled = isTenth; });
+  // العاشر (نظام المسارات): بدل علمي/أدبي يختار الفصل
+  $('#sectionField .field-label').textContent = isTenth ? 'الفصل الدراسي' : 'القسم';
+  $('#sectionField').querySelectorAll('button').forEach((b) => {
+    b.textContent = isTenth ? (b.dataset.value === 's' ? 'الفصل الأول' : 'الفصل الثاني') : (b.dataset.value === 's' ? 'علمي' : 'أدبي');
+  });
   $('#sectionHint').hidden = !isTenth;
-  $('#eveningNote').hidden = state.study !== 'evening';
+  $('#eveningNote').hidden = state.study !== 'evening' || isTenth;
 }
 document.querySelectorAll('.seg').forEach((seg) => {
   seg.addEventListener('click', (e) => {
@@ -189,7 +193,7 @@ function updateRow(li) {
     badge.className = 'badge';
     li.classList.remove('fail');
   } else {
-    const g = gradeFor(sc);
+    const g = gradeFor(sc, scaleFor(tk()));
     const changed = badge.textContent !== g.letter;
     badge.textContent = g.letter;
     badge.className = `badge ${letterClass(g.letter)}`;
@@ -241,7 +245,7 @@ function currentScores() {
 function update() {
   const subs = subjects();
   const scores = currentScores();
-  const r = computeResult(subs, scores);
+  const r = computeResult(subs, scores, scaleFor(tk()));
   current = r && { ...r, scores, subs };
   const ring = $('#ringFg');
   countTo($('#mPercent'), r ? r.percent : null);
@@ -265,7 +269,7 @@ function update() {
   countTo($('#rPercent'), r.percent);
   countTo($('#rGpa'), r.gpa, gpaFmt);
   popIfChanged($('#rLetter'), r.letter);
-  $('#rLabel').textContent = gradeFor(r.percent).label;
+  $('#rLabel').textContent = r.label;
   $('#rTotal').textContent = fmt(r.total);
   $('#rMax').textContent = `من ${r.maxTotal}`;
   ring.style.strokeDashoffset = RING * (1 - r.percent / 100);

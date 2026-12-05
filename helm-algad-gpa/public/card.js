@@ -92,7 +92,7 @@ export async function drawResultCard({ trackLabel, study, result, subjects, scor
   // الإحصائيات
   const boxes = [
     { k: 'المعدل (GPA)', v: result.gpa.toFixed(2), s: 'من 4.00' },
-    { k: 'التقدير', v: result.letter, s: gradeFor(result.percent).label },
+    { k: 'التقدير', v: result.letter, s: result.label },
     { k: 'المجموع', v: fmt(result.total), s: `من ${result.maxTotal}` },
   ];
   const bw = 290, bh = 200, gap = 30, by = 870;
@@ -135,7 +135,7 @@ export async function drawResultCard({ trackLabel, study, result, subjects, scor
     ctx.direction = 'ltr';
     ctx.fillStyle = v < 50 ? '#d94848' : C.title;
     ctx.font = `800 32px ${BODY}`;
-    ctx.fillText(`${fmt(v)}  ${gradeFor(v).letter}`, xr - colW + 10, y);
+    ctx.fillText(`${fmt(v)}  ${gradeFor(v, result.scale).letter}`, xr - colW + 10, y);
     ctx.direction = 'rtl';
   });
   ctx.textAlign = 'center';
