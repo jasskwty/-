@@ -83,13 +83,16 @@ function syncSegments() {
       b.tabIndex = b.dataset.value === state[name] ? 0 : -1;
     });
   });
-  const isTenth = state.grade === '10';
-  // العاشر (نظام المسارات): بدل علمي/أدبي يختار الفصل
-  $('#sectionField .field-label').textContent = isTenth ? 'الفصل الدراسي' : 'القسم';
+  const isRegular10 = state.grade === '10';
+  const isTracks = state.grade === '10t';
+  const isTenth = isRegular10 || isTracks;
+  // العاشر العادي: القسم معطّل (عام). عاشر مسارات: زر القسم يصير الفصل.
+  $('#sectionField .field-label').textContent = isTracks ? 'الفصل الدراسي' : 'القسم';
   $('#sectionField').querySelectorAll('button').forEach((b) => {
-    b.textContent = isTenth ? (b.dataset.value === 's' ? 'الفصل الأول' : 'الفصل الثاني') : (b.dataset.value === 's' ? 'علمي' : 'أدبي');
+    b.textContent = isTracks ? (b.dataset.value === 's' ? 'الفصل الأول' : 'الفصل الثاني') : (b.dataset.value === 's' ? 'علمي' : 'أدبي');
+    b.disabled = isRegular10;
   });
-  $('#sectionHint').hidden = !isTenth;
+  $('#sectionHint').hidden = !isTracks;
   $('#eveningNote').hidden = state.study !== 'evening' || isTenth;
 }
 document.querySelectorAll('.seg').forEach((seg) => {

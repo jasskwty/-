@@ -13,9 +13,11 @@ test('سلّم التقديرات مطابق لملف الإكسل', () => {
 });
 
 test('عدد المواد والمسائي يشيل البدنية والحرة', () => {
-  assert.equal(activeSubjects('10', 's', 'morning').length, 8);
-  assert.equal(activeSubjects('10', 'a', 'evening').length, 8);
-  assert.equal(trackKey('10', 'a'), '10b');
+  assert.equal(activeSubjects('10', '', 'morning').length, 11);
+  assert.equal(activeSubjects('10', '', 'evening').length, 9);
+  assert.equal(trackKey('10', 'a'), '10');
+  assert.equal(trackKey('10t', 'a'), '10tb');
+  assert.equal(activeSubjects('10t', 's', 'morning').length, 8);
   assert.equal(activeSubjects('11', 's', 'morning').length, 13);
   assert.equal(activeSubjects('12', 'a', 'morning').length, 14);
   assert.equal(activeSubjects('12', 'a', 'evening').length, 10);
@@ -25,9 +27,9 @@ test('العاشر مسارات: المعدل بالوحدات وسلّمه ال
   assert.equal(gradeFor(94, GPA_SCALE_10).points, 3.85);
   assert.equal(gradeFor(55, GPA_SCALE_10).letter, 'D+');
   assert.equal(gradeFor(64.99, GPA_SCALE_10).letter, 'C-');
-  const subs = activeSubjects('10', 's', 'morning');
+  const subs = activeSubjects('10t', 's', 'morning');
   const vals = { islamic: 97, arabic: 85, english: 94, math: 60, science: 75, social: 50, explore: 100, flex: 89 };
-  const r = computeResult(subs, vals, scaleFor('10'));
+  const r = computeResult(subs, vals, scaleFor('10t'));
   assert.equal(Math.round(r.gpa * 100) / 100, 2.95);
   assert.equal(r.letter, 'B-');
   assert.equal(r.failed, 0);
