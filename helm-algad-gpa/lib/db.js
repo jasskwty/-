@@ -139,12 +139,17 @@ export const CLICK_LABELS = {
   group12: 'قروب الثاني عشر',
   qudurat: 'قروب القدرات',
   channel: 'قناة الواتساب',
+  midGroup6: 'قروب السادس',
+  midGroup7: 'قروب السابع',
+  midGroup8: 'قروب الثامن',
+  midGroup9: 'قروب التاسع',
+  midChannel: 'قناة المتوسط',
   finalReview: 'اشتراك مراجعة الفاينل',
   instagram: 'إنستقرام',
   tiktok: 'تيك توك',
   card: 'تحميل بطاقة النتيجة',
 };
-const CONTACT_TARGETS = ['channel', 'group10', 'group11', 'group12', 'qudurat', 'finalReview'];
+const CONTACT_TARGETS = ['channel', 'group10', 'group11', 'group12', 'qudurat', 'midChannel', 'midGroup6', 'midGroup7', 'midGroup8', 'midGroup9', 'finalReview'];
 
 // latest = false (لوحة الشباب): كل مرة حساب تنعد، مع التعديلات، مثل ما كانت
 // latest = true  (لوحة المالك): آخر نتيجة لكل طالب في كل صف بس

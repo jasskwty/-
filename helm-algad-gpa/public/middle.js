@@ -151,9 +151,30 @@ function syncSeg() {
 }
 $('#clearBtn').addEventListener('click', () => { state.scores = {}; save(); renderSubjects(); });
 
+// قروبات المتوسط
+const GROUPS = [
+  { key: 'midGroup6', label: 'السادس', emoji: '6️⃣' },
+  { key: 'midGroup7', label: 'السابع', emoji: '7️⃣' },
+  { key: 'midGroup8', label: 'الثامن', emoji: '8️⃣' },
+  { key: 'midGroup9', label: 'التاسع', emoji: '9️⃣' },
+];
+const grid = $('#groupGrid');
+for (const g of grid ? GROUPS : []) {
+  const div = document.createElement('div');
+  div.className = 'group';
+  div.innerHTML = '<span class="emoji" aria-hidden="true"></span><strong></strong><a class="btn btn-green" target="_blank" rel="noopener">ادخل القروب 👈</a>';
+  div.querySelector('.emoji').textContent = g.emoji;
+  div.querySelector('strong').textContent = g.label;
+  const a = div.querySelector('a');
+  a.href = LINKS[g.key];
+  a.dataset.track = g.key;
+  a.setAttribute('aria-label', `ادخل قروب ${g.label}`);
+  grid.append(div);
+}
+
 // الروابط والفوتر
 const setAttr = (sel, key, val) => { const e = $(sel); if (e) e[key] = val; };
-setAttr('#channelBtn', 'href', LINKS.channel);
+setAttr('#channelBtn', 'href', LINKS.midChannel);
 setAttr('#instaLink', 'href', LINKS.instagram);
 setAttr('#instaName', 'textContent', CONTACT.instagram);
 setAttr('#tiktokLink', 'href', LINKS.tiktok);

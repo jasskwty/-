@@ -8,6 +8,12 @@ export const LINKS = {
   group12: 'https://chat.whatsapp.com/FQCiJxot5U9HxINhjgpmJS', // علمي وأدبي
   qudurat: 'https://chat.whatsapp.com/KkZxPOnRIPYD4yo3EZySzg',
   channel: 'https://whatsapp.com/channel/0029Vb94Rnb8fewtDaCu692R',
+  // المرحلة المتوسطة
+  midGroup6: 'https://chat.whatsapp.com/I3HAsCUWngq9DHao6SoPLD',
+  midGroup7: 'https://chat.whatsapp.com/EXl4PiV2rv4GCozNxwEdCx',
+  midGroup8: 'https://chat.whatsapp.com/JHH13speyYN2HlI4cHOgFG',
+  midGroup9: 'https://chat.whatsapp.com/L9VTeMNoz47D4JwE1FrcOL',
+  midChannel: 'https://whatsapp.com/channel/0029VbDqhgjIXnloaxMkkm0v',
   finalReview: 'https://wa.me/96555846498',
   instagram: 'https://www.instagram.com/r6rd',
   tiktok: 'https://www.tiktok.com/@r6rd.studu',
