@@ -201,7 +201,7 @@ function answer(q){
   return {ps:[p],win:good?p:null,html}}
  if(/كابتن|كابتين|captain/i.test(q)){const top=[...DATA.players].filter(p=>p.status==='a').sort((x,y)=>score(y)-score(x));
   if(top.length)return {ps:[top[0]],win:top[0],html:`الكابتن هالجولة عندي <b>${nm(top[0])}</b>… نقاطه المتوقعة ${top[0].xp}. والبديل ${nm(top[1])}.`}}
- return {ps:[],html:`سؤال حلو، بس أنا أسد فانتازي 😏 اسألني عن لاعب أو كابتن.`}}
+ return {ps:[],html:`سؤال حلو، بس أنا أسد فانتازي… اسألني عن لاعب أو كابتن.`}}
 /* comparison scene */
 function card(el,p,isWin){
  el.innerHTML=`<div class="crown">اختيار ليث</div><div class="nm"></div><div class="tm"><span class="pos"></span><b class="team"></b></div>
@@ -233,13 +233,14 @@ const GIFTS=[{name:'هدية صغيرة',move:'رأسية',conf:30},{name:'هد�
 
 /* ===== Speech + mouth ===== */
 const mouth=document.getElementById('mouthOpen');let talking=false;
-setInterval(()=>{mouth.setAttribute('transform',`scale(1,${talking?(.25+Math.random()*.75).toFixed(2):.05})`)},110);
+let ampFn=null;
+setInterval(()=>{const v=ampFn?Math.min(1,.05+ampFn()*5):(talking?.25+Math.random()*.75:.05);mouth.setAttribute('transform',`scale(1,${v.toFixed(2)})`)},70);
 setInterval(()=>{const e=document.getElementById('eyes');e.classList.add('blink');setTimeout(()=>e.classList.remove('blink'),130)},3400);
 let arVoice=null;function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));
  const pref=['ar-KW','ar-SA','ar-AE','ar-QA','ar-BH','ar-001','ar'];arVoice=vs.sort((a,b)=>{const ia=pref.findIndex(x=>a.lang.startsWith(x)),ib=pref.findIndex(x=>b.lang.startsWith(x));return (ia<0?99:ia)-(ib<0?99:ib)||(/male|maged|naayf|fahed/i.test(b.name)-/male|maged|naayf|fahed/i.test(a.name))})[0]||null}
 let started=false;function unlock(){document.getElementById('gate').style.display='none';const c=ac();if(c&&c.state==='suspended')c.resume();
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u)}catch(e){}
- pickVoice();if(!arVoice)showNote('ما لقيت صوت عربي في هالجهاز — الكلام بيطلع مكتوب بس');if(!started){started=true;enqueue({type:'talk',text:FILLER[0]})}}
+ pickVoice();if(!started){started=true;enqueue({type:'talk',text:FILLER[0]})}}
 function showNote(t){const s=document.getElementById('sub');s.textContent=t;s.classList.add('show','note')}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 /* ---- sound effects (Web Audio, no files) ---- */
@@ -253,11 +254,18 @@ function sfx(kind){const c=AC;if(!c||window.__mute)return;const t=c.currentTime;
   g.gain.setValueAtTime(kind==='boom'?.5:.09,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);src.connect(f).connect(g).connect(c.destination);src.start(t)}}
 /* ---- kinetic text: words pop in one by one, 3 words per screen ---- */
 function tokens(html){const out=[];const re=/<b>(.*?)<\/b>|([^<]+)/g;let m;
- while((m=re.exec(html))){const e=m[1]!==undefined;(e?m[1]:m[2]).split(/\s+/).filter(Boolean).forEach(w=>out.push({w,e}))}return out}
+ while((m=re.exec(html))){const e=m[1]!==undefined;(e?m[1]:m[2]).split(/\s+/).filter(Boolean).forEach(w=>{if(out.length&&/^[^\p{L}\p{N}]+$/u.test(w))out[out.length-1].w+=w;else out.push({w,e})})}return out}
 function groups(tk){const g=[];let cur=[];tk.forEach((t,i)=>{cur.push({...t,i});if(cur.length===3||/[.…،,؟?!:]$/.test(t.w)){g.push(cur);cur=[]}});if(cur.length)g.push(cur);return g}
 const wDur=w=>110+w.replace(/[^\p{L}\p{N}]/gu,'').length*68;
 /* clip (optional, for a real TTS voice): {url, starts:[ms per word]} */
-function say(html,clip){return new Promise(res=>{
+const plainOf=html=>tokens(html).map(t=>t.w).join(' ');
+let CLIPS={};fetch('clips.json').then(r=>r.ok?r.json():{}).then(d=>{CLIPS=d}).catch(()=>{});
+async function getClip(text){if(CLIPS[text])return CLIPS[text];
+ if(/^https?:\/\/(localhost|127\.0\.0\.1)/.test(location.href)){try{const r=await fetch('tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});if(r.ok)return await r.json()}catch(e){}}
+ return null}
+const BROWSER_VOICE=/browservoice=1/.test(location.search);
+async function say(html){const clip=await getClip(plainOf(html));return sayWith(html,clip)}
+function sayWith(html,clip){return new Promise(res=>{
  const tk=tokens(html),gs=groups(tk),text=tk.map(t=>t.w).join(' ').replace(/[^\p{L}\p{N}\s.,؟?!…،:-]/gu,'');
  const sub=document.getElementById('sub');sub.classList.remove('note');sub.classList.add('show');talking=true;
  // char offset of each word in the spoken text, to follow TTS word boundaries
@@ -274,9 +282,11 @@ function say(html,clip){return new Promise(res=>{
  let timers=[];const timed=(startsMs)=>{startsMs.forEach((ms,k)=>timers.push(setTimeout(()=>show(k),ms)))};
  const est=tk.reduce((s,t)=>s+wDur(t.w),0);
  const fallbackStarts=()=>{let t=0;return tk.map(x=>{const v=t;t+=wDur(x.w);return v})};
- if(clip&&clip.url&&!window.__mute){const au=new Audio(clip.url);au.onended=finish;au.onerror=()=>{timed(fallbackStarts());setTimeout(finish,est)};
+ if(clip&&clip.url&&!window.__mute){const au=new Audio(clip.url);au.onended=()=>{ampFn=null;finish()};
+  try{const c=ac();if(c){const src=c.createMediaElementSource(au),an=c.createAnalyser();an.fftSize=512;src.connect(an);an.connect(c.destination);
+   const buf=new Uint8Array(an.fftSize);ampFn=()=>{an.getByteTimeDomainData(buf);let m=0;for(const x of buf)m=Math.max(m,Math.abs(x-128));return m/128}}}catch(e){}au.onerror=()=>{timed(fallbackStarts());setTimeout(finish,est)};
   au.play().then(()=>timed(clip.starts||fallbackStarts())).catch(()=>{timed(fallbackStarts());setTimeout(finish,est)});return}
- if(arVoice&&!window.__mute){const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.04;u.pitch=.8;
+ if(BROWSER_VOICE&&arVoice&&!window.__mute){const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.04;u.pitch=.8;
   let gotB=false;u.onboundary=e=>{if(e.name&&e.name!=='word')return;gotB=true;let k=0;while(k+1<offs.length&&offs[k+1]<=e.charIndex)k++;show(k)};
   u.onstart=()=>{show(0);setTimeout(()=>{if(!gotB)timed(fallbackStarts().map(v=>v*1.05))},700)};
   u.onend=finish;speechSynthesis.speak(u);setTimeout(finish,est*2.5)}
@@ -317,12 +327,12 @@ async function run(){if(busy)return;busy=true;
   if(e.type==='comment'){
    document.getElementById('quser').textContent='@'+e.user;document.getElementById('qav').textContent=e.user[0].toUpperCase();
    document.getElementById('qtext').textContent=e.text;document.getElementById('qcard').classList.add('show');
-   await say(`<b>@${e.user}</b> يسأل: ${e.text}`);const r=answer(e.text);let ids=[];if(r.ps.length)ids=await openSession(r);
+   await say(e.text);const r=answer(e.text);let ids=[];if(r.ps.length)ids=await openSession(r);
    const sp=say(r.html);if(ids.length)setTimeout(()=>crown(ids),1200);await sp;await wait(ids.length?1600:400);if(ids.length)await closeSession(ids);
    document.getElementById('qcard').classList.remove('show');
   } else if(e.type==='gift'){const g=GIFTS[e.gift];const gb=document.getElementById('gift');
    gb.textContent=`@${e.user} أرسل ${g.name}`;gb.classList.add('show');
-   await say(`يا هلا <b>@${e.user}</b>! تسلم على الدعم… هذي ${g.move} لعيونك!`);
+   await say(`يا هلا والله! تسلم على الدعم… هذي <b>${g.move}</b> لعيونك!`);
    await goal(g);gb.classList.remove('show');
   } else if(e.type==='talk'){await say(e.text)}
   document.getElementById('sub').classList.remove('show');await wait(300)}
