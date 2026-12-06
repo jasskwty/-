@@ -1,0 +1,35 @@
+name: Kabshn CI
+
+on:
+  push:
+    paths:
+      - 'company/**'
+      - '.github/workflows/kabshn-ci.yml'
+  pull_request:
+    paths:
+      - 'company/**'
+      - '.github/workflows/kabshn-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Content engine tests (company/mvp)
+        run: |
+          if [ -f company/mvp/test/engine.test.js ]; then
+            node company/mvp/test/engine.test.js
+          else
+            echo "company/mvp/test/engine.test.js not found - skipping"
+          fi
+      - name: Ops & finance tests (company/ops)
+        run: node company/ops/test/ops.test.js
+      - name: KPI smoke run on the real ledger (no file written)
+        run: node company/ops/kpi.js --no-write

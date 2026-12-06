@@ -1,0 +1,13 @@
+date,type,amount_kwd,category,description,customer_id,approved_by,receipt_ref
+2026-12-06,capital,10.000,capital,رأس المال التأسيسي,-,founder,-
+2026-12-10,revenue,15.000,subscription,باقة نمو — الشهر الأول,C001,CEO+Finance,WAMD-001
+2026-12-12,revenue,6.000,subscription,باقة بداية — الشهر الأول,C002,CEO+Finance,WAMD-002
+2026-12-15,revenue,15.000,subscription,باقة نمو — الشهر الأول,C007,CEO+Finance,BANK-003
+2026-12-20,expense,2.000,marketing,إعلان ستوري تجريبي,-,CEO,-
+2026-12-22,revenue,6.000,subscription,باقة بداية — الشهر الأول,C005,CEO+Finance,WAMD-004
+2026-12-23,expense,3.500,domain,دومين kabshn.com لسنة,-,CEO+Finance,INV-DOM-1
+2027-01-05,revenue,9.000,ramadan_pack,حزمة المواسم (مرة واحدة),C003,CEO+Finance,WAMD-005
+2027-01-09,revenue,15.000,subscription,تجديد باقة نمو,C001,CEO+Finance,WAMD-006
+2027-01-10,revenue,15.000,subscription,باقة نمو — الشهر الأول,C004,CEO+Finance,WAMD-007
+2027-01-12,refund,6.000,refund,"استرجاع ""ضمان الشهر الأول""",C002,CEO+Finance,WAMD-R1
+2027-01-14,expense,1.000,marketing,"هدية إحالة, ""شهر مجاني"" لعميل",-,CEO + Finance,-

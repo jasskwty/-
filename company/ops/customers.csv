@@ -1,0 +1,2 @@
+customer_id,business_name,instagram,whatsapp_last4,category,plan,price_kwd,start_date,renewal_date,status,source,referred_by,notes
+EXAMPLE,"مثال وهمي — عبايات الريم, (ليس عميلاً حقيقياً)",@example_only,0000,abaya,growth,15.000,2026-12-08,2027-01-07,active,instagram,-,EXAMPLE — صف توضيحي تتجاهله كل السكربتات. البيانات الحقيقية في company/ops/private/

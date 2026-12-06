@@ -1,0 +1,10 @@
+customer_id,business_name,instagram,whatsapp_last4,category,plan,price_kwd,start_date,renewal_date,status,source,referred_by,notes
+EXAMPLE,مثال وهمي,@example_only,0000,abaya,growth,15.000,2026-12-08,2027-01-21,active,instagram,-,EXAMPLE
+C001,"عبايات ""الريم"", الجهراء",@fake_reem,1111,abaya,growth,15.000,2026-12-10,2027-02-08,active,instagram,-,
+C002,بخور الديرة,@fake_bukhoor,2222,perfume,start,6.000,2026-12-12,2027-01-11,churned,dm,-,استرجع ضمان الشهر الأول
+C003,حلويات أم فهد,@fake_sweets,3333,sweets,ramadan,9.000,2027-01-05,,active,referral,C001,
+C004,مكياج لولو,@fake_lulu,4444,beauty,growth,15.000,2027-01-10,2027-02-09,active,instagram,-,
+C005,إكسسوارات نوف,@fake_nouf,5555,accessories,start,6.000,2026-12-22,2027-01-21,active,whatsapp,-,
+C006,كافيه تجريبي,@fake_cafe,6666,cafe,start,6.000,,,lead,instagram,-,
+C007,هدايا وتنسيق سارة,@fake_gifts,7777,gifts,growth,15.000,2026-12-15,2027-01-14,active,website,-,"ملاحظة فيها فاصلة, و""تنصيص"""
+C008,ملابس أطفال دانة,@fake_kids,8888,kids,growth,15.000,2027-01-19,2027-02-18,trial,tiktok,-,
