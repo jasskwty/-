@@ -30,7 +30,7 @@ cd company/mvp && python3 -m http.server 8080   # ثم افتحوا http://local
 3. Deploy. الدومين المؤقت: `kabshn.vercel.app` (حدّثوه في `sitemap.xml` و`robots.txt` ووسوم og بـ`index.html` لو تغيّر).
 
 ## رقم الواتساب ⚠️
-عدّلوا `WHATSAPP_NUMBER` في `assets/config.js` (الحين placeholder: `96500000000`) — بصيغة دولية بدون `+`.
+عدّلوا `WHATSAPP_NUMBER` في `assets/config.js` (الحالي: `96597617635`) — بصيغة دولية بدون `+`.
 
 ## توليد باقة لعميل
 افتحوا `/pack.html` ← عبّوا البيانات ← «ولّد الباقة» ← «اطبع / احفظ PDF» ← أرسلوا الملف على واتساب مع «رسالة التسليم».
