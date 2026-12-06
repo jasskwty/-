@@ -33,6 +33,13 @@ async function readJson(req, limit = 16 * 1024) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
+// المرحلة من الرابط: ?stage=mid|high (الافتراضي الكل) — يشتغل على Vercel والسيرفر المحلي
+function stageOf(req) {
+  let v = req.query?.stage;
+  if (v == null) { try { v = new URL(req.url, 'http://x').searchParams.get('stage'); } catch {} }
+  return v === 'mid' || v === 'high' ? v : 'all';
+}
+
 const clientIp = (req) =>
   String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
 
@@ -190,7 +197,8 @@ export async function adminHandler(req, res, action) {
 
   if ((action === 'stats' || action === 'export') && req.method === 'GET') {
     if (!(await hasRole(req, 'admin'))) return json(res, 401, { ok: false });
-    const s = await db.stats();
+    const stage = stageOf(req);
+    const s = await db.stats({ stage });
     const ev = { role: 'admin', ip: clientIp(req), device: deviceOf(req.headers['user-agent']) };
     if (action === 'export') {
       await db.logAdminEvent({ ...ev, action: 'export' });
@@ -210,8 +218,8 @@ export async function ownerHandler(req, res, action) {
   if (action === 'logout' && req.method === 'POST') return logout(req, res, 'owner');
   if (!(await hasRole(req, 'owner'))) return json(res, 401, { ok: false });
 
-  if (action === 'stats' && req.method === 'GET') return json(res, 200, { ok: true, stats: await db.ownerStats() });
-  if (action === 'export' && req.method === 'GET') return sendCsv(res, 'helm-algad-owner', db.ownerCsv(await db.ownerStats()));
+  if (action === 'stats' && req.method === 'GET') return json(res, 200, { ok: true, stats: await db.ownerStats({ stage: stageOf(req) }) });
+  if (action === 'export' && req.method === 'GET') return sendCsv(res, 'helm-algad-owner', db.ownerCsv(await db.ownerStats({ stage: stageOf(req) })));
   if (action === 'kick-team' && req.method === 'POST') {
     const n = await db.revokeSessions('admin');
     await db.logAdminEvent({ role: 'owner', action: 'kick-team', ip: clientIp(req), device: deviceOf(req.headers['user-agent']), detail: `${n} جهاز` });

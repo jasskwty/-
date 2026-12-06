@@ -42,6 +42,16 @@ $('#loginForm').addEventListener('submit', async (e) => {
   load();
 });
 $('#logoutBtn').addEventListener('click', async () => { await fetch(API + 'logout', { method: 'POST' }); showLogin(); });
+// المرحلة: الكل / ثانوي / متوسط
+let stage = 'all';
+const stageQ = () => (stage === 'all' ? '' : `?stage=${stage}`);
+$('#stageSeg')?.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  stage = b.dataset.stage;
+  $('#stageSeg').querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+  $('#exportBtn').href = `/owner/api/export${stageQ()}`;
+  load();
+});
 $('#refreshBtn').addEventListener('click', () => load());
 $('#kickBtn').addEventListener('click', async () => {
   if (!confirm('أكيد تبي تطلّع الشباب من لوحتهم في كل الأجهزة؟ بيحتاجون يدخلون كلمة المرور من جديد.')) return;
@@ -141,7 +151,7 @@ function render(s) {
     ['طلاب حسبوا معدلهم', nf.format(k.totalCalcs), `حسبوا ${nf.format(k.totalOps)} مرة مع التعديلات · ${pct(f.calculators, f.visitors)} من الزوار`],
     ['نسبة النقر', `${(k.clickRate * 100).toFixed(1)}%`, 'ضغطوا القناة أو قروب أو الفاينل'],
     ['كل النقرات', nf.format(f.clicks_total), `منها ${nf.format(card)} بطاقة نتيجة`],
-    ['متوسط النسبة', k.avgPercent != null ? `${k.avgPercent}%` : '—', `GPA ${k.avgGpa != null ? k.avgGpa.toFixed(2) : '—'}`],
+    ['متوسط النسبة', k.avgPercent != null ? `${k.avgPercent}%` : '—', s.stage === 'mid' ? 'للمرحلة المتوسطة' : `GPA ${k.avgGpa != null ? k.avgGpa.toFixed(2) : '—'}`],
   ]);
 
   // الأدمن الثاني
@@ -183,7 +193,9 @@ function render(s) {
   donut($('#studyChart'), s.byStudy);
   const bandNames = ['متفوقين 90%+ 🏆', 'جيد 70–89%', 'مقبول 60–69%', 'يحتاجون دعم أقل من 60%'];
   hbars($('#bandsChart'), s.bands.map((r, i) => ({ ...r, label: bandNames[i] })), { color: (r, i) => ['#4caa52', '#4f9fd9', '#e0a03a', '#b8447e'][i] });
-  const order = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
+  const order = s.stage === 'mid'
+    ? ['ممتاز', 'جيد جداً', 'جيد', 'مقبول', 'ضعيف']
+    : ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
   hbars($('#lettersChart'), order.map((l) => ({ label: l, n: s.letters.find((x) => x.letter === l)?.n || 0 })).filter((r) => r.n));
 
   // آخر العمليات
@@ -196,7 +208,7 @@ function render(s) {
 
 async function load() {
   try {
-    const j = await api('stats');
+    const j = await api(`stats${stageQ()}`);
     $('#loginView').hidden = true;
     $('#dashView').hidden = false;
     render(j.stats);

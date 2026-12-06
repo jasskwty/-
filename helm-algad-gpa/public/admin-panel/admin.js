@@ -30,16 +30,27 @@ $('#logoutBtn')?.addEventListener('click', async () => {
   await fetch('/admin-panel/api/logout', { method: 'POST' });
   showLogin();
 });
+// المرحلة: الكل / ثانوي / متوسط
+let stage = 'all';
+const stageQ = () => (stage === 'all' ? '' : `?stage=${stage}`);
+$('#stageSeg')?.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  stage = b.dataset.stage;
+  $('#stageSeg').querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+  $('#exportBtn').href = `/admin-panel/api/export${stageQ()}`;
+  load();
+});
 $('#refreshBtn').addEventListener('click', () => load());
 $('#exportBtn').href = '/admin-panel/api/export';
 
 // ===== الرسوم =====
-function kpis(k) {
+function kpis(k, stage) {
   const items = [
     ['الطلاب اللي حسبوا معدلهم', nf.format(k.totalCalcs), 'نتيجة كاملة'],
     ['زوار اليوم', nf.format(k.visitorsToday), `ومن البداية ${nf.format(k.visitorsAll)} زائر`],
     ['متوسط النسبة', k.avgPercent != null ? `${k.avgPercent}%` : '—', 'لكل الطلاب'],
-    ['متوسط GPA', k.avgGpa != null ? k.avgGpa.toFixed(2) : '—', 'من 4.00'],
+    // المتوسط ما له GPA رسمي
+    ...(stage === 'mid' ? [] : [['متوسط GPA', k.avgGpa != null ? k.avgGpa.toFixed(2) : '—', 'من 4.00']]),
     ['أكثر صف استخداماً', k.topTrack, ''],
   ];
   $('#kpis').replaceChildren(...items.map(([t, v, s]) => {
@@ -50,7 +61,7 @@ function kpis(k) {
 }
 
 function render(s) {
-  kpis(s.kpis);
+  kpis(s.kpis, s.stage);
   hbars($('#subjectsChart'), s.subjects, {
     value: (r) => r.avg, label: (r) => r.name, max: 100, suffix: '%',
     color: (r) => (r.avg < 60 ? '#d94848' : r.avg < 75 ? '#ef8b6c' : r.avg < 90 ? '#4f9fd9' : '#4caa52'),
@@ -60,7 +71,9 @@ function render(s) {
   donut($('#studyChart'), s.byStudy);
   const bandNames = ['متفوقين 90%+ 🏆', 'جيد 70–89%', 'مقبول 60–69%', 'يحتاجون دعم أقل من 60%'];
   hbars($('#bandsChart'), s.bands.map((r, i) => ({ ...r, label: bandNames[i] })), { color: (r, i) => ['#4caa52', '#4f9fd9', '#e0a03a', '#b8447e'][i] });
-  const order = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
+  const order = s.stage === 'mid'
+    ? ['ممتاز', 'جيد جداً', 'جيد', 'مقبول', 'ضعيف']
+    : ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
   hbars($('#lettersChart'), order.map((l) => ({ label: l, n: s.letters.find((x) => x.letter === l)?.n || 0 })).filter((r) => r.n));
   columns($('#hoursChart'), s.hours, s.hours.map((_, h) => `${String(h).padStart(2, '0')}:00`));
   columns($('#daysChart'), s.days.map((d) => d.visitors), s.days.map((d) => d.day.slice(5)), { highlight: false });
@@ -69,7 +82,7 @@ function render(s) {
 
 async function load(auto = false) {
   try {
-    const j = await api('/admin-panel/api/stats', auto ? { headers: { 'X-Auto-Refresh': '1' } } : undefined);
+    const j = await api(`/admin-panel/api/stats${stageQ()}`, auto ? { headers: { 'X-Auto-Refresh': '1' } } : undefined);
     $('#loginView').hidden = true;
     $('#dashView').hidden = false;
     render(j.stats);

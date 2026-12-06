@@ -149,36 +149,52 @@ export const CLICK_LABELS = {
   tiktok: 'تيك توك',
   card: 'تحميل بطاقة النتيجة',
 };
-const CONTACT_TARGETS = ['channel', 'group10', 'group11', 'group12', 'qudurat', 'midChannel', 'midGroup6', 'midGroup7', 'midGroup8', 'midGroup9', 'finalReview'];
+const HIGH_CONTACT = ['channel', 'group10', 'group11', 'group12', 'qudurat', 'finalReview'];
+const MID_CONTACT = ['midChannel', 'midGroup6', 'midGroup7', 'midGroup8', 'midGroup9'];
+const CONTACT_TARGETS = [...HIGH_CONTACT, ...MID_CONTACT];
+// مفاتيح الضغطات لكل مرحلة (الحسابات والروابط). إنستقرام/تيك توك/البطاقة مشتركة.
+const SHARED_CLICKS = ['instagram', 'tiktok', 'card'];
+const HIGH_CLICKS = [...HIGH_CONTACT, ...SHARED_CLICKS];
+const MID_CLICKS = [...MID_CONTACT, ...SHARED_CLICKS];
+// المرحلة: 'high' ثانوي، 'mid' متوسط، أو الكل. صفوف المتوسط مفاتيحها تبدأ بـ m.
+function stageParts(sql, stage) {
+  const contacts = stage === 'mid' ? MID_CONTACT : stage === 'high' ? HIGH_CONTACT : CONTACT_TARGETS;
+  const clickKeys = stage === 'mid' ? MID_CLICKS : stage === 'high' ? HIGH_CLICKS : Object.keys(CLICK_LABELS);
+  // أسماء الأعمدة ثابتة بالكود (مو إدخال مستخدم)، فآمنة داخل القالب
+  const w = stage === 'mid' ? sql`WHERE track LIKE 'm%'` : stage === 'high' ? sql`WHERE track NOT LIKE 'm%'` : sql``;
+  const wc = stage === 'mid' ? sql`WHERE c.track LIKE 'm%'` : stage === 'high' ? sql`WHERE c.track NOT LIKE 'm%'` : sql``;
+  return { contacts, clickKeys, w, wc };
+}
 
 // latest = false (لوحة الشباب): كل مرة حساب تنعد، مع التعديلات، مثل ما كانت
 // latest = true  (لوحة المالك): آخر نتيجة لكل طالب في كل صف بس
-export async function stats({ latest = false } = {}) {
+export async function stats({ latest = false, stage = 'all' } = {}) {
   const sql = getSql();
   const T = sql(latest ? 'latest_calcs' : 'calcs');
   const today = kwDay();
   const since14 = kwDay(Date.now() - 13 * 864e5);
+  const { contacts, clickKeys, w, wc } = stageParts(sql, stage);
 
   const [
     [{ total_calcs, total_ops }], [{ today_visitors }], [{ all_visitors }], [{ clickers }], topTrack,
     subjects, byTrack, byStudy, [bands], letters, [avg], clickRows, hourRows, days,
   ] = await Promise.all([
-    sql`SELECT (SELECT COUNT(*) FROM ${T})::int total_calcs, (SELECT COUNT(*) FROM calcs)::int total_ops`,
+    sql`SELECT (SELECT COUNT(*) FROM ${T} ${w})::int total_calcs, (SELECT COUNT(*) FROM calcs ${w})::int total_ops`,
     sql`SELECT COUNT(DISTINCT visitor)::int today_visitors FROM visits WHERE day = ${today}`,
     sql`SELECT COUNT(DISTINCT visitor)::int all_visitors FROM visits`,
-    sql`SELECT COUNT(DISTINCT visitor)::int clickers FROM clicks WHERE target IN ${sql(CONTACT_TARGETS)}`,
-    sql`SELECT track, COUNT(*)::int n FROM ${T} GROUP BY track ORDER BY n DESC LIMIT 1`,
-    sql`SELECT s.name, ROUND(AVG(s.score)::numeric, 1)::float avg, COUNT(*)::int n FROM calc_scores s JOIN ${T} c ON c.id = s.calc_id GROUP BY s.name ORDER BY avg ASC`,
-    sql`SELECT track, COUNT(*)::int n FROM ${T} GROUP BY track ORDER BY n DESC`,
-    sql`SELECT study, COUNT(*)::int n FROM ${T} GROUP BY study ORDER BY n DESC`,
+    sql`SELECT COUNT(DISTINCT visitor)::int clickers FROM clicks WHERE target IN ${sql(contacts)}`,
+    sql`SELECT track, COUNT(*)::int n FROM ${T} ${w} GROUP BY track ORDER BY n DESC LIMIT 1`,
+    sql`SELECT s.name, ROUND(AVG(s.score)::numeric, 1)::float avg, COUNT(*)::int n FROM calc_scores s JOIN ${T} c ON c.id = s.calc_id ${wc} GROUP BY s.name ORDER BY avg ASC`,
+    sql`SELECT track, COUNT(*)::int n FROM ${T} ${w} GROUP BY track ORDER BY n DESC`,
+    sql`SELECT study, COUNT(*)::int n FROM ${T} ${w} GROUP BY study ORDER BY n DESC`,
     sql`SELECT
         COUNT(*) FILTER (WHERE percent >= 90)::int top,
         COUNT(*) FILTER (WHERE percent >= 70 AND percent < 90)::int mid,
         COUNT(*) FILTER (WHERE percent >= 60 AND percent < 70)::int low,
         COUNT(*) FILTER (WHERE percent < 60)::int fail
-      FROM ${T}`,
-    sql`SELECT letter, COUNT(*)::int n FROM ${T} GROUP BY letter`,
-    sql`SELECT ROUND(AVG(percent)::numeric, 2)::float percent, ROUND(AVG(gpa)::numeric, 2)::float gpa FROM ${T}`,
+      FROM ${T} ${w}`,
+    sql`SELECT letter, COUNT(*)::int n FROM ${T} ${w} GROUP BY letter`,
+    sql`SELECT ROUND(AVG(percent)::numeric, 2)::float percent, ROUND(AVG(gpa)::numeric, 2)::float gpa FROM ${T} ${w}`,
     sql`SELECT target, COUNT(*)::int n FROM clicks GROUP BY target`,
     sql`SELECT hour, COUNT(*)::int n FROM (
         SELECT hour FROM visits UNION ALL SELECT hour FROM calcs UNION ALL SELECT hour FROM clicks) h GROUP BY hour`,
@@ -186,6 +202,7 @@ export async function stats({ latest = false } = {}) {
   ]);
 
   return {
+    stage,
     kpis: {
       totalCalcs: total_calcs,
       totalOps: total_ops,
@@ -206,7 +223,7 @@ export async function stats({ latest = false } = {}) {
       { label: 'المتعثرين أقل من 60%', n: bands.fail },
     ],
     letters: [...letters],
-    clicks: Object.keys(CLICK_LABELS).map((k) => ({ key: k, label: CLICK_LABELS[k], n: clickRows.find((r) => r.target === k)?.n || 0 })),
+    clicks: clickKeys.map((k) => ({ key: k, label: CLICK_LABELS[k], n: clickRows.find((r) => r.target === k)?.n || 0 })),
     hours: Array.from({ length: 24 }, (_, h) => hourRows.find((r) => r.hour === h)?.n || 0),
     days: [...days],
   };
@@ -235,30 +252,32 @@ export function csvFromStats(s) {
 }
 
 // ===== لوحة المالك: كل شي =====
-export async function ownerStats() {
+export async function ownerStats({ stage = 'all' } = {}) {
   const sql = getSql();
-  const base = await stats({ latest: true });
+  const base = await stats({ latest: true, stage });
   const since30 = kwDay(Date.now() - 29 * 864e5);
   const now = Date.now();
+  const { contacts, w, wc } = stageParts(sql, stage);
+  const andCalcDay = stage === 'mid' ? sql`AND track LIKE 'm%'` : stage === 'high' ? sql`AND track NOT LIKE 'm%'` : sql``;
   const [
     [funnel], daysVisits, daysCalcs, daysClicks, recent, hist, byTrackSubject, devices,
     events, sessionsRows, [counts],
   ] = await Promise.all([
     sql`SELECT
         (SELECT COUNT(DISTINCT visitor) FROM visits)::int visitors,
-        (SELECT COUNT(DISTINCT visitor) FROM calcs)::int calculators,
-        (SELECT COUNT(DISTINCT visitor) FROM clicks WHERE target IN ${sql(CONTACT_TARGETS)})::int contacted,
+        (SELECT COUNT(DISTINCT visitor) FROM calcs ${w})::int calculators,
+        (SELECT COUNT(DISTINCT visitor) FROM clicks WHERE target IN ${sql(contacts)})::int contacted,
         (SELECT COUNT(DISTINCT visitor) FROM clicks WHERE target = 'card')::int carded,
         (SELECT COUNT(*) FROM visits)::int visits_total,
         (SELECT COUNT(*) FROM clicks)::int clicks_total`,
     sql`SELECT day, COUNT(DISTINCT visitor)::int n FROM visits WHERE day >= ${since30} GROUP BY day`,
-    sql`SELECT day, COUNT(*)::int n FROM calcs WHERE day >= ${since30} GROUP BY day`,
+    sql`SELECT day, COUNT(*)::int n FROM calcs WHERE day >= ${since30} ${andCalcDay} GROUP BY day`,
     sql`SELECT day, COUNT(*)::int n FROM clicks WHERE day >= ${since30} GROUP BY day`,
     sql`SELECT ts, track, study, ROUND(percent::numeric, 2)::float percent, ROUND(gpa::numeric, 2)::float gpa, letter
-        FROM calcs ORDER BY ts DESC LIMIT 60`,
-    sql`SELECT LEAST(FLOOR(percent / 5) * 5, 95)::int bucket, COUNT(*)::int n FROM latest_calcs GROUP BY bucket ORDER BY bucket`,
+        FROM calcs ${w} ORDER BY ts DESC LIMIT 60`,
+    sql`SELECT LEAST(FLOOR(percent / 5) * 5, 95)::int bucket, COUNT(*)::int n FROM latest_calcs ${w} GROUP BY bucket ORDER BY bucket`,
     sql`SELECT c.track, s.name, ROUND(AVG(s.score)::numeric, 1)::float avg, COUNT(*)::int n
-        FROM calc_scores s JOIN latest_calcs c ON c.id = s.calc_id GROUP BY c.track, s.name ORDER BY c.track, avg`,
+        FROM calc_scores s JOIN latest_calcs c ON c.id = s.calc_id ${wc} GROUP BY c.track, s.name ORDER BY c.track, avg`,
     sql`SELECT COALESCE(device, 'غير معروف') device, COUNT(DISTINCT visitor)::int n FROM visits GROUP BY 1 ORDER BY n DESC`,
     sql`SELECT ts, role, action, ok, ip, device, detail FROM admin_events ORDER BY ts DESC LIMIT 200`,
     sql`SELECT role, created, last_seen, ip, device, expires FROM sessions WHERE expires > ${now} ORDER BY last_seen DESC NULLS LAST`,

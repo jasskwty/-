@@ -78,3 +78,8 @@ h1 { font-family: var(--title); font-weight: 400; color: var(--purple); margin: 
 .welcome { font-size: 1.25rem; }
 @media (min-width: 900px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 899px) { .kpis { grid-template-columns: repeat(2, 1fr); } .kpi strong { font-size: 2rem; } }
+
+/* مبدّل المرحلة: الكل / ثانوي / متوسط */
+.stage-seg { display: inline-flex; background: #f3ecfb; border-radius: 999px; padding: 4px; gap: 4px; }
+.stage-seg button { border: 0; background: transparent; color: var(--purple); font-family: var(--body); font-weight: 800; font-size: .9rem; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.stage-seg button[aria-checked="true"] { background: var(--purple); color: #fff; box-shadow: 0 3px 10px rgba(53,24,95,.25); }

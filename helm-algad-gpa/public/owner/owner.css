@@ -24,3 +24,8 @@
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px; }
 .dot.v { background: #4b2a86; } .dot.c { background: #ef8b6c; } .dot.k { background: #4caa52; }
 @media (max-width: 600px) { .tbl { font-size: .8rem; } .tbl td, .tbl th { padding: 6px; } }
+
+/* مبدّل المرحلة: الكل / ثانوي / متوسط */
+.stage-seg { display: inline-flex; background: #f3ecfb; border-radius: 999px; padding: 4px; gap: 4px; }
+.stage-seg button { border: 0; background: transparent; color: var(--purple, #35185f); font-family: var(--body, 'Tajawal', sans-serif); font-weight: 800; font-size: .9rem; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.stage-seg button[aria-checked="true"] { background: var(--purple, #35185f); color: #fff; box-shadow: 0 3px 10px rgba(53,24,95,.25); }
