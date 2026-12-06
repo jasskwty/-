@@ -194,7 +194,19 @@ async function goal(g){
 
 /* ===== Event queue ===== */
 const queue=[];let busy=false,lastEvent=Date.now();
-function enqueue(e){queue.push(e);lastEvent=Date.now();run()}
+/* Repeat filter: the same person asking the same question is ignored for 7 minutes.
+   "Same question" = same players mentioned (any order/spelling), else the same normalized text. */
+const REPEAT_MS=7*60*1000, MAX_WAITING=8, seen=new Map();
+function normAr(t){return t.toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]/gu,'')}
+function qKey(t){const ps=findPlayers(t).map(p=>p.n).sort();return ps.length?'p:'+ps.join('|')+(/كابتن|كابتين|captain/i.test(t)?'|c':''):'t:'+normAr(t)}
+function acceptComment(e){
+ const now=Date.now(),k=qKey(e.text),uk=e.user.toLowerCase()+'#'+k;
+ for(const [x,t] of seen)if(now-t>REPEAT_MS)seen.delete(x);
+ if(seen.has(uk))return false;                                   // same person, same question, < 7 min
+ if(queue.some(q=>q.type==='comment'&&qKey(q.text)===k))return false; // same question already waiting
+ if(queue.filter(q=>q.type==='comment').length>=MAX_WAITING)return false; // don't build a backlog
+ seen.set(uk,now);return true}
+function enqueue(e){if(e.type==='comment'&&!acceptComment(e))return;queue.push(e);lastEvent=Date.now();run()}
 async function run(){if(busy)return;busy=true;
  while(queue.length){const e=queue.shift();
   if(e.type==='comment'){
