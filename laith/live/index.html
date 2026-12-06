@@ -22,10 +22,16 @@ html,body{margin:0;height:100%;background:#111;font-family:Tj,Tahoma,sans-serif;
 #qcard .av{width:64px;height:64px;border-radius:50%;background:#A259D9;color:#fff;display:grid;place-items:center;font-size:34px}
 #qcard .q{font-weight:800;font-size:56px;color:#1b1b1b;margin-top:10px;line-height:1.35}
 /* answer subtitles */
-#sub{position:absolute;bottom:60px;left:50px;right:50px;min-height:150px;background:rgba(10,10,20,.78);color:#fff;
-  border-radius:30px;padding:26px 34px;font-weight:700;font-size:46px;line-height:1.45;opacity:0;transition:opacity .3s}
+#sub{position:absolute;bottom:70px;left:30px;right:30px;min-height:190px;color:#fff;display:flex;flex-wrap:wrap;justify-content:center;
+  align-items:center;align-content:center;gap:0 26px;padding:10px 20px;font-weight:800;font-size:92px;line-height:1.25;text-align:center;
+  opacity:0;transition:opacity .25s;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 30px rgba(0,0,0,.35)}
 #sub.show{opacity:1}
-#sub b{color:#F4C430}
+#sub .w{display:inline-block;opacity:0;transform:translateY(40px) scale(.55);filter:blur(8px);transition:all .22s cubic-bezier(.2,1.5,.4,1)}
+#sub .w.on{opacity:1;transform:none;filter:none}
+#sub .w.e{color:#F4C430;font-size:1.15em}
+#sub .w.now{color:#fff;text-shadow:0 0 26px rgba(162,89,217,.95),0 6px 0 rgba(0,0,0,.35)}
+#sub .w.e.now{color:#FFE27A}
+#sub.note{font-size:40px;background:rgba(10,10,20,.78);border-radius:30px}
 /* gift banner */
 #gift{position:absolute;top:160px;left:50%;transform:translate(-50%,-30px) scale(.6);opacity:0;transition:all .4s cubic-bezier(.2,1.4,.4,1);
   background:linear-gradient(90deg,#F4C430,#FFE27A);color:#3E1260;font-weight:800;font-size:46px;padding:20px 40px;border-radius:999px;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.35)}
@@ -231,19 +237,50 @@ setInterval(()=>{mouth.setAttribute('transform',`scale(1,${talking?(.25+Math.ran
 setInterval(()=>{const e=document.getElementById('eyes');e.classList.add('blink');setTimeout(()=>e.classList.remove('blink'),130)},3400);
 let arVoice=null;function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));
  const pref=['ar-KW','ar-SA','ar-AE','ar-QA','ar-BH','ar-001','ar'];arVoice=vs.sort((a,b)=>{const ia=pref.findIndex(x=>a.lang.startsWith(x)),ib=pref.findIndex(x=>b.lang.startsWith(x));return (ia<0?99:ia)-(ib<0?99:ib)||(/male|maged|naayf|fahed/i.test(b.name)-/male|maged|naayf|fahed/i.test(a.name))})[0]||null}
-let started=false;function unlock(){document.getElementById('gate').style.display='none';
+let started=false;function unlock(){document.getElementById('gate').style.display='none';const c=ac();if(c&&c.state==='suspended')c.resume();
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u)}catch(e){}
  pickVoice();if(!arVoice)showNote('ما لقيت صوت عربي في هالجهاز — الكلام بيطلع مكتوب بس');if(!started){started=true;enqueue({type:'talk',text:FILLER[0]})}}
-function showNote(t){const s=document.getElementById('sub');s.innerHTML=t;s.classList.add('show')}
+function showNote(t){const s=document.getElementById('sub');s.textContent=t;s.classList.add('show','note')}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(html){return new Promise(res=>{
- const text=html.replace(/<[^>]+>/g,'').replace(/[^\p{L}\p{N}\s.,؟?!…،:-]/gu,'');
- const sub=document.getElementById('sub');sub.innerHTML=html;sub.classList.add('show');talking=true;
- const done=()=>{talking=false;setTimeout(()=>{res()},350)};
- const est=Math.max(1800,text.length*75);
- if(arVoice&&!window.__mute){const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.04;u.pitch=.8;let fin=false;
-  u.onend=()=>{if(!fin){fin=true;done()}};speechSynthesis.speak(u);setTimeout(()=>{if(!fin){fin=true;done()}},est*2.5)}
- else setTimeout(done,est)})}
+/* ---- sound effects (Web Audio, no files) ---- */
+let AC=null;function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return AC}
+function sfx(kind){const c=AC;if(!c||window.__mute)return;const t=c.currentTime;
+ if(kind==='tick'){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(700,t+.06);
+  g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.09)}
+ else{const n=c.sampleRate*.3,buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;f.type='bandpass';f.Q.value=1.2;
+  f.frequency.setValueAtTime(kind==='boom'?180:600,t);f.frequency.exponentialRampToValueAtTime(kind==='boom'?60:3000,t+.28);
+  g.gain.setValueAtTime(kind==='boom'?.5:.09,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);src.connect(f).connect(g).connect(c.destination);src.start(t)}}
+/* ---- kinetic text: words pop in one by one, 3 words per screen ---- */
+function tokens(html){const out=[];const re=/<b>(.*?)<\/b>|([^<]+)/g;let m;
+ while((m=re.exec(html))){const e=m[1]!==undefined;(e?m[1]:m[2]).split(/\s+/).filter(Boolean).forEach(w=>out.push({w,e}))}return out}
+function groups(tk){const g=[];let cur=[];tk.forEach((t,i)=>{cur.push({...t,i});if(cur.length===3||/[.…،,؟?!:]$/.test(t.w)){g.push(cur);cur=[]}});if(cur.length)g.push(cur);return g}
+const wDur=w=>110+w.replace(/[^\p{L}\p{N}]/gu,'').length*68;
+/* clip (optional, for a real TTS voice): {url, starts:[ms per word]} */
+function say(html,clip){return new Promise(res=>{
+ const tk=tokens(html),gs=groups(tk),text=tk.map(t=>t.w).join(' ').replace(/[^\p{L}\p{N}\s.,؟?!…،:-]/gu,'');
+ const sub=document.getElementById('sub');sub.classList.remove('note');sub.classList.add('show');talking=true;
+ // char offset of each word in the spoken text, to follow TTS word boundaries
+ const offs=[];let o=0;tk.forEach(t=>{offs.push(o);o+=t.w.length+1});
+ let gi=-1,shown=-1,fin=false;
+ function show(idx){if(idx<=shown||idx>=tk.length)return;
+  for(let k=shown+1;k<=idx;k++){const g=gs.findIndex(G=>G.some(x=>x.i===k));
+   if(g!==gi){gi=g;sub.innerHTML=gs[g].map(x=>`<span class="w${x.e?' e':''}" data-i="${x.i}"></span>`).join('');
+    sub.querySelectorAll('.w').forEach((el,j)=>el.textContent=gs[g][j].w);sfx('whoosh')}
+   sub.querySelectorAll('.w.now').forEach(el=>el.classList.remove('now'));
+   const el=sub.querySelector(`.w[data-i="${k}"]`);if(el){void el.offsetWidth;el.classList.add('on','now')}if(tk[k].e)sfx('tick')}
+  shown=idx}
+ const finish=()=>{if(fin)return;fin=true;show(tk.length-1);talking=false;setTimeout(res,450)};
+ let timers=[];const timed=(startsMs)=>{startsMs.forEach((ms,k)=>timers.push(setTimeout(()=>show(k),ms)))};
+ const est=tk.reduce((s,t)=>s+wDur(t.w),0);
+ const fallbackStarts=()=>{let t=0;return tk.map(x=>{const v=t;t+=wDur(x.w);return v})};
+ if(clip&&clip.url&&!window.__mute){const au=new Audio(clip.url);au.onended=finish;au.onerror=()=>{timed(fallbackStarts());setTimeout(finish,est)};
+  au.play().then(()=>timed(clip.starts||fallbackStarts())).catch(()=>{timed(fallbackStarts());setTimeout(finish,est)});return}
+ if(arVoice&&!window.__mute){const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.04;u.pitch=.8;
+  let gotB=false;u.onboundary=e=>{if(e.name&&e.name!=='word')return;gotB=true;let k=0;while(k+1<offs.length&&offs[k+1]<=e.charIndex)k++;show(k)};
+  u.onstart=()=>{show(0);setTimeout(()=>{if(!gotB)timed(fallbackStarts().map(v=>v*1.05))},700)};
+  u.onend=finish;speechSynthesis.speak(u);setTimeout(finish,est*2.5)}
+ else{timed(fallbackStarts());setTimeout(finish,est+200)}})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ===== Goal animation ===== */
@@ -255,7 +292,7 @@ async function goal(g){
  net.classList.add('show');await wait(350);
  const big=g.move==='مقصية';
  await ball.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(-200px,${big?-1250:-1050}px) scale(.8) rotate(360deg)`},{transform:'translate(-370px,-960px) scale(.5) rotate(720deg)'}],{duration:big?1100:800,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished;
- net.classList.add('shake');const gt=document.getElementById('goaltxt');gt.classList.remove('show');void gt.offsetWidth;gt.classList.add('show');
+ net.classList.add('shake');sfx('boom');const gt=document.getElementById('goaltxt');gt.classList.remove('show');void gt.offsetWidth;gt.classList.add('show');
  L.style.animation='none';void L.offsetWidth;L.style.animation='';L.classList.add('jump');confetti(g.conf);
  await wait(1900);net.classList.remove('show','shake');L.classList.remove('jump');ball.getAnimations().forEach(a=>a.cancel());
 }
