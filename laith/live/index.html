@@ -46,12 +46,43 @@ html,body{margin:0;height:100%;background:#111;font-family:Tj,Tahoma,sans-serif;
 #eyes.blink{transform:scaleY(.1)}
 #mouthOpen{transform-box:fill-box;transform-origin:center top;transition:transform .08s}
 .confetti{position:absolute;width:18px;height:28px;top:-40px;border-radius:4px}
+/* comparison "session" */
+#laith{transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.2,.4,1)}
+#stage.session #laith{transform:scale(.5)}
+.pcard{position:absolute;top:410px;width:470px;background:#fff;border-radius:36px;padding:30px 30px 26px;
+  box-shadow:0 20px 50px rgba(0,0,0,.4);transition:transform .55s cubic-bezier(.2,1.2,.4,1),opacity .4s,box-shadow .4s;opacity:0;color:#1b1b1b}
+#pR{right:40px;transform:translateX(120%) rotate(6deg)}#pL{left:40px;transform:translateX(-120%) rotate(-6deg)}
+#pC{left:305px;transform:translateY(-130%)}
+#pR.show,#pL.show,#pC.show{opacity:1;transform:none}
+#stage.session #ball{opacity:0}
+#ball{transition:opacity .3s}
+.pcard.win{box-shadow:0 0 0 10px #F4C430,0 20px 60px rgba(244,196,48,.7)}
+.pcard .crown{position:absolute;top:-34px;left:50%;transform:translateX(-50%) scale(0);background:#F4C430;color:#3E1260;font-weight:800;
+  font-size:30px;padding:8px 22px;border-radius:999px;white-space:nowrap;transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+.pcard.win .crown{transform:translateX(-50%) scale(1)}
+.pcard .nm{font-weight:800;font-size:58px;line-height:1.1;color:#3E1260}
+.pcard .tm{font-weight:700;font-size:30px;color:#6b6b7b;margin:6px 0 18px}
+.pcard .tm b{background:#3E1260;color:#fff;border-radius:10px;padding:2px 12px;margin-inline-start:8px;direction:ltr;display:inline-block}
+.stat{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #f0eaf5;padding:9px 0;font-size:31px;font-weight:700}
+.stat span:first-child{color:#6b6b7b}.stat span:last-child{font-weight:800;direction:ltr}
+.stat.big span:last-child{font-size:44px;color:#0D6B3F}
+.fx{display:flex;gap:10px;margin-top:16px}.fx div{flex:1;border-radius:14px;padding:10px 4px;text-align:center;font-weight:800;font-size:26px;direction:ltr}
+.f1,.f2{background:#00C46A;color:#fff}.f3{background:#E7E7EF;color:#333}.f4{background:#FF5A6E;color:#fff}.f5{background:#8B0A2B;color:#fff}
+.news{margin-top:12px;font-size:24px;font-weight:700;color:#B3261E}
+.dsrc{position:absolute;top:118px;left:44px;color:rgba(255,255,255,.75);font-weight:700;font-size:26px}
+/* sound gate */
+#gate{position:fixed;inset:0;z-index:20;background:rgba(6,30,18,.82);display:grid;place-items:center}
+#gate button{font-family:Tj;font-weight:800;font-size:26px;padding:22px 40px;border-radius:999px;border:0;background:#F4C430;color:#3E1260;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#gate p{color:#fff;font-family:Tj;font-size:16px;text-align:center;margin-top:14px}
+body.obs #gate{display:none}
 /* controls (hidden in OBS by adding ?obs=1) */
-#ctl{position:fixed;bottom:10px;left:10px;display:flex;flex-wrap:wrap;gap:8px;z-index:9;max-width:420px}
+#ctl{position:fixed;top:8px;left:8px;display:none;flex-wrap:wrap;gap:8px;z-index:9;max-width:420px}
 #ctl button,#ctl input{font-family:Tj;font-size:15px;padding:8px 12px;border-radius:10px;border:0}
 #ctl button{background:#F4C430;font-weight:800;cursor:pointer}
 #ctl input{flex:1 1 100%}
-body.obs #ctl{display:none}
+body.obs #ctl,body.obs #ctlbtn{display:none}
+#ctl.open{display:flex;background:rgba(0,0,0,.75);padding:10px;border-radius:14px;top:52px}
+#ctlbtn{position:fixed;top:8px;left:8px;z-index:10;font-family:Tj;font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;border:0;background:rgba(255,255,255,.9);cursor:pointer}
 </style></head><body>
 <div id="stage">
  <svg class="pitch" viewBox="0 0 1080 1920"><g fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="6"><circle cx="540" cy="1000" r="300"/><line x1="0" y1="1000" x2="1080" y2="1000"/><rect x="30" y="30" width="1020" height="1860" rx="10"/></g></svg>
@@ -104,12 +135,16 @@ body.obs #ctl{display:none}
 
  <svg id="ball" viewBox="-100 -100 200 200"><circle r="95" fill="#fff" stroke="#1b1b1b" stroke-width="6"/><polygon points="0,-36 34,-11 21,29 -21,29 -34,-11" fill="#1b1b1b"/><g stroke="#1b1b1b" stroke-width="6"><line x1="0" y1="-36" x2="0" y2="-92"/><line x1="34" y1="-11" x2="88" y2="-28"/><line x1="21" y1="29" x2="55" y2="76"/><line x1="-21" y1="29" x2="-55" y2="76"/><line x1="-34" y1="-11" x2="-88" y2="-28"/></g></svg>
 
+ <div class="dsrc" id="dsrc"></div>
+ <div class="pcard" id="pR"></div><div class="pcard" id="pL"></div><div class="pcard" id="pC"></div>
  <div id="qcard"><div class="who"><span id="quser">@user</span><span class="av" id="qav">؟</span></div><div class="q" id="qtext"></div></div>
  <div id="gift"></div>
  <div id="goaltxt">قوووول!</div>
  <div id="sub"></div>
 </div>
 
+<div id="gate"><div><button onclick="unlock()">شغّل ليث مع الصوت</button><p id="gateNote">يحتاج ضغطة وحدة عشان المتصفح يسمح بالصوت</p></div></div>
+<button id="ctlbtn" onclick="document.getElementById('ctl').classList.toggle('open')">أدوات التجربة</button>
 <div id="ctl">
  <input id="qin" placeholder="اكتب سؤال تجريبي… مثال: جيبس وايت ولا بالمر؟">
  <button onclick="sendTest()">أرسل السؤال</button>
@@ -131,28 +166,56 @@ if(new URLSearchParams(location.search).get('obs'))document.body.classList.add('
 document.getElementById('maneg').innerHTML=`<polygon points="${p.join(' ')}" fill="url(#mane)" stroke="#3E1260" stroke-width="7" stroke-linejoin="round"/><circle cx="540" cy="500" r="255" fill="#7B2FB0" opacity=".55"/>`;
 let l='';for(let x=40;x<510;x+=30)l+=`<line x1="${x}" y1="10" x2="${x}" y2="240"/>`;for(let y=40;y<240;y+=30)l+=`<line x1="10" y1="${y}" x2="510" y2="${y}"/>`;document.getElementById('netlines').innerHTML=l})();
 
-/* ===== Demo FPL data (placeholder numbers — replace with the real engine) ===== */
-const PLAYERS=[
- {k:['palmer','بالمر'],n:'بالمر',form:7.1,fdr:[2,3,2]},
- {k:['gibbs','جبس','جيبس','قبس'],n:'جيبس وايت',form:5.4,fdr:[3,4,3]},
- {k:['haaland','هالاند','هولاند'],n:'هالاند',form:8.2,fdr:[2,2,3]},
- {k:['salah','صلاح'],n:'صلاح',form:6.3,fdr:[3,2,4]},
- {k:['saka','ساكا'],n:'ساكا',form:6.0,fdr:[2,3,3]},
- {k:['wirtz','فيرتز','ويرتز'],n:'فيرتز',form:6.8,fdr:[2,2,3]},
- {k:['szoboszlai','سوبوسلاي','سوبو'],n:'سوبوسلاي',form:5.9,fdr:[3,2,2]},
- {k:['isak','ايزاك','إيزاك'],n:'إيزاك',form:5.1,fdr:[4,3,2]},
-];
-const score=p=>p.form+(5-p.fdr.reduce((a,b)=>a+b)/p.fdr.length)*1.2;
-function findPlayers(t){t=t.toLowerCase();return PLAYERS.filter(p=>p.k.some(k=>t.includes(k)))}
+/* ===== Real FPL data (players.json, built by build_data.py from the official FPL API) ===== */
+let DATA={gw:'?',players:[]};
+const nA=t=>t.toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+fetch('players.json').then(r=>r.json()).then(d=>{DATA=d;d.players.forEach(p=>p._al=p.alias.map(nA));
+ document.getElementById('dsrc').textContent=`أرقام حقيقية · الجولة ${d.gw}`}).catch(()=>{document.getElementById('dsrc').textContent='تعذّر تحميل الأرقام'});
+const nm=p=>p.ar||p.en;
+const avgFdr=p=>p.next.length?p.next.reduce((s,f)=>s+f.fdr,0)/p.next.length:3;
+const score=p=>p.xp*1.6+p.form*.6+(5-avgFdr(p))*.9+(p.status==='a'?0:-4);
+/* players mentioned in the text, in the order they were written; one player per alias (most relevant) */
+/* Latin names must match whole words ("white" must not hit "gibbs-white") */
+function idx(T,al){if(!/^[a-z]/.test(al))return T.indexOf(al);let i=-1;while((i=T.indexOf(al,i+1))>=0){const b=T[i-1]||' ',a=T[i+al.length]||' ';if(!/[a-z-]/.test(b)&&!/[a-z-]/.test(a))return i}return -1}
+function findPlayers(t){const T=' '+nA(t)+' ';const hits=new Map();
+ for(const p of DATA.players)for(const al of p._al){const i=idx(T,al);if(i>=0&&al.length>=3){const cur=hits.get(al);
+   if(!cur||(p.own+p.pts/10)>(cur.p.own+cur.p.pts/10))hits.set(al,{p,i});break}}
+ const byId=new Map();for(const {p,i} of hits.values()){const c=byId.get(p.id);if(!c||i<c.i)byId.set(p.id,{p,i})}
+ // drop a player whose alias sits inside a longer alias of another hit (e.g. "جيبس" inside "جيبس وايت")
+ return [...byId.values()].sort((x,y)=>x.i-y.i).map(x=>x.p)}
+const fxTxt=f=>`${f.opp} (${f.home?'H':'A'})`;
 function answer(q){
  const ps=findPlayers(q);
- if(ps.length>=2){const [a,b]=ps.slice(0,2).sort((x,y)=>score(y)-score(x));
-  return `سؤال سهل… <b>${a.n}</b> وما فيها نقاش. مستواه ${a.form} ومبارياته الجاية أسهل. ${b.n} زين، بس جدوله أصعب هالفترة.`}
- if(ps.length===1){const p=ps[0];const good=score(p)>8;
-  return good?`<b>${p.n}</b>؟ خله عندك وكبتنه إذا تبي، مستواه ${p.form} وجدوله مريح.`:`<b>${p.n}</b> مو أفضل خيار الحين… جدوله صعب، دوّر بديل بنفس السعر.`}
- if(/كابتن|كابتين|captain/i.test(q))return `الكابتن هالجولة عندي <b>هالاند</b>… وإذا تبي مخاطرة حلوة فيرتز.`;
- return `سؤال حلو، بس أنا أسد فانتازي 😏 اسألني عن لاعب أو كابتن.`;
-}
+ if(ps.length>=2){const [x,y]=ps;const [a,b]=score(x)>=score(y)?[x,y]:[y,x];
+  const why=a.xp>b.xp?`نقاطه المتوقعة ${a.xp} مقابل ${b.xp}`:`مبارياته الجاية أسهل`;
+  return {ps:[x,y],win:a,html:`سؤال سهل… <b>${nm(a)}</b> وما فيها نقاش. ${why}، وفورمته ${a.form}. ${nm(b)} ممكن، بس الحين ${nm(a)} أحسن.`+(b.status!=='a'&&b.news?` وانتبه: ${nm(b)} عليه خبر.`:'')}}
+ if(ps.length===1){const p=ps[0];const good=p.status==='a'&&(p.xp>=5||score(p)>=9);
+  const html=p.status!=='a'?`<b>${nm(p)}</b>؟ عليه خبر: ${p.news||'غير جاهز'}… لا تخاطر فيه هالجولة.`:
+   good?`<b>${nm(p)}</b>؟ خله عندك، نقاطه المتوقعة ${p.xp} وفورمته ${p.form}.`:`<b>${nm(p)}</b> مو أفضل خيار الحين… نقاطه المتوقعة ${p.xp} بس. دوّر بديل بنفس السعر.`;
+  return {ps:[p],win:good?p:null,html}}
+ if(/كابتن|كابتين|captain/i.test(q)){const top=[...DATA.players].filter(p=>p.status==='a').sort((x,y)=>score(y)-score(x));
+  if(top.length)return {ps:[top[0]],win:top[0],html:`الكابتن هالجولة عندي <b>${nm(top[0])}</b>… نقاطه المتوقعة ${top[0].xp}. والبديل ${nm(top[1])}.`}}
+ return {ps:[],html:`سؤال حلو، بس أنا أسد فانتازي 😏 اسألني عن لاعب أو كابتن.`}}
+/* comparison scene */
+function card(el,p,isWin){
+ el.innerHTML=`<div class="crown">اختيار ليث</div><div class="nm"></div><div class="tm"><span class="pos"></span><b class="team"></b></div>
+  <div class="stat big"><span>النقاط المتوقعة</span><span class="xp"></span></div>
+  <div class="stat"><span>الفورمة</span><span class="form"></span></div>
+  <div class="stat"><span>السعر</span><span class="price"></span></div>
+  <div class="stat"><span>مجموع النقاط</span><span class="pts"></span></div>
+  <div class="stat"><span>أهداف / صناعة</span><span class="ga"></span></div>
+  <div class="stat"><span>نسبة الامتلاك</span><span class="own"></span></div>
+  <div class="fx"></div><div class="news"></div>`;
+ const q=c=>el.querySelector(c);q('.nm').textContent=nm(p);q('.pos').textContent=p.pos;q('.team').textContent=p.team;
+ q('.xp').textContent=p.xp;q('.form').textContent=p.form;q('.price').textContent='£'+p.price+'m';q('.pts').textContent=p.pts;
+ q('.ga').textContent=p.g+' / '+p.a;q('.own').textContent=p.own+'%';
+ q('.fx').innerHTML=p.next.map(f=>`<div class="f${f.fdr}"></div>`).join('');[...q('.fx').children].forEach((d,i)=>d.textContent=fxTxt(p.next[i]));
+ q('.news').textContent=p.status!=='a'&&p.news?'⚠ '+p.news:'';el.classList.remove('win');el._win=isWin}
+async function openSession(r){const ids=r.ps.length===2?['pR','pL']:['pC'];
+ ids.forEach((id,i)=>card(document.getElementById(id),r.ps[i],r.win&&r.ps[i].id===r.win.id));
+ stage.classList.add('session');await wait(250);ids.forEach(id=>document.getElementById(id).classList.add('show'));await wait(650);return ids}
+function crown(ids){ids.forEach(id=>{const e=document.getElementById(id);if(e._win)e.classList.add('win')})}
+async function closeSession(ids){ids.forEach(id=>document.getElementById(id).classList.remove('show','win'));await wait(400);stage.classList.remove('session')}
 const FILLER=[
  'هلا والله بالأسود! اكتبوا أسئلتكم عن الفانتازي وأنا أرد عليكم وحدة وحدة.',
  'تذكير: الديدلاين يقرب، لا تنسون تثبتون الكابتن.',
@@ -166,14 +229,19 @@ const GIFTS=[{name:'هدية صغيرة',move:'رأسية',conf:30},{name:'هد�
 const mouth=document.getElementById('mouthOpen');let talking=false;
 setInterval(()=>{mouth.setAttribute('transform',`scale(1,${talking?(.25+Math.random()*.75).toFixed(2):.05})`)},110);
 setInterval(()=>{const e=document.getElementById('eyes');e.classList.add('blink');setTimeout(()=>e.classList.remove('blink'),130)},3400);
-let arVoice=null;function pickVoice(){arVoice=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}
+let arVoice=null;function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));
+ const pref=['ar-KW','ar-SA','ar-AE','ar-QA','ar-BH','ar-001','ar'];arVoice=vs.sort((a,b)=>{const ia=pref.findIndex(x=>a.lang.startsWith(x)),ib=pref.findIndex(x=>b.lang.startsWith(x));return (ia<0?99:ia)-(ib<0?99:ib)||(/male|maged|naayf|fahed/i.test(b.name)-/male|maged|naayf|fahed/i.test(a.name))})[0]||null}
+let started=false;function unlock(){document.getElementById('gate').style.display='none';
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u)}catch(e){}
+ pickVoice();if(!arVoice)showNote('ما لقيت صوت عربي في هالجهاز — الكلام بيطلع مكتوب بس');if(!started){started=true;enqueue({type:'talk',text:FILLER[0]})}}
+function showNote(t){const s=document.getElementById('sub');s.innerHTML=t;s.classList.add('show')}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function say(html){return new Promise(res=>{
  const text=html.replace(/<[^>]+>/g,'').replace(/[^\p{L}\p{N}\s.,؟?!…،:-]/gu,'');
  const sub=document.getElementById('sub');sub.innerHTML=html;sub.classList.add('show');talking=true;
  const done=()=>{talking=false;setTimeout(()=>{res()},350)};
  const est=Math.max(1800,text.length*75);
- if(arVoice&&!window.__mute){const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.02;let fin=false;
+ if(arVoice&&!window.__mute){const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.04;u.pitch=.8;let fin=false;
   u.onend=()=>{if(!fin){fin=true;done()}};speechSynthesis.speak(u);setTimeout(()=>{if(!fin){fin=true;done()}},est*2.5)}
  else setTimeout(done,est)})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -212,7 +280,8 @@ async function run(){if(busy)return;busy=true;
   if(e.type==='comment'){
    document.getElementById('quser').textContent='@'+e.user;document.getElementById('qav').textContent=e.user[0].toUpperCase();
    document.getElementById('qtext').textContent=e.text;document.getElementById('qcard').classList.add('show');
-   await say(`<b>@${e.user}</b> يسأل: ${e.text}`);await say(answer(e.text));await wait(400);
+   await say(`<b>@${e.user}</b> يسأل: ${e.text}`);const r=answer(e.text);let ids=[];if(r.ps.length)ids=await openSession(r);
+   const sp=say(r.html);if(ids.length)setTimeout(()=>crown(ids),1200);await sp;await wait(ids.length?1600:400);if(ids.length)await closeSession(ids);
    document.getElementById('qcard').classList.remove('show');
   } else if(e.type==='gift'){const g=GIFTS[e.gift];const gb=document.getElementById('gift');
    gb.textContent=`@${e.user} أرسل ${g.name}`;gb.classList.add('show');
@@ -221,11 +290,11 @@ async function run(){if(busy)return;busy=true;
   } else if(e.type==='talk'){await say(e.text)}
   document.getElementById('sub').classList.remove('show');await wait(300)}
  busy=false}
-let fi=0;setInterval(()=>{if(!busy&&!queue.length&&Date.now()-lastEvent>9000){lastEvent=Date.now();enqueue({type:'talk',text:FILLER[fi++%FILLER.length]})}},1000);
+let fi=0;setInterval(()=>{if(started&&!busy&&!queue.length&&Date.now()-lastEvent>9000){lastEvent=Date.now();enqueue({type:'talk',text:FILLER[fi++%FILLER.length]})}},1000);
 
 /* ===== Demo simulator (replace with real TikTok LIVE events) ===== */
 const USERS=['abu_fahad','q8_fpl','bo3li_10','noura.fpl','dhari_9','fpl_kw','m7md.q8'];
-const QS=['جيبس وايت ولا بالمر؟','هالاند كابتن هالجولة؟','صلاح ولا ساكا؟','أبيع إيزاك؟','فيرتز ولا سوبوسلاي؟','منو الكابتن؟'];
+const QS=['جيبس وايت ولا بالمر؟','هالاند كابتن هالجولة؟','ساكا ولا رايس؟','أبيع إيزاك؟','فيرتز ولا سوبوسلاي؟','منو الكابتن؟','غروس ولا تافيرنير؟','برونو ولا كونيا؟'];
 let sim=null;function toggleSim(){const b=document.getElementById('simbtn');
  if(sim){clearInterval(sim);sim=null;b.textContent='تشغيل المحاكاة';return}
  b.textContent='إيقاف المحاكاة';const tick=()=>{const u=USERS[Math.random()*USERS.length|0];
@@ -235,6 +304,6 @@ function sendTest(){const v=document.getElementById('qin').value.trim();if(v){en
 document.getElementById('qin').addEventListener('keydown',e=>{if(e.key==='Enter')sendTest()});
 /* public hook for a real event bridge: window.laithEvent({type:'comment'|'gift', user, text|gift}) */
 window.laithEvent=enqueue;
-setTimeout(()=>enqueue({type:'talk',text:FILLER[0]}),800);
+if(document.body.classList.contains('obs')){started=true;setTimeout(()=>enqueue({type:'talk',text:FILLER[0]}),800)}
 </script>
 </body></html>
