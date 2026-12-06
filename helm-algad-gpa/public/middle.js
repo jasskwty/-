@@ -1,0 +1,169 @@
+import { TRACKS, LINKS, CONTACT, computeResult, gradeFor, scaleFor } from '/shared/config.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const STORE = 'helm-mid-v1';
+const defaults = { grade: 'm9', scores: {} };
+
+let state = load();
+function load() {
+  try { return { ...defaults, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { return { ...defaults }; }
+}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} }
+
+// نفس معرّف الزائر الي بالثانوي، عشان اللوحات تعدّه زائر واحد
+const visitor = (() => {
+  let v = localStorage.getItem('helm-visitor');
+  if (!v) {
+    v = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try { localStorage.setItem('helm-visitor', v); } catch {}
+  }
+  return v;
+})();
+function track(kind, data = {}) {
+  const body = JSON.stringify({ visitor, ...data });
+  const url = `/api/track/${kind}`;
+  if (kind === 'click' && navigator.sendBeacon) {
+    navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }));
+    return;
+  }
+  fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+}
+track('visit');
+
+const fmt = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m));
+const pct = (n) => `${fmt(n)}%`;
+const parseNum = (v) => (v === '' || v == null ? null : Number(v));
+const subjects = () => TRACKS[state.grade].subjects;
+const RING = 2 * Math.PI * 52;
+
+let sent = '';
+
+function renderSubjects() {
+  const list = $('#subjectList');
+  list.innerHTML = '';
+  for (const s of subjects()) {
+    const li = document.createElement('li');
+    li.className = 'subject';
+    li.dataset.key = s.key;
+    const name = document.createElement('div');
+    name.className = 'sname';
+    name.innerHTML = '<span></span>';
+    name.firstChild.textContent = s.name;
+    li.append(name);
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.inputMode = 'decimal'; inp.min = '0'; inp.max = '100'; inp.step = '0.25';
+    inp.placeholder = 'من 100';
+    inp.value = state.scores[s.key] ?? '';
+    inp.setAttribute('aria-label', s.name);
+    inp.addEventListener('input', () => {
+      const v = parseNum(inp.value);
+      if (v == null) delete state.scores[s.key];
+      else state.scores[s.key] = v;
+      inp.classList.toggle('bad', v != null && (Number.isNaN(v) || v < 0 || v > 100));
+      save(); updateRow(li); update();
+    });
+    li.append(inp);
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    li.append(badge);
+    list.append(li);
+    updateRow(li);
+  }
+  update();
+}
+
+function scoreOf(key) {
+  const v = parseNum(state.scores[key]);
+  return v != null && v >= 0 && v <= 100 ? v : null;
+}
+function letterClass(l, pc) { return pc >= 90 ? 'g-a' : pc >= 80 ? 'g-b' : pc >= 70 ? 'g-c' : pc >= 50 ? 'g-d' : 'g-f'; }
+
+function updateRow(li) {
+  const key = li.dataset.key;
+  const sc = scoreOf(key);
+  const badge = li.querySelector('.badge');
+  if (sc == null) { badge.textContent = '—'; badge.className = 'badge'; li.classList.remove('fail'); return; }
+  const g = gradeFor(sc, scaleFor(state.grade));
+  badge.textContent = g.letter;
+  badge.className = `badge ${letterClass(g.letter, sc)}`;
+  li.classList.toggle('fail', sc < 50);
+}
+
+function currentScores() {
+  const out = {};
+  for (const s of subjects()) { const v = scoreOf(s.key); if (v != null) out[s.key] = v; }
+  return out;
+}
+
+function update() {
+  const subs = subjects();
+  const scores = currentScores();
+  const r = computeResult(subs, scores, scaleFor(state.grade));
+  const ring = $('#ringFg');
+  $('#mPercent').textContent = r ? pct(r.percent) : '—';
+  $('#mLetter').textContent = r ? r.letter : '—';
+  if (!r) {
+    $('#rPercent').textContent = '—';
+    $('#rLetter').textContent = '—';
+    $('#rLabel').innerHTML = '&nbsp;';
+    $('#rTotal').textContent = '—';
+    $('#rMax').innerHTML = '&nbsp;';
+    $('#rStatus').hidden = true;
+    $('#rProgress').textContent = 'دخّل درجاتك وتطلع النتيجة على طول';
+    ring.style.strokeDashoffset = RING;
+    sent = '';
+    return;
+  }
+  $('#rPercent').textContent = pct(r.percent);
+  $('#rLetter').textContent = r.letter;
+  $('#rLabel').textContent = r.label;
+  $('#rTotal').textContent = fmt(r.total);
+  $('#rMax').textContent = `من ${r.maxTotal}`;
+  ring.style.strokeDashoffset = RING * (1 - r.percent / 100);
+  ring.style.stroke = r.percent >= 90 ? '#4caa52' : r.percent >= 70 ? '#ef8b6c' : r.percent >= 50 ? '#e0a03a' : '#d94848';
+  const okCount = `${r.filled} من ${subs.length} مواد`;
+  if (r.filled < subs.length) {
+    $('#rStatus').hidden = true;
+    $('#rProgress').textContent = `باقي درجات… (${okCount})`;
+  } else {
+    $('#rProgress').textContent = 'اكتملت كل المواد 🎉';
+    $('#rStatus').hidden = false;
+    $('#rStatus').textContent = r.failed === 0 ? 'ناجح في جميع المواد 🤍' : `عندك ${r.failed} مادة تحت 50`;
+    $('#rStatus').className = `status ${r.failed === 0 ? 'ok' : 'warn'}`;
+    // سجّل لما تكتمل، ومرة وحدة لكل نتيجة
+    const sig = JSON.stringify([state.grade, scores]);
+    if (sig !== sent) { sent = sig; track('calc', { track: state.grade, study: 'morning', scores }); }
+  }
+}
+
+// أزرار الصف
+document.querySelectorAll('.seg').forEach((seg) => {
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.grade = b.dataset.value; save(); syncSeg(); renderSubjects();
+  });
+});
+function syncSeg() {
+  document.querySelectorAll('.seg button').forEach((b) => {
+    b.setAttribute('aria-checked', String(b.dataset.value === state.grade));
+    b.tabIndex = b.dataset.value === state.grade ? 0 : -1;
+  });
+}
+$('#clearBtn').addEventListener('click', () => { state.scores = {}; save(); renderSubjects(); });
+
+// الروابط والفوتر
+const setAttr = (sel, key, val) => { const e = $(sel); if (e) e[key] = val; };
+setAttr('#channelBtn', 'href', LINKS.channel);
+setAttr('#instaLink', 'href', LINKS.instagram);
+setAttr('#instaName', 'textContent', CONTACT.instagram);
+setAttr('#tiktokLink', 'href', LINKS.tiktok);
+setAttr('#tiktokName', 'textContent', CONTACT.tiktok);
+setAttr('#phone2', 'textContent', CONTACT.phone);
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-track]');
+  if (a) track('click', { target: a.dataset.track });
+});
+$('#miniBar').addEventListener('click', () => $('#result').scrollIntoView({ behavior: 'smooth', block: 'center' }));
+
+syncSeg();
+renderSubjects();

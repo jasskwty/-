@@ -48,7 +48,18 @@ function tenth(explore) {
   ];
 }
 
+// المرحلة المتوسطة (ملف «حاسبة نسبة المرحلة المتوسطة»): 6 مواد، النسبة = المجموع ÷ العظمى
+function mid() {
+  return [
+    S('islamic', 'التربية الإسلامية', 100), S('arabic', 'اللغة العربية', 100),
+    S('english', 'اللغة الإنجليزية', 100), S('math', 'الرياضيات', 100),
+    S('science', 'العلوم', 100), S('social', 'الاجتماعيات', 100),
+  ];
+}
+const MID = (label) => ({ label, scale: 'mid', subjects: mid() });
+
 export const TRACKS = {
+  m6: MID('السادس'), m7: MID('السابع'), m8: MID('الثامن'), m9: MID('التاسع'),
   // العاشر العادي (النظام القديم: أوزان بالوحدات 80/60/40…)
   '10': {
     label: 'العاشر',
@@ -140,7 +151,17 @@ export const GPA_SCALE_10 = [
   { min: 0, letter: 'F', points: 0.0, label: 'راسب' },
 ];
 
+// سلّم تقديرات المتوسط (من ملف المتوسط): نسبة مئوية بدون GPA رسمي
+export const GPA_SCALE_MID = [
+  { min: 90, letter: 'ممتاز', points: 4.0, label: 'ممتاز' },
+  { min: 80, letter: 'جيد جداً', points: 3.0, label: 'جيد جداً' },
+  { min: 70, letter: 'جيد', points: 2.0, label: 'جيد' },
+  { min: 50, letter: 'مقبول', points: 1.0, label: 'مقبول' },
+  { min: 0, letter: 'ضعيف', points: 0.0, label: 'ضعيف / دور ثانٍ' },
+];
+
 export function scaleFor(track) {
+  if (TRACKS[track] && TRACKS[track].scale === 'mid') return GPA_SCALE_MID;
   return TRACKS[track] && TRACKS[track].scale === 'tracks' ? GPA_SCALE_10 : GPA_SCALE;
 }
 
