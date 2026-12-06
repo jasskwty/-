@@ -152,7 +152,7 @@ body.obs #ctl,body.obs #ctlbtn{display:none}
 <div id="gate"><div><button onclick="unlock()">شغّل ليث مع الصوت</button><p id="gateNote">يحتاج ضغطة وحدة عشان المتصفح يسمح بالصوت</p></div></div>
 <button id="ctlbtn" onclick="document.getElementById('ctl').classList.toggle('open')">أدوات التجربة</button>
 <div id="ctl">
- <input id="qin" placeholder="اكتب سؤال تجريبي… مثال: جيبس وايت ولا بالمر؟">
+ <input id="qin" list="qlist" placeholder="اختر سؤال (بصوت) أو اكتب سؤالك"><datalist id="qlist"></datalist>
  <button onclick="sendTest()">أرسل السؤال</button>
  <button onclick="enqueue({type:'gift',user:'bo3li_10',gift:0})">هدية صغيرة</button>
  <button onclick="enqueue({type:'gift',user:'q8_fpl',gift:1})">هدية متوسطة</button>
@@ -238,7 +238,8 @@ setInterval(()=>{const v=ampFn?Math.min(1,.05+ampFn()*5):(talking?.25+Math.rando
 setInterval(()=>{const e=document.getElementById('eyes');e.classList.add('blink');setTimeout(()=>e.classList.remove('blink'),130)},3400);
 let arVoice=null;function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));
  const pref=['ar-KW','ar-SA','ar-AE','ar-QA','ar-BH','ar-001','ar'];arVoice=vs.sort((a,b)=>{const ia=pref.findIndex(x=>a.lang.startsWith(x)),ib=pref.findIndex(x=>b.lang.startsWith(x));return (ia<0?99:ia)-(ib<0?99:ib)||(/male|maged|naayf|fahed/i.test(b.name)-/male|maged|naayf|fahed/i.test(a.name))})[0]||null}
-let started=false;function unlock(){document.getElementById('gate').style.display='none';const c=ac();if(c&&c.state==='suspended')c.resume();
+let started=false;function unlock(){document.getElementById('gate').style.display='none';const c=ac();if(c){if(c.state==='suspended')c.resume();try{const sb=c.createBufferSource();sb.buffer=c.createBuffer(1,1,22050);sb.connect(c.destination);sb.start()}catch(e){}
+ Object.values(CLIPS).forEach(x=>loadBuf(x.url))}
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u)}catch(e){}
  pickVoice();if(!started){started=true;enqueue({type:'talk',text:FILLER[0]})}}
 function showNote(t){const s=document.getElementById('sub');s.textContent=t;s.classList.add('show','note')}
@@ -258,6 +259,12 @@ function tokens(html){const out=[];const re=/<b>(.*?)<\/b>|([^<]+)/g;let m;
 function groups(tk){const g=[];let cur=[];tk.forEach((t,i)=>{cur.push({...t,i});if(cur.length===3||/[.…،,؟?!:]$/.test(t.w)){g.push(cur);cur=[]}});if(cur.length)g.push(cur);return g}
 const wDur=w=>110+w.replace(/[^\p{L}\p{N}]/gu,'').length*68;
 /* clip (optional, for a real TTS voice): {url, starts:[ms per word]} */
+const BUFS={};
+async function loadBuf(url){const c=ac();if(!c)return null;if(!BUFS[url])BUFS[url]=fetch(url).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no)));return BUFS[url]}
+async function playClip(url,onEnd){try{const c=ac();if(!c)throw 0;if(c.state==='suspended')await c.resume();const buf=await loadBuf(url);
+  const src=c.createBufferSource(),an=c.createAnalyser();an.fftSize=512;src.buffer=buf;src.connect(an);an.connect(c.destination);
+  const d=new Uint8Array(an.fftSize);ampFn=()=>{an.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));return m/128};
+  src.onended=onEnd;src.start();return true}catch(e){ampFn=null;return false}}
 const plainOf=html=>tokens(html).map(t=>t.w).join(' ');
 let CLIPS={};fetch('clips.json').then(r=>r.ok?r.json():{}).then(d=>{CLIPS=d}).catch(()=>{});
 async function getClip(text){if(CLIPS[text])return CLIPS[text];
@@ -282,10 +289,7 @@ function sayWith(html,clip){return new Promise(res=>{
  let timers=[];const timed=(startsMs)=>{startsMs.forEach((ms,k)=>timers.push(setTimeout(()=>show(k),ms)))};
  const est=tk.reduce((s,t)=>s+wDur(t.w),0);
  const fallbackStarts=()=>{let t=0;return tk.map(x=>{const v=t;t+=wDur(x.w);return v})};
- if(clip&&clip.url&&!window.__mute){const au=new Audio(clip.url);au.onended=()=>{ampFn=null;finish()};
-  try{const c=ac();if(c){const src=c.createMediaElementSource(au),an=c.createAnalyser();an.fftSize=512;src.connect(an);an.connect(c.destination);
-   const buf=new Uint8Array(an.fftSize);ampFn=()=>{an.getByteTimeDomainData(buf);let m=0;for(const x of buf)m=Math.max(m,Math.abs(x-128));return m/128}}}catch(e){}au.onerror=()=>{timed(fallbackStarts());setTimeout(finish,est)};
-  au.play().then(()=>timed(clip.starts||fallbackStarts())).catch(()=>{timed(fallbackStarts());setTimeout(finish,est)});return}
+ if(clip&&clip.url&&!window.__mute){playClip(clip.url,()=>{ampFn=null;finish()}).then(ok=>{if(ok)timed(clip.starts||fallbackStarts());else{timed(fallbackStarts());setTimeout(finish,est)}});return}
  if(BROWSER_VOICE&&arVoice&&!window.__mute){const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.04;u.pitch=.8;
   let gotB=false;u.onboundary=e=>{if(e.name&&e.name!=='word')return;gotB=true;let k=0;while(k+1<offs.length&&offs[k+1]<=e.charIndex)k++;show(k)};
   u.onstart=()=>{show(0);setTimeout(()=>{if(!gotB)timed(fallbackStarts().map(v=>v*1.05))},700)};
@@ -341,12 +345,13 @@ let fi=0;setInterval(()=>{if(started&&!busy&&!queue.length&&Date.now()-lastEvent
 
 /* ===== Demo simulator (replace with real TikTok LIVE events) ===== */
 const USERS=['abu_fahad','q8_fpl','bo3li_10','noura.fpl','dhari_9','fpl_kw','m7md.q8'];
-const QS=['جيبس وايت ولا بالمر؟','هالاند كابتن هالجولة؟','ساكا ولا رايس؟','أبيع إيزاك؟','فيرتز ولا سوبوسلاي؟','منو الكابتن؟','غروس ولا تافيرنير؟','برونو ولا كونيا؟'];
+const QS=['جيبس وايت ولا بالمر؟','هالاند كابتن هالجولة؟','ساكا ولا رايس؟','أبيع إيزاك؟','فيرتز ولا سوبوسلاي؟','منو الكابتن؟','غروس ولا تافيرنير؟','برونو ولا كونيا؟','هالاند ولا إيزاك؟','فيرتز كابتن؟','أشتري سيمينيو؟','كالافيوري ولا غابرييل؟','مبيومو ولا ساكا؟','جواو بيدرو ولا جاكسون؟'];
 let sim=null;function toggleSim(){const b=document.getElementById('simbtn');
  if(sim){clearInterval(sim);sim=null;b.textContent='تشغيل المحاكاة';return}
  b.textContent='إيقاف المحاكاة';const tick=()=>{const u=USERS[Math.random()*USERS.length|0];
   if(Math.random()<.25)enqueue({type:'gift',user:u,gift:Math.random()<.6?0:Math.random()<.7?1:2});
   else enqueue({type:'comment',user:u,text:QS[Math.random()*QS.length|0]})};tick();sim=setInterval(tick,9000)}
+document.getElementById('qlist').innerHTML=QS.map(q=>`<option value="${q}"></option>`).join('');
 function sendTest(){const v=document.getElementById('qin').value.trim();if(v){enqueue({type:'comment',user:'you',text:v});document.getElementById('qin').value=''}}
 document.getElementById('qin').addEventListener('keydown',e=>{if(e.key==='Enter')sendTest()});
 /* public hook for a real event bridge: window.laithEvent({type:'comment'|'gift', user, text|gift}) */
