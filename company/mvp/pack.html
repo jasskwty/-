@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>مولّد الباقات (داخلي) — كابشن</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F4C5C'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='700' text-anchor='middle' fill='%23E9C46A' font-family='Tahoma,Arial,sans-serif'%3E%D9%83%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html"><span class="mark" aria-hidden="true">ك</span><span>كابشن <small>مولّد الباقات · داخلي</small></span></a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="admin">
+      <form id="pack-form" class="card form" novalidate>
+        <h1 style="margin:0 0 4px;font-size:22px;color:var(--teal-dark)">بيانات العميل</h1>
+        <p class="summary">عبّي البيانات من محادثة الواتساب، ولّد الباقة، واطبعها كـ PDF.</p>
+        <div class="field">
+          <label for="p-biz">اسم المشروع</label>
+          <input id="p-biz" type="text" maxlength="60" placeholder="مثال: حلا أم سارة" required>
+        </div>
+        <div class="field">
+          <label for="p-cat">نوع المشروع</label>
+          <select id="p-cat"></select>
+        </div>
+        <div class="field">
+          <label for="p-prod">المنتج الرئيسي</label>
+          <input id="p-prod" type="text" maxlength="40" placeholder="مثال: كيك لوتس">
+        </div>
+        <div class="field">
+          <label for="p-tone">النغمة</label>
+          <select id="p-tone"></select>
+        </div>
+        <div class="field">
+          <label for="p-date">تاريخ البداية</label>
+          <input id="p-date" type="date">
+        </div>
+        <div class="field">
+          <label for="p-plan">الباقة</label>
+          <select id="p-plan">
+            <option value="start">بداية — 6 د.ك/شهر</option>
+            <option value="growth" selected>نمو — 15 د.ك/شهر</option>
+            <option value="seasons">حزمة المواسم (رمضان + القرقيعان + العيد الوطني + العيد) — 9 د.ك</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">ولّد الباقة ⚡</button>
+        <p class="warn mt" id="note">ملاحظة: «حزمة المواسم» تبدأ تلقائياً قبل رمضان القادم بـ10 أيام وتنتهي بعد العيد. راجعوا الأسعار والتفاصيل اللي بين [ ] مع العميل.</p>
+      </form>
+
+      <section aria-labelledby="out-title">
+        <h2 id="out-title" class="sr-only">معاينة الباقة</h2>
+        <div class="actions">
+          <button type="button" id="btn-print" class="btn btn-gold btn-sm" disabled>🖨️ اطبع / احفظ PDF</button>
+          <button type="button" id="btn-download" class="btn btn-ghost btn-sm" disabled>⬇️ حمّل HTML</button>
+          <button type="button" id="btn-msg" class="btn btn-wa btn-sm" disabled>💬 انسخ رسالة التسليم</button>
+        </div>
+        <p class="summary" id="summary">ولّد باقة عشان تشوف المعاينة هني.</p>
+        <iframe id="preview" class="preview" title="معاينة الباقة"></iframe>
+      </section>
+    </div>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/engine.js"></script>
+  <script src="assets/pack.js"></script>
+</body>
+</html>
