@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ليث الفانتازي — لايف (نسخة تجريبية)</title>
+<style>
+@font-face{font-family:Tj;src:url(fonts/Tajawal-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:Tj;src:url(fonts/Tajawal-Bold.ttf);font-weight:700}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111;font-family:Tj,Tahoma,sans-serif;overflow:hidden}
+#stage{position:absolute;width:1080px;height:1920px;left:50%;top:50%;transform-origin:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,#1FA463,#0D6B3F 60%,#063D24)}
+.pitch{position:absolute;inset:0}
+.badge{position:absolute;top:40px;right:40px;display:flex;gap:14px;align-items:center}
+.live{background:#E11D48;color:#fff;font-weight:800;font-size:38px;padding:6px 22px;border-radius:12px}
+.ai{background:rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:30px;padding:8px 18px;border-radius:12px}
+.brand{position:absolute;top:36px;left:40px;color:#F4C430;font-weight:800;font-size:54px;text-shadow:0 4px 0 #063D24}
+/* question card */
+#qcard{position:absolute;top:150px;left:60px;right:60px;background:#fff;border-radius:34px;padding:28px 34px;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);transform:translateY(calc(-100% - 220px));transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+#qcard.show{transform:none}
+#qcard .who{display:flex;align-items:center;gap:16px;font-weight:800;font-size:38px;color:#5B1F86;direction:ltr;justify-content:flex-end}
+#qcard .av{width:64px;height:64px;border-radius:50%;background:#A259D9;color:#fff;display:grid;place-items:center;font-size:34px}
+#qcard .q{font-weight:800;font-size:56px;color:#1b1b1b;margin-top:10px;line-height:1.35}
+/* answer subtitles */
+#sub{position:absolute;bottom:60px;left:50px;right:50px;min-height:150px;background:rgba(10,10,20,.78);color:#fff;
+  border-radius:30px;padding:26px 34px;font-weight:700;font-size:46px;line-height:1.45;opacity:0;transition:opacity .3s}
+#sub.show{opacity:1}
+#sub b{color:#F4C430}
+/* gift banner */
+#gift{position:absolute;top:160px;left:50%;transform:translate(-50%,-30px) scale(.6);opacity:0;transition:all .4s cubic-bezier(.2,1.4,.4,1);
+  background:linear-gradient(90deg,#F4C430,#FFE27A);color:#3E1260;font-weight:800;font-size:46px;padding:20px 40px;border-radius:999px;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#gift.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#goaltxt{position:absolute;top:760px;width:100%;text-align:center;font-weight:800;font-size:170px;color:#F4C430;
+  text-shadow:0 8px 0 #3E1260,0 0 40px rgba(244,196,48,.8);opacity:0;transform:scale(.3)}
+#goaltxt.show{animation:goal 1.8s ease-out forwards}
+@keyframes goal{0%{opacity:0;transform:scale(.3) rotate(-8deg)}20%{opacity:1;transform:scale(1.15) rotate(3deg)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+#net{position:absolute;top:270px;left:50%;width:520px;height:250px;margin-left:-260px;opacity:0;transition:opacity .3s}
+#net.show{opacity:1}#net.shake{animation:shake .5s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateY(-10px) scaleX(1.04)}60%{transform:translateY(6px) scaleX(.98)}}
+#ball{position:absolute;width:120px;height:120px;left:850px;top:1340px}
+#laith{position:absolute;left:0;top:380px;width:1080px;height:1540px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+#laith.jump{animation:jump .5s ease-out 3}
+@keyframes jump{50%{transform:translateY(-90px) rotate(-3deg)}}
+#eyes{transform-box:fill-box;transform-origin:center}
+#eyes.blink{transform:scaleY(.1)}
+#mouthOpen{transform-box:fill-box;transform-origin:center top;transition:transform .08s}
+.confetti{position:absolute;width:18px;height:28px;top:-40px;border-radius:4px}
+/* controls (hidden in OBS by adding ?obs=1) */
+#ctl{position:fixed;bottom:10px;left:10px;display:flex;flex-wrap:wrap;gap:8px;z-index:9;max-width:420px}
+#ctl button,#ctl input{font-family:Tj;font-size:15px;padding:8px 12px;border-radius:10px;border:0}
+#ctl button{background:#F4C430;font-weight:800;cursor:pointer}
+#ctl input{flex:1 1 100%}
+body.obs #ctl{display:none}
+</style></head><body>
+<div id="stage">
+ <svg class="pitch" viewBox="0 0 1080 1920"><g fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="6"><circle cx="540" cy="1000" r="300"/><line x1="0" y1="1000" x2="1080" y2="1000"/><rect x="30" y="30" width="1020" height="1860" rx="10"/></g></svg>
+ <div class="brand">ليث الفانتازي</div>
+ <div class="badge"><span class="ai">شخصية ذكاء اصطناعي</span><span class="live">LIVE</span></div>
+
+ <svg id="net" viewBox="0 0 520 250"><rect x="10" y="10" width="500" height="230" fill="none" stroke="#fff" stroke-width="14"/>
+  <g stroke="#fff" stroke-opacity=".45" stroke-width="3" id="netlines"></g></svg>
+
+ <svg id="laith" viewBox="0 0 1080 1540">
+  <defs>
+   <radialGradient id="mane" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#A259D9"/><stop offset="1" stop-color="#5B1F86"/></radialGradient>
+   <radialGradient id="face" gradientUnits="userSpaceOnUse" cx="540" cy="430" r="230"><stop offset="0" stop-color="#F6ECFC"/><stop offset="1" stop-color="#D9BDEE"/></radialGradient>
+   <linearGradient id="jersey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4C430"/><stop offset="1" stop-color="#D9A514"/></linearGradient>
+   <clipPath id="scarfclip"><path d="M300 860 Q540 960 780 860 L790 925 Q540 1030 290 925 Z"/></clipPath>
+  </defs>
+  <g transform="translate(0,-40)">
+   <path d="M140 1580 C150 1080 300 930 540 920 C780 930 930 1080 940 1580 Z" fill="url(#jersey)" stroke="#B8860B" stroke-width="8"/>
+   <text x="540" y="1250" text-anchor="middle" font-family="Tj" font-weight="800" font-size="190" fill="#0D6B3F">10</text>
+   <g transform="translate(250 1150) rotate(-8)"><rect x="-70" y="-30" width="140" height="60" rx="12" fill="#0D6B3F" stroke="#B8860B" stroke-width="5"/><text x="0" y="20" text-anchor="middle" font-family="Tj" font-weight="800" font-size="52" fill="#F4C430">C</text></g>
+  </g>
+  <g id="head" transform="translate(0,70)">
+   <g id="maneg"></g>
+   <circle cx="375" cy="290" r="62" fill="#D9BDEE" stroke="#5B1F86" stroke-width="6"/><circle cx="375" cy="290" r="32" fill="#F4A6C8"/>
+   <circle cx="705" cy="290" r="62" fill="#D9BDEE" stroke="#5B1F86" stroke-width="6"/><circle cx="705" cy="290" r="32" fill="#F4A6C8"/>
+   <ellipse cx="540" cy="500" rx="200" ry="190" fill="url(#face)" stroke="#5B1F86" stroke-width="6"/>
+   <path d="M405 400 Q455 385 505 405" fill="none" stroke="#3E1260" stroke-width="16" stroke-linecap="round"/>
+   <path id="browR" d="M580 380 Q635 340 690 375" fill="none" stroke="#3E1260" stroke-width="16" stroke-linecap="round"/>
+   <g id="eyes">
+    <ellipse cx="458" cy="455" rx="42" ry="34" fill="#fff"/><circle cx="440" cy="462" r="20" fill="#2B1A10"/><circle cx="434" cy="456" r="6" fill="#fff"/>
+    <path d="M414 452 Q458 418 502 452 L506 412 L410 412 Z" fill="url(#face)"/><path d="M414 452 Q458 425 502 452" fill="none" stroke="#3E1260" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="628" cy="450" rx="44" ry="38" fill="#fff"/><circle cx="610" cy="458" r="21" fill="#2B1A10"/><circle cx="604" cy="451" r="6" fill="#fff"/>
+    <path d="M582 445 Q628 418 674 445 L678 402 L578 402 Z" fill="url(#face)"/><path d="M582 445 Q628 422 674 445" fill="none" stroke="#3E1260" stroke-width="7" stroke-linecap="round"/>
+   </g>
+   <ellipse cx="498" cy="585" rx="78" ry="58" fill="#FFFBFF"/><ellipse cx="582" cy="585" rx="78" ry="58" fill="#FFFBFF"/>
+   <g fill="#8E5BB0"><circle cx="470" cy="580" r="5"/><circle cx="492" cy="600" r="5"/><circle cx="465" cy="605" r="5"/><circle cx="610" cy="580" r="5"/><circle cx="588" cy="600" r="5"/><circle cx="615" cy="605" r="5"/></g>
+   <ellipse id="mouthOpen" cx="545" cy="628" rx="44" ry="34" fill="#3B0D2E" transform="scale(1,0.05)"/>
+   <path d="M505 535 Q540 522 575 535 Q575 560 540 575 Q505 560 505 535 Z" fill="#2A0B3D"/>
+   <path d="M540 575 L540 600" stroke="#2A0B3D" stroke-width="7" stroke-linecap="round"/>
+   <path d="M480 625 Q540 650 610 612 Q622 604 626 592" fill="none" stroke="#2A0B3D" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(0,15)" clip-path="url(#scarfclip)">
+   <rect x="280" y="840" width="520" height="200" fill="#fff"/>
+   <path d="M290 850 Q540 950 790 850 L790 878 Q540 978 290 878 Z" fill="#007A3D"/>
+   <path d="M290 898 Q540 998 790 898 L790 960 Q540 1060 290 960 Z" fill="#CE1126"/>
+   <polygon points="280,840 345,880 345,960 280,1000" fill="#000"/>
+  </g>
+  <g transform="translate(0,15)"><path d="M690 905 L760 920 L735 1120 L660 1105 Z" fill="#fff"/><path d="M690 905 L760 920 L755 960 L684 946 Z" fill="#007A3D"/><path d="M672 1025 L746 1040 L735 1120 L660 1105 Z" fill="#CE1126"/></g>
+ </svg>
+
+ <svg id="ball" viewBox="-100 -100 200 200"><circle r="95" fill="#fff" stroke="#1b1b1b" stroke-width="6"/><polygon points="0,-36 34,-11 21,29 -21,29 -34,-11" fill="#1b1b1b"/><g stroke="#1b1b1b" stroke-width="6"><line x1="0" y1="-36" x2="0" y2="-92"/><line x1="34" y1="-11" x2="88" y2="-28"/><line x1="21" y1="29" x2="55" y2="76"/><line x1="-21" y1="29" x2="-55" y2="76"/><line x1="-34" y1="-11" x2="-88" y2="-28"/></g></svg>
+
+ <div id="qcard"><div class="who"><span id="quser">@user</span><span class="av" id="qav">؟</span></div><div class="q" id="qtext"></div></div>
+ <div id="gift"></div>
+ <div id="goaltxt">قوووول!</div>
+ <div id="sub"></div>
+</div>
+
+<div id="ctl">
+ <input id="qin" placeholder="اكتب سؤال تجريبي… مثال: جيبس وايت ولا بالمر؟">
+ <button onclick="sendTest()">أرسل السؤال</button>
+ <button onclick="enqueue({type:'gift',user:'bo3li_10',gift:0})">هدية صغيرة</button>
+ <button onclick="enqueue({type:'gift',user:'q8_fpl',gift:1})">هدية متوسطة</button>
+ <button onclick="enqueue({type:'gift',user:'abu_fahad',gift:2})">هدية كبيرة</button>
+ <button id="simbtn" onclick="toggleSim()">تشغيل المحاكاة</button>
+</div>
+
+<script>
+/* ===== Layout: scale 1080x1920 stage to window ===== */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+if(new URLSearchParams(location.search).get('obs'))document.body.classList.add('obs');
+
+/* ===== Build mane + net ===== */
+(function(){const cx=540,cy=500,n=26;let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*2*i/(n*2)-Math.PI/2,r=i%2?275:340;p.push((cx+Math.cos(a)*r).toFixed(1)+','+(cy+Math.sin(a)*r*.98).toFixed(1))}
+document.getElementById('maneg').innerHTML=`<polygon points="${p.join(' ')}" fill="url(#mane)" stroke="#3E1260" stroke-width="7" stroke-linejoin="round"/><circle cx="540" cy="500" r="255" fill="#7B2FB0" opacity=".55"/>`;
+let l='';for(let x=40;x<510;x+=30)l+=`<line x1="${x}" y1="10" x2="${x}" y2="240"/>`;for(let y=40;y<240;y+=30)l+=`<line x1="10" y1="${y}" x2="510" y2="${y}"/>`;document.getElementById('netlines').innerHTML=l})();
+
+/* ===== Demo FPL data (placeholder numbers — replace with the real engine) ===== */
+const PLAYERS=[
+ {k:['palmer','بالمر'],n:'بالمر',form:7.1,fdr:[2,3,2]},
+ {k:['gibbs','جبس','جيبس','قبس'],n:'جيبس وايت',form:5.4,fdr:[3,4,3]},
+ {k:['haaland','هالاند','هولاند'],n:'هالاند',form:8.2,fdr:[2,2,3]},
+ {k:['salah','صلاح'],n:'صلاح',form:6.3,fdr:[3,2,4]},
+ {k:['saka','ساكا'],n:'ساكا',form:6.0,fdr:[2,3,3]},
+ {k:['wirtz','فيرتز','ويرتز'],n:'فيرتز',form:6.8,fdr:[2,2,3]},
+ {k:['szoboszlai','سوبوسلاي','سوبو'],n:'سوبوسلاي',form:5.9,fdr:[3,2,2]},
+ {k:['isak','ايزاك','إيزاك'],n:'إيزاك',form:5.1,fdr:[4,3,2]},
+];
+const score=p=>p.form+(5-p.fdr.reduce((a,b)=>a+b)/p.fdr.length)*1.2;
+function findPlayers(t){t=t.toLowerCase();return PLAYERS.filter(p=>p.k.some(k=>t.includes(k)))}
+function answer(q){
+ const ps=findPlayers(q);
+ if(ps.length>=2){const [a,b]=ps.slice(0,2).sort((x,y)=>score(y)-score(x));
+  return `سؤال سهل… <b>${a.n}</b> وما فيها نقاش. مستواه ${a.form} ومبارياته الجاية أسهل. ${b.n} زين، بس جدوله أصعب هالفترة.`}
+ if(ps.length===1){const p=ps[0];const good=score(p)>8;
+  return good?`<b>${p.n}</b>؟ خله عندك وكبتنه إذا تبي، مستواه ${p.form} وجدوله مريح.`:`<b>${p.n}</b> مو أفضل خيار الحين… جدوله صعب، دوّر بديل بنفس السعر.`}
+ if(/كابتن|كابتين|captain/i.test(q))return `الكابتن هالجولة عندي <b>هالاند</b>… وإذا تبي مخاطرة حلوة فيرتز.`;
+ return `سؤال حلو، بس أنا أسد فانتازي 😏 اسألني عن لاعب أو كابتن.`;
+}
+const FILLER=[
+ 'هلا والله بالأسود! اكتبوا أسئلتكم عن الفانتازي وأنا أرد عليكم وحدة وحدة.',
+ 'تذكير: الديدلاين يقرب، لا تنسون تثبتون الكابتن.',
+ 'نصيحة اليوم: لا تبيعون لاعب بسبب مباراة وحدة سيئة، شوفوا الجدول الجاي.',
+ 'اللي يبي يشوف ليث يسجل قول… تعرفون الطريقة.',
+ 'وايلدكارد ولا لا؟ اسألوني وأقول لكم رايي.',
+];
+const GIFTS=[{name:'هدية صغيرة',move:'رأسية',conf:30},{name:'هدية متوسطة',move:'ضربة صاروخية',conf:70},{name:'هدية كبيرة',move:'مقصية',conf:160}];
+
+/* ===== Speech + mouth ===== */
+const mouth=document.getElementById('mouthOpen');let talking=false;
+setInterval(()=>{mouth.setAttribute('transform',`scale(1,${talking?(.25+Math.random()*.75).toFixed(2):.05})`)},110);
+setInterval(()=>{const e=document.getElementById('eyes');e.classList.add('blink');setTimeout(()=>e.classList.remove('blink'),130)},3400);
+let arVoice=null;function pickVoice(){arVoice=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}
+if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(html){return new Promise(res=>{
+ const text=html.replace(/<[^>]+>/g,'').replace(/[^\p{L}\p{N}\s.,؟?!…،:-]/gu,'');
+ const sub=document.getElementById('sub');sub.innerHTML=html;sub.classList.add('show');talking=true;
+ const done=()=>{talking=false;setTimeout(()=>{res()},350)};
+ const est=Math.max(1800,text.length*75);
+ if(arVoice&&!window.__mute){const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.02;let fin=false;
+  u.onend=()=>{if(!fin){fin=true;done()}};speechSynthesis.speak(u);setTimeout(()=>{if(!fin){fin=true;done()}},est*2.5)}
+ else setTimeout(done,est)})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ===== Goal animation ===== */
+function confetti(n){const c=['#F4C430','#A259D9','#fff','#007A3D','#CE1126'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';
+ d.style.left=Math.random()*1080+'px';d.style.background=c[i%c.length];stage.appendChild(d);
+ d.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${2000+Math.random()*300}px) rotate(${Math.random()*900}deg)`}],{duration:2200+Math.random()*1500,easing:'ease-in'}).onfinish=()=>d.remove()}}
+async function goal(g){
+ const net=document.getElementById('net'),ball=document.getElementById('ball'),L=document.getElementById('laith');
+ net.classList.add('show');await wait(350);
+ const big=g.move==='مقصية';
+ await ball.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(-200px,${big?-1250:-1050}px) scale(.8) rotate(360deg)`},{transform:'translate(-370px,-960px) scale(.5) rotate(720deg)'}],{duration:big?1100:800,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished;
+ net.classList.add('shake');const gt=document.getElementById('goaltxt');gt.classList.remove('show');void gt.offsetWidth;gt.classList.add('show');
+ L.style.animation='none';void L.offsetWidth;L.style.animation='';L.classList.add('jump');confetti(g.conf);
+ await wait(1900);net.classList.remove('show','shake');L.classList.remove('jump');ball.getAnimations().forEach(a=>a.cancel());
+}
+
+/* ===== Event queue ===== */
+const queue=[];let busy=false,lastEvent=Date.now();
+function enqueue(e){queue.push(e);lastEvent=Date.now();run()}
+async function run(){if(busy)return;busy=true;
+ while(queue.length){const e=queue.shift();
+  if(e.type==='comment'){
+   document.getElementById('quser').textContent='@'+e.user;document.getElementById('qav').textContent=e.user[0].toUpperCase();
+   document.getElementById('qtext').textContent=e.text;document.getElementById('qcard').classList.add('show');
+   await say(`<b>@${e.user}</b> يسأل: ${e.text}`);await say(answer(e.text));await wait(400);
+   document.getElementById('qcard').classList.remove('show');
+  } else if(e.type==='gift'){const g=GIFTS[e.gift];const gb=document.getElementById('gift');
+   gb.textContent=`@${e.user} أرسل ${g.name}`;gb.classList.add('show');
+   await say(`يا هلا <b>@${e.user}</b>! تسلم على الدعم… هذي ${g.move} لعيونك!`);
+   await goal(g);gb.classList.remove('show');
+  } else if(e.type==='talk'){await say(e.text)}
+  document.getElementById('sub').classList.remove('show');await wait(300)}
+ busy=false}
+let fi=0;setInterval(()=>{if(!busy&&!queue.length&&Date.now()-lastEvent>9000){lastEvent=Date.now();enqueue({type:'talk',text:FILLER[fi++%FILLER.length]})}},1000);
+
+/* ===== Demo simulator (replace with real TikTok LIVE events) ===== */
+const USERS=['abu_fahad','q8_fpl','bo3li_10','noura.fpl','dhari_9','fpl_kw','m7md.q8'];
+const QS=['جيبس وايت ولا بالمر؟','هالاند كابتن هالجولة؟','صلاح ولا ساكا؟','أبيع إيزاك؟','فيرتز ولا سوبوسلاي؟','منو الكابتن؟'];
+let sim=null;function toggleSim(){const b=document.getElementById('simbtn');
+ if(sim){clearInterval(sim);sim=null;b.textContent='تشغيل المحاكاة';return}
+ b.textContent='إيقاف المحاكاة';const tick=()=>{const u=USERS[Math.random()*USERS.length|0];
+  if(Math.random()<.25)enqueue({type:'gift',user:u,gift:Math.random()<.6?0:Math.random()<.7?1:2});
+  else enqueue({type:'comment',user:u,text:QS[Math.random()*QS.length|0]})};tick();sim=setInterval(tick,9000)}
+function sendTest(){const v=document.getElementById('qin').value.trim();if(v){enqueue({type:'comment',user:'you',text:v});document.getElementById('qin').value=''}}
+document.getElementById('qin').addEventListener('keydown',e=>{if(e.key==='Enter')sendTest()});
+/* public hook for a real event bridge: window.laithEvent({type:'comment'|'gift', user, text|gift}) */
+window.laithEvent=enqueue;
+setTimeout(()=>enqueue({type:'talk',text:FILLER[0]}),800);
+</script>
+</body></html>
