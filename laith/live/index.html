@@ -45,9 +45,9 @@ html,body{margin:0;height:100%;background:#111;font-family:Tj,Tahoma,sans-serif;
 @keyframes shake{0%,100%{transform:none}25%{transform:translateY(-10px) scaleX(1.04)}60%{transform:translateY(6px) scaleX(.98)}}
 #ball{position:absolute;width:120px;height:120px;left:850px;top:1340px}
 #laith{position:absolute;left:0;top:380px;width:1080px;height:1540px;animation:bob 2.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes bob{50%{translate:0 -10px}}
 #laith.jump{animation:jump .5s ease-out 3}
-@keyframes jump{50%{transform:translateY(-90px) rotate(-3deg)}}
+@keyframes jump{50%{translate:0 -90px;rotate:-3deg}}
 #eyes{transform-box:fill-box;transform-origin:center}
 #eyes.blink{transform:scaleY(.1)}
 #mouthOpen{transform-box:fill-box;transform-origin:center top;transition:transform .08s}
@@ -62,6 +62,29 @@ html,body{margin:0;height:100%;background:#111;font-family:Tj,Tahoma,sans-serif;
 #pR.show,#pL.show,#pC.show{opacity:1;transform:none}
 #stage.session #ball{opacity:0}
 #ball{transition:opacity .3s}
+/* lineup scene: players on a pitch behind Laith */
+#stage.formation #laith{transform:translateX(-400px) scale(.34)}
+#stage.formation #qtext{font-size:40px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#stage.formation #ball,#stage.formation #net{opacity:0}
+#form{position:absolute;left:50px;right:50px;top:450px;height:900px;border-radius:40px;overflow:hidden;
+  background:repeating-linear-gradient(0deg,#1f8f4e 0 90px,#1a8046 90px 180px);border:6px solid rgba(255,255,255,.85);
+  box-shadow:0 30px 80px rgba(0,0,0,.5);opacity:0;transform:perspective(1400px) rotateX(65deg) translateY(260px) scale(.7);
+  transition:transform .8s cubic-bezier(.2,1.25,.3,1),opacity .4s}
+#form.show{opacity:1;transform:none}
+#form .pl{position:absolute;border:4px solid rgba(255,255,255,.45)}
+.tok{position:absolute;width:190px;margin-left:-95px;text-align:center;opacity:0;transform:translateY(-300px) scale(.3);
+  transition:transform .55s cubic-bezier(.3,1.6,.4,1),opacity .3s,filter .3s}
+.tok.in{opacity:1;transform:none}
+.tok svg{width:118px;height:108px;display:block;margin:0 auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.tok .n{background:#2b0a3d;color:#fff;font-weight:800;font-size:29px;border-radius:12px 12px 0 0;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+.tok .x{background:#fff;color:#2b0a3d;font-size:25px;font-weight:800;border-radius:0 0 12px 12px;padding:2px 0}
+.tok.scan{transform:scale(1.18);filter:brightness(1.3)}
+.tok.dim{opacity:.45;transform:scale(.9)}
+.tok.best{transform:scale(1.2)}.tok.best .n{background:#F4C430;color:#2b0a3d}
+.tok.worst{transform:scale(1.25);animation:shake .5s 3}.tok.worst .n{background:#d61f3a}
+.tok .tag{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:30px;font-weight:800;padding:4px 18px;border-radius:30px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.tok.worst .tag{background:#d61f3a;color:#fff}.tok.best .tag{background:#F4C430;color:#2b0a3d}
+@keyframes shake{0%,100%{translate:0}25%{translate:-14px}75%{translate:14px}}
 .pcard.win{box-shadow:0 0 0 10px #F4C430,0 20px 60px rgba(244,196,48,.7)}
 .pcard .crown{position:absolute;top:-34px;left:50%;transform:translateX(-50%) scale(0);background:#F4C430;color:#3E1260;font-weight:800;
   font-size:30px;padding:8px 22px;border-radius:999px;white-space:nowrap;transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
@@ -98,6 +121,7 @@ body.obs #ctl,body.obs #ctlbtn{display:none}
  <svg id="net" viewBox="0 0 520 250"><rect x="10" y="10" width="500" height="230" fill="none" stroke="#fff" stroke-width="14"/>
   <g stroke="#fff" stroke-opacity=".45" stroke-width="3" id="netlines"></g></svg>
 
+ <div id="form"></div>
  <svg id="laith" viewBox="0 0 1080 1540">
   <defs>
    <radialGradient id="mane" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#A259D9"/><stop offset="1" stop-color="#5B1F86"/></radialGradient>
@@ -184,7 +208,7 @@ function skEn(w){w=w.replace(/ß/g,'ss').replace(/[^a-z]/g,' ');let o='';
    if(c==='h'&&i===0){o+='H';return}if(m)o+=m})}
  return o.replace(/(.)\1+/g,'$1')}
 const skOf=t=>/[a-z]/.test(t)?skEn(t):skAr(t);
-const STOP=new Set(['كابتن','الكابتن','كابتين','ولا','او','ابيع','بيع','اشتري','شراء','منو','مين','هالجوله','الجوله','جوله','تنصح','رايك','وش','شنو','احسن','افضل','ليش','خذ','يستاهل','يلعب','اساسي','بديل','حارس','دفاع','وسط','هجوم','فانتازي','captain','or','vs','buy','sell','who','the','بنش','بوست','تربل','الحارس','الاحسن','الافضل','best','midfielder','defender','forward','goalkeeper','keeper','نقطه','نقاط','بوينت','فريقي','فريق','تشكيله','ترانسفير','تبديل','هدف','اسيست','كلين','شيت']);
+const STOP=new Set(['كابتن','الكابتن','كابتين','ولا','او','ابيع','بيع','اشتري','شراء','منو','مين','هالجوله','الجوله','جوله','تنصح','رايك','وش','شنو','احسن','افضل','ليش','خذ','يستاهل','يلعب','اساسي','بديل','حارس','دفاع','وسط','هجوم','فانتازي','captain','or','vs','buy','sell','who','the','بنش','بوست','تربل','الحارس','الاحسن','الافضل','best','midfielder','defender','forward','goalkeeper','keeper','نقطه','نقاط','بوينت','فريقي','فريق','تشكيله','ترانسفير','تبديل','هدف','اسيست','كلين','شيت','واحد','هذول','هذا','هذي','من','في','عن','على','مع','حارسي','دفاعي','وسطي','هجومي','تشكيلتي','تشكيلتك','تشكيلة','لاعب','لاعبين','اطلع','طلع','ابي','ودي','لو','بس','عشان','اذا','يا','ليث','to','is','my','team','who']);
 let ALIAS=new Map(),SKEL=new Map();
 const rank=p=>p.own+p.pts/10+(p.status==='u'?-50:0);
 function indexPlayers(){ALIAS=new Map();SKEL=new Map();
@@ -198,7 +222,7 @@ const avgFdr=p=>p.next.length?p.next.reduce((s,f)=>s+f.fdr,0)/p.next.length:3;
 const score=p=>p.xp*1.6+p.form*.6+(5-avgFdr(p))*.9+(p.status==='a'?0:-4);
 /* players in the text, in written order, with the word span each one covers */
 function matchPlayers(t){
- const raw=t.split(/\s+/).filter(Boolean),W=raw.map(w=>nA(w).replace(/[^\p{L}\p{N}.\-]/gu,''));
+ const raw=t.split(/[\s،,؛;/+&]+/).filter(Boolean),W=raw.map(w=>nA(w).replace(/[^\p{L}\p{N}.\-]/gu,''));
  const used=new Array(W.length).fill(false),hits=[];
  for(let n=3;n>=1;n--)for(let i=0;i+n<=W.length;i++){
   if(used.slice(i,i+n).some(Boolean))continue;
@@ -215,8 +239,10 @@ const findPlayers=t=>matchPlayers(t).hits.map(h=>h.p);
 const PH={or:'ولا',qcap:'كابتن هالجولة؟',qsell:'أبيعه ولا أخليه؟',qbuy:'أشتريه؟',qgen:'شرايك فيه؟',qcap0:'منو الكابتن هالجولة؟',
  c1:'سؤال سهل…',c2:'وما فيها نقاش.',c3:'ممكن… بس الحين',c4:'أحسن، والأرقام قدامكم.',c5:'وانتبه:',c6:'عليه خبر.',
  out:'طلع من الدوري… بيعه على طول.',inj:'عليه خبر… لا تخاطر فيه هالجولة.',good:'خله عندك… أرقامه حلوة هالجولة.',bad:'مو أفضل خيار الحين… دوّر بديل بنفس السعر.',
- k1:'الكابتن هالجولة عندي',k2:'والبديل',none:'سؤال حلو، بس أنا أسد فانتازي… اسألني عن لاعب أو كابتن.'};
+ k1:'الكابتن هالجولة عندي',f0:'خلني أشوف تشكيلتك…',fsell:'هو الأسوأ عندك هالجولة… بيعه.',fcapon:'والكابتن خله على',fcap:'الكابتن عندي',fcap2:'أرقامه الأقوى. وانتبه،',fworst:'هو الأسوأ عندك هالجولة.',
+ sq:'هذي تشكيلتي…',qs_sell:'منو أبيع من هذول؟',qs_cap:'منو أحط كابتن؟',qs_gen:'منو الأحسن ومنو الأسوأ؟',k2:'والبديل',none:'سؤال حلو، بس أنا أسد فانتازي… اسألني عن لاعب أو كابتن.'};
 function questionParts(t){const ps=findPlayers(t),cap=/كابتن|كابتين|captain/i.test(t);
+ if(ps.length>=3){const qi=cap?'qs_cap':/بيع|اطلع|طلّع|sell|اسوا|أسوأ|اسوأ/i.test(t)?'qs_sell':'qs_gen';return ps.length<=4?[...ps,qi]:['sq',qi]}
  if(ps.length>=2)return [ps[0],'or',ps[1]];
  if(ps.length===1)return [ps[0],cap?'qcap':/بيع|sell/i.test(t)?'qsell':/اشتري|أشتري|شراء|buy/i.test(t)?'qbuy':'qgen'];
  return cap?['qcap0']:null}
@@ -241,6 +267,11 @@ function spokenQuestion(t){const {raw,hits}=matchPlayers(t);const out=[];
 const fxTxt=f=>`${f.opp} (${f.home?'H':'A'})`;
 function answer(q){
  const ps=findPlayers(q);
+ if(ps.length>=3){const sorted=[...ps].sort((x,y)=>score(y)-score(x)),best=sorted[0],worst=sorted[sorted.length-1];
+  const intent=/كابتن|كابتين|captain/i.test(q)?'cap':/بيع|اطلع|طلّع|sell|اسوا|أسوأ|اسوأ/i.test(q)?'sell':'gen';
+  const html=intent==='sell'?`خلني أشوف تشكيلتك… <b>${nm(worst)}</b> هو الأسوأ عندك هالجولة، نقاطه المتوقعة ${worst.xp} بس… بيعه. والكابتن خله على <b>${nm(best)}</b>.`
+   :`خلني أشوف تشكيلتك… الكابتن عندي <b>${nm(best)}</b>، نقاطه المتوقعة ${best.xp}. وانتبه، <b>${nm(worst)}</b> هو الأسوأ عندك هالجولة.`;
+  return {ps,squad:true,intent,best,worst,win:best,html,parts:intent==='sell'?['f0',worst,'fsell','fcapon',best]:['f0','fcap',best,'fcap2',worst,'fworst']}}
  if(ps.length>=2){const [x,y]=ps;const [a,b]=score(x)>=score(y)?[x,y]:[y,x];
   const why=a.xp>b.xp?`نقاطه المتوقعة ${a.xp} مقابل ${b.xp}`:`مبارياته الجاية أسهل`;
   const parts=['c1',a,'c2',b,'c3',a,'c4'].concat(b.status!=='a'&&b.news?['c5',b,'c6']:[]);
@@ -270,6 +301,26 @@ function card(el,p,isWin){
 async function openSession(r){const ids=r.ps.length===2?['pR','pL']:['pC'];
  ids.forEach((id,i)=>card(document.getElementById(id),r.ps[i],r.win&&r.ps[i].id===r.win.id));
  stage.classList.add('session');await wait(250);ids.forEach(id=>document.getElementById(id).classList.add('show'));await wait(650);return ids}
+const TEAMC={ARS:'#EF0107',AVL:'#670E36',BOU:'#DA291C',BRE:'#E30613',BHA:'#0057B8',BUR:'#6C1D45',CHE:'#034694',COV:'#6FB7E8',CRY:'#1B458F',EVE:'#003399',
+ FUL:'#ffffff',HUL:'#F5A12D',IPS:'#0044A9',LEE:'#ffffff',LEI:'#003090',LIV:'#C8102E',MCI:'#6CABDD',MUN:'#DA291C',NEW:'#241F20',NFO:'#DD0000',
+ SOU:'#D71920',SUN:'#EB172B',TOT:'#ffffff',WHU:'#7A263A',WOL:'#FDB913'};
+const lightC=c=>['#ffffff','#FDB913','#F5A12D','#6CABDD','#6FB7E8'].includes(c);
+const shirt=p=>{const c=TEAMC[p.team]||'#7B3FA0';return `<svg viewBox="0 0 120 110"><path d="M38 6 L18 14 L2 38 L20 50 L26 42 L26 104 L94 104 L94 42 L100 50 L118 38 L102 14 L82 6 Q60 22 38 6Z" fill="${c}" stroke="${lightC(c)?'#2b0a3d':'#fff'}" stroke-width="4"/><text x="60" y="80" text-anchor="middle" font-size="26" font-weight="800" fill="${lightC(c)?'#2b0a3d':'#fff'}">${p.team}</text></svg>`};
+const PITCH='<div class="pl" style="top:50%;left:0;right:0;height:0;border-width:4px 0 0"></div><div class="pl" style="top:50%;left:50%;width:220px;height:220px;margin:-110px;border-radius:50%"></div>'+
+ '<div class="pl" style="top:-4px;left:22%;right:22%;height:140px"></div><div class="pl" style="bottom:-4px;left:22%;right:22%;height:140px"></div>';
+async function openFormation(r){const f=document.getElementById('form');f.innerHTML=PITCH;
+ const Y={'هجوم':7,'وسط':31,'دفاع':55,'حارس':78},rows={};r.ps.forEach(p=>{const k=Y[p.pos]!==undefined?p.pos:'وسط';(rows[k]=rows[k]||[]).push(p)});
+ const toks=[];for(const pos of ['حارس','دفاع','وسط','هجوم'])(rows[pos]||[]).forEach((p,k,a)=>{const d=document.createElement('div');d.className='tok';
+  d.style.left=((k+1)/(a.length+1)*100)+'%';d.style.top=Y[pos]+'%';d.innerHTML=shirt(p)+'<div class="n"></div><div class="x"></div>';
+  d.querySelector('.n').textContent=nm(p);d.querySelector('.x').textContent=p.xp+' نقطة';d._p=p;f.appendChild(d);toks.push(d)});
+ stage.classList.add('formation');await wait(150);f.classList.add('show');sfx('whoosh');await wait(750);
+ for(const d of toks){d.classList.add('in');sfx('tick');await wait(150)}
+ await wait(350);for(let pass=0;pass<2;pass++)for(const d of toks){d.classList.add('scan');sfx('tick');await wait(85);d.classList.remove('scan')}
+ return toks}
+function verdict(toks,r){toks.forEach(d=>{const id=d._p.id,t=document.createElement('div');t.className='tag';
+  if(id===r.worst.id){d.classList.add('worst');t.textContent=r.intent==='sell'?'بيعه ❌':'الأسوأ ⬇';d.appendChild(t)}
+  else if(id===r.best.id){d.classList.add('best');t.textContent='كابتن ©';d.appendChild(t)}else d.classList.add('dim')});sfx('boom')}
+async function closeFormation(){const f=document.getElementById('form');f.classList.remove('show');await wait(600);f.innerHTML='';stage.classList.remove('formation')}
 function crown(ids){ids.forEach(id=>{const e=document.getElementById(id);if(e._win)e.classList.add('win')})}
 async function closeSession(ids){ids.forEach(id=>document.getElementById(id).classList.remove('show','win'));await wait(400);stage.classList.remove('session')}
 const FILLER=[
@@ -381,7 +432,9 @@ async function run(){if(busy)return;busy=true;
   if(e.type==='comment'){
    document.getElementById('quser').textContent='@'+e.user;document.getElementById('qav').textContent=e.user[0].toUpperCase();
    document.getElementById('qtext').textContent=e.text;document.getElementById('qcard').classList.add('show');
-   await sayAny(spokenQuestion(e.text),questionParts(e.text),'؟');const r=answer(e.text);let ids=[];if(r.ps.length)ids=await openSession(r);
+   await sayAny(spokenQuestion(e.text),questionParts(e.text),'؟');const r=answer(e.text);let ids=[];
+   if(r.squad){const toks=await openFormation(r);verdict(toks,r);await sayAny(r.html,r.parts);await wait(1800);await closeFormation();document.getElementById('qcard').classList.remove('show');document.getElementById('sub').classList.remove('show');await wait(300);continue}
+   if(r.ps.length)ids=await openSession(r);
    const sp=sayAny(r.html,r.parts);if(ids.length)setTimeout(()=>crown(ids),1200);await sp;await wait(ids.length?1600:400);if(ids.length)await closeSession(ids);
    document.getElementById('qcard').classList.remove('show');
   } else if(e.type==='gift'){const g=GIFTS[e.gift];const gb=document.getElementById('gift');
@@ -395,7 +448,7 @@ let fi=0;setInterval(()=>{if(started&&!busy&&!queue.length&&Date.now()-lastEvent
 
 /* ===== Demo simulator (replace with real TikTok LIVE events) ===== */
 const USERS=['abu_fahad','q8_fpl','bo3li_10','noura.fpl','dhari_9','fpl_kw','m7md.q8'];
-const QS=['جيبس وايت ولا بالمر؟','هالاند كابتن هالجولة؟','ساكا ولا رايس؟','أبيع إيزاك؟','فيرتز ولا سوبوسلاي؟','منو الكابتن؟','غروس ولا تافيرنير؟','برونو ولا كونيا؟','هالاند ولا إيزاك؟','فيرتز كابتن؟','أشتري سيمينيو؟','كالافيوري ولا غابرييل؟','مبيومو ولا ساكا؟','جواو بيدرو ولا جاكسون؟'];
+const QS=['جيبس وايت ولا بالمر؟','هالاند كابتن هالجولة؟','ساكا ولا رايس؟','أبيع إيزاك؟','فيرتز ولا سوبوسلاي؟','منو الكابتن؟','غروس ولا تافيرنير؟','برونو ولا كونيا؟','هالاند ولا إيزاك؟','فيرتز كابتن؟','أشتري سيمينيو؟','كالافيوري ولا غابرييل؟','مبيومو ولا ساكا؟','جواو بيدرو ولا جاكسون؟','تشكيلتي: رايا، غابرييل، صليبا، كالافيوري، ساكا، رايس، بالمر، فيرتز، هالند، إيزاك — منو أبيع؟','منو أحط كابتن: هالند، ساكا، بالمر، شرقي؟'];
 let sim=null;function toggleSim(){const b=document.getElementById('simbtn');
  if(sim){clearInterval(sim);sim=null;b.textContent='تشغيل المحاكاة';return}
  b.textContent='إيقاف المحاكاة';const tick=()=>{const u=USERS[Math.random()*USERS.length|0];
