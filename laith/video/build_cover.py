@@ -44,15 +44,16 @@ html,body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:Tj,'N
 .big .tag{{font-size:46px;background:#F4C430;color:#2b0a3d}}
 .nm{{color:#fff;font-size:48px;font-weight:800;margin-top:6px;text-shadow:0 4px 0 rgba(0,0,0,.4)}}.big .nm{{font-size:60px}}
 #q{{top:1165px;font-size:104px;white-space:nowrap;color:#F4C430;text-shadow:0 8px 0 #2b0a3d,0 0 40px rgba(0,0,0,.45)}}
-#laith{{position:absolute;left:0;top:1310px;width:1080px;height:1540px;transform:scale(.58);transform-origin:50% 0}}
+#fg{{position:absolute;inset:0;transform:translateY(-12px) scale(.75);transform-origin:50% 50%}}
+#laith{{position:absolute;left:0;top:1140px;width:1080px;height:1540px;transform:scale(.5);transform-origin:50% 0}}
 #eyes{{transform-box:fill-box;transform-origin:center}}#mouthOpen{{transform-box:fill-box;transform-origin:center top}}
 </style></head><body><div id="stage"><div id="bg"></div><div id="rays"></div>
-<div class="brand">ليث الفانتازي</div>
+<div id="fg"><div class="brand">ليث الفانتازي</div>
 <div class="h" id="h1">نصايح الجولة <b>{GW}</b></div>
 <div class="h" id="h2"><span>بـ30 ثانية ⏱️</span></div>
 <div id="row">{faces}</div>
+<div class="h" id="q">منو الكابتن حقك؟ 🤔</div></div>
 {live[a:b]}<svg style="display:none"><g id="netlines"></g></svg>
-<div class="h" id="q">منو الكابتن حقك؟ 🤔</div>
 </div><script>{live[m0:m1]}
 document.getElementById('mouthOpen').setAttribute('transform','scale(1,.7)')</script></body></html>'''
     page = os.path.join(HERE, "cover.html")
