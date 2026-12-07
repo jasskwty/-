@@ -210,6 +210,31 @@ function matchPlayers(t){
  return {raw,hits:hits.sort((a,b)=>a.i-b.i)}}
 const findPlayers=t=>matchPlayers(t).hits.map(h=>h.p);
 /* the question as Laith says it: player names swapped for their English names */
+/* voice pieces: every player name (English) + these fixed phrases are pre-recorded in pieces.mp3,
+   so Laith can say ANY question/answer by joining them (built by build_pieces.py) */
+const PH={or:'ولا',qcap:'كابتن هالجولة؟',qsell:'أبيعه ولا أخليه؟',qbuy:'أشتريه؟',qgen:'شرايك فيه؟',qcap0:'منو الكابتن هالجولة؟',
+ c1:'سؤال سهل…',c2:'وما فيها نقاش.',c3:'ممكن… بس الحين',c4:'أحسن، والأرقام قدامكم.',c5:'وانتبه:',c6:'عليه خبر.',
+ out:'طلع من الدوري… بيعه على طول.',inj:'عليه خبر… لا تخاطر فيه هالجولة.',good:'خله عندك… أرقامه حلوة هالجولة.',bad:'مو أفضل خيار الحين… دوّر بديل بنفس السعر.',
+ k1:'الكابتن هالجولة عندي',k2:'والبديل',none:'سؤال حلو، بس أنا أسد فانتازي… اسألني عن لاعب أو كابتن.'};
+function questionParts(t){const ps=findPlayers(t),cap=/كابتن|كابتين|captain/i.test(t);
+ if(ps.length>=2)return [ps[0],'or',ps[1]];
+ if(ps.length===1)return [ps[0],cap?'qcap':/بيع|sell/i.test(t)?'qsell':/اشتري|أشتري|شراء|buy/i.test(t)?'qbuy':'qgen'];
+ return cap?['qcap0']:null}
+const partText=x=>typeof x==='string'?PH[x]:nm(x);
+const partsHtml=(ps,end)=>ps.map(x=>typeof x==='string'?PH[x]:`<b>${nm(x)}</b>`).join(' ').replace(/(<\/b>)$/,'$1'+end);
+let PIECES=null;fetch('pieces.json').then(r=>r.ok?r.json():null).then(d=>{PIECES=d}).catch(()=>{});
+async function composeClip(parts){if(!PIECES||!parts)return null;const keys=parts.map(partText);if(keys.some(k=>!PIECES.items[k]))return null;
+ const c=ac();if(!c)return null;let src;try{src=await loadBuf(PIECES.url)}catch(e){return null}if(!src)return null;
+ const sr=src.sampleRate,sd=src.getChannelData(0);let len=0;
+ const segs=keys.map((k,i)=>{const it=PIECES.items[k],a=Math.round(it.s/1000*sr),b=Math.round((it.s+it.d)/1000*sr),
+  gap=Math.round((/[….،,:؟!]$/.test(k)?.28:.07)*sr);len+=b-a+gap;return {a,b,it,gap}});
+ const out=c.createBuffer(1,len,sr),od=out.getChannelData(0);let o=0;const starts=[];
+ for(const g of segs){od.set(sd.subarray(g.a,g.b),o);g.it.w.forEach(ms=>starts.push(Math.round(o/sr*1000+ms)));o+=g.b-g.a+g.gap}
+ return {buf:out,starts}}
+/* say: full recorded line if we have it, else join pieces, else text only */
+async function sayAny(html,parts,end='.'){const plain=plainOf(html);if(CLIPS[plain])return sayWith(html,CLIPS[plain]);
+ const clip=await composeClip(parts);if(clip)return sayWith(partsHtml(parts,end),clip);
+ return say(html)}
 function spokenQuestion(t){const {raw,hits}=matchPlayers(t);const out=[];
  for(let i=0;i<raw.length;i++){const h=hits.find(h=>h.i===i);if(h){const tail=(raw[i+h.n-1].match(/[^\p{L}\p{N}]+$/u)||[''])[0];out.push(`<b>${h.p.say}</b>${tail}`);i+=h.n-1}else out.push(raw[i])}
  return out.join(' ')}
@@ -218,14 +243,15 @@ function answer(q){
  const ps=findPlayers(q);
  if(ps.length>=2){const [x,y]=ps;const [a,b]=score(x)>=score(y)?[x,y]:[y,x];
   const why=a.xp>b.xp?`نقاطه المتوقعة ${a.xp} مقابل ${b.xp}`:`مبارياته الجاية أسهل`;
-  return {ps:[x,y],win:a,html:`سؤال سهل… <b>${nm(a)}</b> وما فيها نقاش. ${why}، وفورمته ${a.form}. <b>${nm(b)}</b> ممكن، بس الحين <b>${nm(a)}</b> أحسن.`+(b.status!=='a'&&b.news?` وانتبه: <b>${nm(b)}</b> عليه خبر.`:'')}}
+  const parts=['c1',a,'c2',b,'c3',a,'c4'].concat(b.status!=='a'&&b.news?['c5',b,'c6']:[]);
+  return {ps:[x,y],win:a,parts,html:`سؤال سهل… <b>${nm(a)}</b> وما فيها نقاش. ${why}، وفورمته ${a.form}. <b>${nm(b)}</b> ممكن، بس الحين <b>${nm(a)}</b> أحسن.`+(b.status!=='a'&&b.news?` وانتبه: <b>${nm(b)}</b> عليه خبر.`:'')}}
  if(ps.length===1){const p=ps[0];const good=p.status==='a'&&(p.xp>=5||score(p)>=9);
   const html=p.status==='u'?`<b>${nm(p)}</b> طلع من الدوري… بيعه على طول.`:p.status!=='a'?`<b>${nm(p)}</b> عليه خبر… لا تخاطر فيه هالجولة.`:
    good?`<b>${nm(p)}</b>؟ خله عندك، نقاطه المتوقعة ${p.xp} وفورمته ${p.form}.`:`<b>${nm(p)}</b> مو أفضل خيار الحين… نقاطه المتوقعة ${p.xp} بس. دوّر بديل بنفس السعر.`;
-  return {ps:[p],win:good?p:null,html}}
+  return {ps:[p],win:good?p:null,html,parts:[p,p.status==='u'?'out':p.status!=='a'?'inj':good?'good':'bad']}}
  if(/كابتن|كابتين|captain/i.test(q)){const top=[...DATA.players].filter(p=>p.status==='a').sort((x,y)=>score(y)-score(x));
-  if(top.length)return {ps:[top[0]],win:top[0],html:`الكابتن هالجولة عندي <b>${nm(top[0])}</b>… نقاطه المتوقعة ${top[0].xp}. والبديل <b>${nm(top[1])}</b>.`}}
- return {ps:[],html:`سؤال حلو، بس أنا أسد فانتازي… اسألني عن لاعب أو كابتن.`}}
+  if(top.length)return {ps:[top[0]],win:top[0],parts:['k1',top[0],'k2',top[1]],html:`الكابتن هالجولة عندي <b>${nm(top[0])}</b>… نقاطه المتوقعة ${top[0].xp}. والبديل <b>${nm(top[1])}</b>.`}}
+ return {ps:[],parts:['none'],html:`سؤال حلو، بس أنا أسد فانتازي… اسألني عن لاعب أو كابتن.`}}
 /* comparison scene */
 function card(el,p,isWin){
  el.innerHTML=`<div class="crown">اختيار ليث</div><div class="nm"></div><div class="tm"><span class="pos"></span><b class="team"></b></div>
@@ -263,7 +289,7 @@ setInterval(()=>{const e=document.getElementById('eyes');e.classList.add('blink'
 let arVoice=null;function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));
  const pref=['ar-KW','ar-SA','ar-AE','ar-QA','ar-BH','ar-001','ar'];arVoice=vs.sort((a,b)=>{const ia=pref.findIndex(x=>a.lang.startsWith(x)),ib=pref.findIndex(x=>b.lang.startsWith(x));return (ia<0?99:ia)-(ib<0?99:ib)||(/male|maged|naayf|fahed/i.test(b.name)-/male|maged|naayf|fahed/i.test(a.name))})[0]||null}
 let started=false;function unlock(){document.getElementById('gate').style.display='none';const c=ac();if(c){if(c.state==='suspended')c.resume();try{const sb=c.createBufferSource();sb.buffer=c.createBuffer(1,1,22050);sb.connect(c.destination);sb.start()}catch(e){}
- Object.values(CLIPS).forEach(x=>loadBuf(x.url))}
+ Object.values(CLIPS).forEach(x=>loadBuf(x.url));if(PIECES)loadBuf(PIECES.url)}
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u)}catch(e){}
  pickVoice();if(!started){started=true;enqueue({type:'talk',text:FILLER[0]})}}
 function showNote(t){const s=document.getElementById('sub');s.textContent=t;s.classList.add('show','note')}
@@ -285,7 +311,7 @@ const wDur=w=>110+w.replace(/[^\p{L}\p{N}]/gu,'').length*68;
 /* clip (optional, for a real TTS voice): {url, starts:[ms per word]} */
 const BUFS={};
 async function loadBuf(url){const c=ac();if(!c)return null;if(!BUFS[url])BUFS[url]=fetch(url).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no)));return BUFS[url]}
-async function playClip(url,onEnd){try{const c=ac();if(!c)throw 0;if(c.state==='suspended')await c.resume();const buf=await loadBuf(url);
+async function playClip(clip,onEnd){try{const c=ac();if(!c)throw 0;if(c.state==='suspended')await c.resume();const buf=clip.buf||await loadBuf(clip.url);
   const src=c.createBufferSource(),an=c.createAnalyser();an.fftSize=512;src.buffer=buf;src.connect(an);an.connect(c.destination);
   const d=new Uint8Array(an.fftSize);ampFn=()=>{an.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));return m/128};
   src.onended=onEnd;src.start();return true}catch(e){ampFn=null;return false}}
@@ -313,7 +339,7 @@ function sayWith(html,clip){return new Promise(res=>{
  let timers=[];const timed=(startsMs)=>{startsMs.forEach((ms,k)=>timers.push(setTimeout(()=>show(k),ms)))};
  const est=tk.reduce((s,t)=>s+wDur(t.w),0);
  const fallbackStarts=()=>{let t=0;return tk.map(x=>{const v=t;t+=wDur(x.w);return v})};
- if(clip&&clip.url&&!window.__mute){playClip(clip.url,()=>{ampFn=null;finish()}).then(ok=>{if(ok)timed(clip.starts||fallbackStarts());else{timed(fallbackStarts());setTimeout(finish,est)}});return}
+ if(clip&&(clip.url||clip.buf)&&!window.__mute){playClip(clip,()=>{ampFn=null;finish()}).then(ok=>{if(ok)timed(clip.starts||fallbackStarts());else{timed(fallbackStarts());setTimeout(finish,est)}});return}
  if(BROWSER_VOICE&&arVoice&&!window.__mute){const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.04;u.pitch=.8;
   let gotB=false;u.onboundary=e=>{if(e.name&&e.name!=='word')return;gotB=true;let k=0;while(k+1<offs.length&&offs[k+1]<=e.charIndex)k++;show(k)};
   u.onstart=()=>{show(0);setTimeout(()=>{if(!gotB)timed(fallbackStarts().map(v=>v*1.05))},700)};
@@ -355,8 +381,8 @@ async function run(){if(busy)return;busy=true;
   if(e.type==='comment'){
    document.getElementById('quser').textContent='@'+e.user;document.getElementById('qav').textContent=e.user[0].toUpperCase();
    document.getElementById('qtext').textContent=e.text;document.getElementById('qcard').classList.add('show');
-   await say(spokenQuestion(e.text));const r=answer(e.text);let ids=[];if(r.ps.length)ids=await openSession(r);
-   const sp=say(r.html);if(ids.length)setTimeout(()=>crown(ids),1200);await sp;await wait(ids.length?1600:400);if(ids.length)await closeSession(ids);
+   await sayAny(spokenQuestion(e.text),questionParts(e.text),'؟');const r=answer(e.text);let ids=[];if(r.ps.length)ids=await openSession(r);
+   const sp=sayAny(r.html,r.parts);if(ids.length)setTimeout(()=>crown(ids),1200);await sp;await wait(ids.length?1600:400);if(ids.length)await closeSession(ids);
    document.getElementById('qcard').classList.remove('show');
   } else if(e.type==='gift'){const g=GIFTS[e.gift];const gb=document.getElementById('gift');
    gb.textContent=`@${e.user} أرسل ${g.name}`;gb.classList.add('show');

@@ -7,4 +7,6 @@ const dir=__dirname;const srv=http.createServer((q,r)=>{const f=path.join(dir,de
   for(const q of QS){out.push(plainOf(spokenQuestion(q)));out.push(plainOf(answer(q).html))}
   FILLER.forEach(f=>out.push(plainOf(f)));GIFTS.forEach(g=>out.push(plainOf(`يا هلا والله! تسلم على الدعم… هذي <b>${g.move}</b> لعيونك!`)));
   return [...new Set(out)]});
- fs.writeFileSync(path.join(dir,'texts.json'),JSON.stringify(texts,null,1));console.log(texts.length,'lines');await b.close();srv.close()});
+ fs.writeFileSync(path.join(dir,'texts.json'),JSON.stringify(texts,null,1));console.log(texts.length,'lines');
+ const pieces=await p.evaluate(()=>[...new Set([...Object.values(PH),...DATA.players.map(nm)])]);
+ fs.writeFileSync(path.join(dir,'pieces_texts.json'),JSON.stringify(pieces,null,1));console.log(pieces.length,'pieces');await b.close();srv.close()});
