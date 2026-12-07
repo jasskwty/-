@@ -47,7 +47,7 @@ html,body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:Tj,'N
 #laith{{position:absolute;left:0;top:1310px;width:1080px;height:1540px;transform:scale(.58);transform-origin:50% 0}}
 #eyes{{transform-box:fill-box;transform-origin:center}}#mouthOpen{{transform-box:fill-box;transform-origin:center top}}
 </style></head><body><div id="stage"><div id="bg"></div><div id="rays"></div>
-<div class="brand">ليث الفانتازي</div><div class="badge">شخصية ذكاء اصطناعي</div>
+<div class="brand">ليث الفانتازي</div>
 <div class="h" id="h1">نصايح الجولة <b>{GW}</b></div>
 <div class="h" id="h2"><span>بـ30 ثانية ⏱️</span></div>
 <div id="row">{faces}</div>
