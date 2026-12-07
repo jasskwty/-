@@ -66,7 +66,7 @@ html,body{margin:0;height:100%;background:#111;font-family:Tj,Tahoma,sans-serif;
 .pcard .crown{position:absolute;top:-34px;left:50%;transform:translateX(-50%) scale(0);background:#F4C430;color:#3E1260;font-weight:800;
   font-size:30px;padding:8px 22px;border-radius:999px;white-space:nowrap;transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
 .pcard.win .crown{transform:translateX(-50%) scale(1)}
-.pcard .nm{font-weight:800;font-size:58px;line-height:1.1;color:#3E1260}
+.pcard .nm{font-weight:800;font-size:54px;line-height:1.1;color:#3E1260;direction:ltr;text-align:right}
 .pcard .tm{font-weight:700;font-size:30px;color:#6b6b7b;margin:6px 0 18px}
 .pcard .tm b{background:#3E1260;color:#fff;border-radius:10px;padding:2px 12px;margin-inline-start:8px;direction:ltr;display:inline-block}
 .stat{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #f0eaf5;padding:9px 0;font-size:31px;font-weight:700}
@@ -174,33 +174,57 @@ let l='';for(let x=40;x<510;x+=30)l+=`<line x1="${x}" y1="10" x2="${x}" y2="240"
 
 /* ===== Real FPL data (players.json, built by build_data.py from the official FPL API) ===== */
 let DATA={gw:'?',players:[]};
-const nA=t=>t.toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
-fetch('players.json').then(r=>r.json()).then(d=>{DATA=d;d.players.forEach(p=>p._al=p.alias.map(nA));
+const nA=t=>t.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/پ/g,'ب').replace(/ڤ/g,'ف').replace(/گ/g,'ك');
+/* sound skeleton: the same consonants whether typed in Arabic or English ("هالند" = "هالاند" = "haaland" = HLND) */
+const AR_CLS={'ب':'B','ت':'T','ط':'T','ث':'T','ج':'K','غ':'K','ق':'K','ك':'K','خ':'X','د':'D','ض':'D','ذ':'D','ظ':'D','ر':'R','ز':'S','س':'S','ص':'S','ش':'C','ف':'F','ل':'L','م':'M','ن':'N','ه':'H','ح':'H'};
+function skAr(w){w=w.replace(/تش|چ/g,'ش').replace(/گ/g,'ك').replace(/پ/g,'ب').replace(/ڤ/g,'ف');let o='';[...w].forEach((c,i)=>{const k=AR_CLS[c];if(!k)return;if(k==='H'&&i>0)return;o+=k});return o.replace(/(.)\1+/g,'$1')}
+function skEn(w){w=w.replace(/ß/g,'ss').replace(/[^a-z]/g,' ');let o='';
+ for(const part of w.split(/\s+/).filter(Boolean)){let x=part.replace(/sch|sh|ch/g,'C').replace(/kh/g,'X').replace(/th/g,'t').replace(/ph/g,'f').replace(/gh|ck|qu/g,'k').replace(/wh/g,'w').replace(/c(?=[eiy])/g,'s').replace(/x/g,'ks');
+  [...x].forEach((c,i)=>{const m={b:'B',p:'B',t:'T',d:'D',j:'K',g:'K',k:'K',q:'K',c:'K',s:'S',z:'S',v:'F',f:'F',l:'L',m:'M',n:'N',r:'R',C:'C',X:'X'}[c];
+   if(c==='h'&&i===0){o+='H';return}if(m)o+=m})}
+ return o.replace(/(.)\1+/g,'$1')}
+const skOf=t=>/[a-z]/.test(t)?skEn(t):skAr(t);
+const STOP=new Set(['كابتن','الكابتن','كابتين','ولا','او','ابيع','بيع','اشتري','شراء','منو','مين','هالجوله','الجوله','جوله','تنصح','رايك','وش','شنو','احسن','افضل','ليش','خذ','يستاهل','يلعب','اساسي','بديل','حارس','دفاع','وسط','هجوم','فانتازي','captain','or','vs','buy','sell','who','the','بنش','بوست','تربل','الحارس','الاحسن','الافضل','best','midfielder','defender','forward','goalkeeper','keeper','نقطه','نقاط','بوينت','فريقي','فريق','تشكيله','ترانسفير','تبديل','هدف','اسيست','كلين','شيت']);
+let ALIAS=new Map(),SKEL=new Map();
+const rank=p=>p.own+p.pts/10+(p.status==='u'?-50:0);
+function indexPlayers(){ALIAS=new Map();SKEL=new Map();
+ const put=(m,k,p)=>{if(!k)return;const c=m.get(k);if(!c||rank(p)>rank(c))m.set(k,p)};
+ for(const p of DATA.players){p.alias.forEach(a=>{put(ALIAS,nA(a),p);put(ALIAS,nA(a).replace(/['’]/g,''),p)});
+  [p.en.toLowerCase().split('.').pop(),...(p.ar?p.alias.filter(a=>!/[a-z]/.test(a)):[])].forEach(a=>{const k=skOf(nA(a));if(k.length>=3)put(SKEL,k,p)})}}
+fetch('players.json').then(r=>r.json()).then(d=>{DATA=d;indexPlayers();
  document.getElementById('dsrc').textContent=`أرقام حقيقية · الجولة ${d.gw}`}).catch(()=>{document.getElementById('dsrc').textContent='تعذّر تحميل الأرقام'});
-const nm=p=>p.ar||p.en;
+const nm=p=>p.say||p.en;
 const avgFdr=p=>p.next.length?p.next.reduce((s,f)=>s+f.fdr,0)/p.next.length:3;
 const score=p=>p.xp*1.6+p.form*.6+(5-avgFdr(p))*.9+(p.status==='a'?0:-4);
-/* players mentioned in the text, in the order they were written; one player per alias (most relevant) */
-/* Latin names must match whole words ("white" must not hit "gibbs-white") */
-function idx(T,al){if(!/^[a-z]/.test(al))return T.indexOf(al);let i=-1;while((i=T.indexOf(al,i+1))>=0){const b=T[i-1]||' ',a=T[i+al.length]||' ';if(!/[a-z-]/.test(b)&&!/[a-z-]/.test(a))return i}return -1}
-function findPlayers(t){const T=' '+nA(t)+' ';const hits=new Map();
- for(const p of DATA.players)for(const al of p._al){const i=idx(T,al);if(i>=0&&al.length>=3){const cur=hits.get(al);
-   if(!cur||(p.own+p.pts/10)>(cur.p.own+cur.p.pts/10))hits.set(al,{p,i});break}}
- const byId=new Map();for(const {p,i} of hits.values()){const c=byId.get(p.id);if(!c||i<c.i)byId.set(p.id,{p,i})}
- // drop a player whose alias sits inside a longer alias of another hit (e.g. "جيبس" inside "جيبس وايت")
- return [...byId.values()].sort((x,y)=>x.i-y.i).map(x=>x.p)}
+/* players in the text, in written order, with the word span each one covers */
+function matchPlayers(t){
+ const raw=t.split(/\s+/).filter(Boolean),W=raw.map(w=>nA(w).replace(/[^\p{L}\p{N}.\-]/gu,''));
+ const used=new Array(W.length).fill(false),hits=[];
+ for(let n=3;n>=1;n--)for(let i=0;i+n<=W.length;i++){
+  if(used.slice(i,i+n).some(Boolean))continue;
+  let words=W.slice(i,i+n);if(words.every(w=>STOP.has(w)||!w))continue;
+  if(words[0].length>3&&words[0][0]==='و'&&!ALIAS.has(words.join(' ')))words=[words[0].slice(1),...words.slice(1)]; // "وبالمر" -> "بالمر"
+  const key=words.join(' ');let p=ALIAS.get(key);
+  if(!p&&!words.some(w=>STOP.has(w))){const k=skOf(words.join(''));if(k.length>=3)p=SKEL.get(k)}
+  if(p&&!hits.some(h=>h.p.id===p.id)){hits.push({p,i,n});for(let k=i;k<i+n;k++)used[k]=true}}
+ return {raw,hits:hits.sort((a,b)=>a.i-b.i)}}
+const findPlayers=t=>matchPlayers(t).hits.map(h=>h.p);
+/* the question as Laith says it: player names swapped for their English names */
+function spokenQuestion(t){const {raw,hits}=matchPlayers(t);const out=[];
+ for(let i=0;i<raw.length;i++){const h=hits.find(h=>h.i===i);if(h){const tail=(raw[i+h.n-1].match(/[^\p{L}\p{N}]+$/u)||[''])[0];out.push(`<b>${h.p.say}</b>${tail}`);i+=h.n-1}else out.push(raw[i])}
+ return out.join(' ')}
 const fxTxt=f=>`${f.opp} (${f.home?'H':'A'})`;
 function answer(q){
  const ps=findPlayers(q);
  if(ps.length>=2){const [x,y]=ps;const [a,b]=score(x)>=score(y)?[x,y]:[y,x];
   const why=a.xp>b.xp?`نقاطه المتوقعة ${a.xp} مقابل ${b.xp}`:`مبارياته الجاية أسهل`;
-  return {ps:[x,y],win:a,html:`سؤال سهل… <b>${nm(a)}</b> وما فيها نقاش. ${why}، وفورمته ${a.form}. ${nm(b)} ممكن، بس الحين ${nm(a)} أحسن.`+(b.status!=='a'&&b.news?` وانتبه: ${nm(b)} عليه خبر.`:'')}}
+  return {ps:[x,y],win:a,html:`سؤال سهل… <b>${nm(a)}</b> وما فيها نقاش. ${why}، وفورمته ${a.form}. <b>${nm(b)}</b> ممكن، بس الحين <b>${nm(a)}</b> أحسن.`+(b.status!=='a'&&b.news?` وانتبه: <b>${nm(b)}</b> عليه خبر.`:'')}}
  if(ps.length===1){const p=ps[0];const good=p.status==='a'&&(p.xp>=5||score(p)>=9);
-  const html=p.status!=='a'?`<b>${nm(p)}</b>؟ عليه خبر: ${p.news||'غير جاهز'}… لا تخاطر فيه هالجولة.`:
+  const html=p.status==='u'?`<b>${nm(p)}</b> طلع من الدوري… بيعه على طول.`:p.status!=='a'?`<b>${nm(p)}</b> عليه خبر… لا تخاطر فيه هالجولة.`:
    good?`<b>${nm(p)}</b>؟ خله عندك، نقاطه المتوقعة ${p.xp} وفورمته ${p.form}.`:`<b>${nm(p)}</b> مو أفضل خيار الحين… نقاطه المتوقعة ${p.xp} بس. دوّر بديل بنفس السعر.`;
   return {ps:[p],win:good?p:null,html}}
  if(/كابتن|كابتين|captain/i.test(q)){const top=[...DATA.players].filter(p=>p.status==='a').sort((x,y)=>score(y)-score(x));
-  if(top.length)return {ps:[top[0]],win:top[0],html:`الكابتن هالجولة عندي <b>${nm(top[0])}</b>… نقاطه المتوقعة ${top[0].xp}. والبديل ${nm(top[1])}.`}}
+  if(top.length)return {ps:[top[0]],win:top[0],html:`الكابتن هالجولة عندي <b>${nm(top[0])}</b>… نقاطه المتوقعة ${top[0].xp}. والبديل <b>${nm(top[1])}</b>.`}}
  return {ps:[],html:`سؤال حلو، بس أنا أسد فانتازي… اسألني عن لاعب أو كابتن.`}}
 /* comparison scene */
 function card(el,p,isWin){
@@ -212,7 +236,7 @@ function card(el,p,isWin){
   <div class="stat"><span>أهداف / صناعة</span><span class="ga"></span></div>
   <div class="stat"><span>نسبة الامتلاك</span><span class="own"></span></div>
   <div class="fx"></div><div class="news"></div>`;
- const q=c=>el.querySelector(c);q('.nm').textContent=nm(p);q('.pos').textContent=p.pos;q('.team').textContent=p.team;
+ const q=c=>el.querySelector(c);q('.nm').textContent=nm(p);q('.pos').textContent=(p.ar?p.ar+' · ':'')+p.pos;q('.team').textContent=p.team;
  q('.xp').textContent=p.xp;q('.form').textContent=p.form;q('.price').textContent='£'+p.price+'m';q('.pts').textContent=p.pts;
  q('.ga').textContent=p.g+' / '+p.a;q('.own').textContent=p.own+'%';
  q('.fx').innerHTML=p.next.map(f=>`<div class="f${f.fdr}"></div>`).join('');[...q('.fx').children].forEach((d,i)=>d.textContent=fxTxt(p.next[i]));
@@ -317,7 +341,7 @@ const queue=[];let busy=false,lastEvent=Date.now();
    "Same question" = same players mentioned (any order/spelling), else the same normalized text. */
 const REPEAT_MS=7*60*1000, MAX_WAITING=8, seen=new Map();
 function normAr(t){return t.toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]/gu,'')}
-function qKey(t){const ps=findPlayers(t).map(p=>p.n).sort();return ps.length?'p:'+ps.join('|')+(/كابتن|كابتين|captain/i.test(t)?'|c':''):'t:'+normAr(t)}
+function qKey(t){const ps=findPlayers(t).map(p=>p.id).sort();return ps.length?'p:'+ps.join('|')+(/كابتن|كابتين|captain/i.test(t)?'|c':''):'t:'+normAr(t)}
 function acceptComment(e){
  const now=Date.now(),k=qKey(e.text),uk=e.user.toLowerCase()+'#'+k;
  for(const [x,t] of seen)if(now-t>REPEAT_MS)seen.delete(x);
@@ -331,7 +355,7 @@ async function run(){if(busy)return;busy=true;
   if(e.type==='comment'){
    document.getElementById('quser').textContent='@'+e.user;document.getElementById('qav').textContent=e.user[0].toUpperCase();
    document.getElementById('qtext').textContent=e.text;document.getElementById('qcard').classList.add('show');
-   await say(e.text);const r=answer(e.text);let ids=[];if(r.ps.length)ids=await openSession(r);
+   await say(spokenQuestion(e.text));const r=answer(e.text);let ids=[];if(r.ps.length)ids=await openSession(r);
    const sp=say(r.html);if(ids.length)setTimeout(()=>crown(ids),1200);await sp;await wait(ids.length?1600:400);if(ids.length)await closeSession(ids);
    document.getElementById('qcard').classList.remove('show');
   } else if(e.type==='gift'){const g=GIFTS[e.gift];const gb=document.getElementById('gift');
