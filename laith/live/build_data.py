@@ -69,7 +69,7 @@ def main():
         players.append({
             "id": p["id"], "en": p["web_name"], "ar": (AR.get(p["web_name"]) or [None])[0], "say": spoken(p),
             "alias": AR.get(p["web_name"], []) + sorted({latin(p["web_name"]), latin(p["second_name"]), latin(p["web_name"]).split(".")[-1]}),
-            "first": latin(p["first_name"]),
+            "first": latin(p["first_name"]), "code": p["code"],
             "team": teams[p["team"]], "pos": POS[p["element_type"]], "price": p["now_cost"] / 10,
             "form": float(p["form"]), "pts": p["total_points"], "g": p["goals_scored"], "a": p["assists"],
             "cs": p["clean_sheets"], "mins": p["minutes"], "xp": float(p["ep_next"] or 0),
