@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>غرفتي</title>
+<meta name="claude:search" content="قاعدة بيانات لأغراض الغرفة: تضيف كل غرض ومكانه بالضبط (القطعة، الرف أو الدرج، والصندوق) وتبحث عنه فيظهر مكانه مضاءً على مخطط الغرفة. A room inventory and finder app with a top-down floor plan, search box and item list, like a home storage tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1022);--ink:light-dark(#12162b,#eef0fb);--mut:light-dark(#5b6178,#a3a9c4);
+--blue:light-dark(#2340d8,#3a57f0);--sun:#ffc531;--card:light-dark(#f3f5fc,#171b33);--line:light-dark(#dde1ef,#2a2f4d);
+--wood:light-dark(#d9b98c,#6b5538);--floor:light-dark(#f6efe3,#1b1f38);--wall:light-dark(#12162b,#c8cde6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:var(--blue);color:#fff;padding:22px 16px 26px}
+.w{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 4px;font-weight:700}
+header p{margin:0 0 16px;opacity:.9}
+.sr{display:flex;gap:10px;flex-wrap:wrap}
+#q{flex:1 1 260px;height:56px;border:0;border-radius:14px;padding:0 18px;font-size:18px;background:#fff;color:#12162b}
+.btn{height:56px;padding:0 22px;border:0;border-radius:14px;background:var(--sun);color:#12162b;font-weight:700;cursor:pointer}
+.ghost{background:transparent;border:1.5px solid var(--line);height:44px;border-radius:12px;padding:0 14px;cursor:pointer}
+main{padding:20px 16px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--card);border-radius:18px;padding:12px}
+svg{width:100%;height:auto;display:block}
+.sp rect.f{fill:var(--wood);stroke:var(--wall);stroke-width:2;transition:fill .2s,opacity .2s}
+.sp{cursor:pointer}
+.sp text{fill:var(--ink);font:600 15px "Readex Pro",sans-serif;pointer-events:none}
+.sp.on rect.f{fill:var(--sun)}
+.sp.dim{opacity:.35}
+.sp.sel rect.f{stroke:var(--blue);stroke-width:5}
+.bd circle{fill:var(--blue)}.bd text{fill:#fff;font-size:13px}
+.hint{color:var(--mut);font-size:14px;margin:8px 4px 0}
+#found{display:none;background:var(--sun);color:#12162b;border-radius:16px;padding:14px 18px;margin-bottom:14px}
+#found b{font-size:20px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#list{display:grid;gap:10px}
+.it{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.it h3{margin:0;font-size:18px}
+.loc{color:var(--ink);font-weight:600}
+.loc span{color:var(--blue);font-weight:700}
+.meta{color:var(--mut);font-size:14px;grid-column:1}
+.acts{grid-row:1/span 3;grid-column:2;display:flex;gap:6px}
+.acts button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.empty{color:var(--mut);padding:24px;text-align:center;background:var(--card);border-radius:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.top h2{margin:0;font-size:22px}
+#st{font-size:13px;color:var(--mut)}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+form{padding:20px;display:grid;gap:12px}
+form h2{margin:0}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,select,textarea{height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+textarea{height:80px;padding:10px 12px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row{display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap}
+.secs{display:flex;flex-wrap:wrap;gap:6px}
+.secs button{height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+#toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;display:none;justify-content:space-between;align-items:center;gap:10px;z-index:9}
+#toast button{background:var(--sun);color:#12162b;border:0;border-radius:10px;height:40px;padding:0 14px;font-weight:700;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>غرفتي</h1>
+<p>اكتب اسم أي غرض، ويطلع لك مكانه بالضبط.</p>
+<div class="sr">
+<input id="q" type="search" placeholder="وين الدفتر؟ وين اللعبة؟…" autocomplete="off" aria-label="بحث">
+<button class="btn" id="add">+ أضف غرض</button>
+</div>
+</div></header>
+<main class="w">
+<div class="grid">
+<section class="map">
+<svg id="svg" viewBox="0 0 600 420" role="img" aria-label="مخطط الغرفة"></svg>
+<p class="hint">اضغط على أي قطعة أثاث عشان تشوف اللي داخلها.</p>
+</section>
+<section>
+<div id="found"></div>
+<div class="top"><h2 id="ttl">كل الأغراض</h2><span id="st">جاري التحميل…</span></div>
+<div class="chips" id="cats"></div>
+<div id="list"></div>
+</section>
+</div>
+</main>
+
+<dialog id="dlg">
+<form id="frm">
+<h2 id="ftl">غرض جديد</h2>
+<label>اسم الغرض<input id="fn" required placeholder="مثلاً: دفتر الرياضيات"></label>
+<div class="two">
+<label>النوع<select id="fc"></select></label>
+<label>العدد<input id="fq" type="number" min="1" value="1" inputmode="numeric"></label>
+</div>
+<label>وين بالغرفة؟<select id="fp"></select></label>
+<label>أي رف أو درج؟<input id="fs" placeholder="مثلاً: الرف الثاني"></label>
+<div class="secs" id="sugg"></div>
+<label>داخل شنو؟ (اختياري)<input id="fb" placeholder="مثلاً: الصندوق الأزرق، يمين"></label>
+<label>ملاحظة (اختياري)<textarea id="fo"></textarea></label>
+<div class="row"><button class="btn" type="submit">حفظ</button><button class="ghost" type="button" id="cancel">إلغاء</button></div>
+</form>
+</dialog>
+<div id="toast" role="status"><span id="tm"></span><button id="undo">تراجع</button></div>
+
+<script>
+{
+const P=[
+ {id:'wardrobe',n:'الدولاب',x:30,y:30,w:210,h:72,s:['الرف الأول','الرف الثاني','الرف الثالث','الدرج','المعلّق','فوق الدولاب']},
+ {id:'shelf',n:'المكتبة',x:30,y:124,w:62,h:166,s:['الرف الأول','الرف الثاني','الرف الثالث','الرف الرابع','الرف الأخير']},
+ {id:'desk',n:'المكتب',x:30,y:318,w:240,h:76,s:['فوق المكتب','الدرج الأول','الدرج الثاني','تحت المكتب']},
+ {id:'night',n:'الكومودينو',x:258,y:30,w:62,h:62,s:['فوقه','الدرج الأول','الدرج الثاني']},
+ {id:'bed',n:'السرير',x:336,y:30,w:236,h:164,s:['تحت السرير','درج السرير','على السرير']},
+ {id:'boxes',n:'الصناديق',x:452,y:292,w:120,h:102,s:['الصندوق الأول','الصندوق الثاني','الصندوق الثالث']},
+ {id:'other',n:'مكان ثاني',s:['على الأرض','ورا الباب','عند الشباك']}
+];
+const C=[['book','دفاتر وكتب'],['game','ألعاب'],['tool','أدوات'],['tech','إلكترونيات'],['cloth','ملابس'],['misc','أشياء ثانية']];
+const PN=Object.fromEntries(P.map(p=>[p.id,p.n])),CN=Object.fromEntries(C);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+let items=new Map(),cat='',place='',editing=null,db=null,local=false,last=null;
+
+$('#fc').innerHTML=C.map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#fp').innerHTML=P.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');
+
+function where(it){return [PN[it.place]||'مكان ثاني',it.sec,it.box].filter(Boolean).map(esc).join(' ← ')}
+
+function view(){
+ const q=norm($('#q').value.trim());
+ return [...items.entries()].map(([id,v])=>({id,...v})).filter(it=>{
+  if(cat&&it.cat!==cat)return false;
+  if(!q)return true;
+  return norm([it.name,it.sec,it.box,it.note,PN[it.place],CN[it.cat]].join(' ')).includes(q);
+ });
+}
+
+function drawMap(hit,q){
+ const cnt={};for(const it of hit)cnt[it.place]=(cnt[it.place]||0)+1;
+ const all={};for(const it of items.values())all[it.place]=(all[it.place]||0)+1;
+ let s=`<rect x="12" y="12" width="576" height="396" fill="var(--floor)" stroke="var(--wall)" stroke-width="8"/>
+ <rect x="300" y="404" width="90" height="12" fill="var(--floor)"/>
+ <path d="M300 408 A90 90 0 0 1 390 318" fill="none" stroke="var(--mut)" stroke-dasharray="4 4"/>
+ <line x1="300" y1="408" x2="390" y2="318" stroke="var(--mut)" stroke-width="2"/>
+ <text x="345" y="398" text-anchor="middle" fill="var(--mut)" font-size="12">الباب</text>
+ <rect x="588" y="230" width="8" height="50" fill="var(--blue)"/>
+ <rect x="136" y="150" width="210" height="130" rx="20" fill="none" stroke="var(--line)" stroke-width="3"/>`;
+ for(const p of P){if(!p.x)continue;
+  const n=(q||cat?cnt[p.id]:all[p.id])||0,cls=['sp',q||cat?(n?'on':'dim'):'',place===p.id?'sel':''].join(' ');
+  s+=`<g class="${cls}" data-p="${p.id}" tabindex="0" role="button" aria-label="${p.n}: ${n}">
+  <rect class="f" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8"/>
+  ${p.id==='bed'?`<rect x="${p.x+10}" y="${p.y+10}" width="60" height="${p.h-20}" rx="10" fill="var(--bg)" opacity=".7"/>`:''}
+  <text x="${p.x+p.w/2}" y="${p.y+p.h/2+5}" text-anchor="middle" ${p.w<70&&p.h<70?'style="font-size:11px"':''} ${p.h>p.w?`transform="rotate(-90 ${p.x+p.w/2} ${p.y+p.h/2})"`:''}>${p.n}</text>
+  ${n?`<g class="bd"><circle cx="${p.x+p.w-4}" cy="${p.y+4}" r="14"/><text x="${p.x+p.w-4}" y="${p.y+9}" text-anchor="middle">${n}</text></g>`:''}
+  </g>`;}
+ $('#svg').innerHTML=s;
+}
+
+function render(){
+ const q=$('#q').value.trim();
+ const hit=view(),shown=place?hit.filter(i=>i.place===place):hit;
+ drawMap(hit,q);
+ $('#cats').innerHTML=[['','الكل'],...C].map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${v}</button>`).join('')
+  +(place?`<button class="chip" data-clear aria-pressed="true">${PN[place]} ✕</button>`:'');
+ $('#ttl').textContent=place?PN[place]:q?`نتائج «${q}»`:'كل الأغراض';
+ const f=$('#found');
+ if(q&&shown.length===1){f.style.display='block';f.innerHTML=`تلقاه هني:<b>${where(shown[0])}</b>`}
+ else if(q&&!shown.length&&items.size){f.style.display='block';f.innerHTML=`<b>ما لقيته</b>جرّب كلمة ثانية، أو أضفه للقائمة.`}
+ else f.style.display='none';
+ shown.sort((a,b)=>(b.t||0)-(a.t||0));
+ $('#list').innerHTML=shown.length?shown.map(it=>`<article class="it">
+  <h3>${esc(it.name)}${it.qty>1?` <small>×${esc(it.qty)}</small>`:''}</h3>
+  <div class="loc"><span>المكان:</span> ${where(it)}</div>
+  <div class="meta">${esc(CN[it.cat]||'')}${it.note?' · '+esc(it.note):''}</div>
+  <div class="acts"><button data-e="${esc(it.id)}" aria-label="تعديل">تعديل</button><button data-d="${esc(it.id)}" aria-label="حذف">حذف</button></div>
+ </article>`).join(''):`<div class="empty">${items.size?'ما في شي هني.':'الغرفة فاضية للحين. اضغط «أضف غرض» وسجّل أول شي، مثلاً دفتر أو لعبة، ووين حطيته.'}</div>`;
+}
+
+function sugg(){const p=P.find(p=>p.id===$('#fp').value);$('#sugg').innerHTML=p.s.map(x=>`<button type="button">${x}</button>`).join('')}
+
+function openF(id,pre){
+ editing=id;const it=id?items.get(id):{cat:cat||'book',place:pre||place||'wardrobe',qty:1};
+ $('#ftl').textContent=id?'تعديل الغرض':'غرض جديد';
+ $('#fn').value=it.name||'';$('#fc').value=it.cat||'misc';$('#fq').value=it.qty||1;$('#fp').value=it.place||'other';
+ $('#fs').value=it.sec||'';$('#fb').value=it.box||'';$('#fo').value=it.note||'';sugg();
+ $('#dlg').showModal();$('#fn').focus();
+}
+
+function saveLocal(){try{localStorage.setItem('room-items',JSON.stringify([...items]))}catch(e){}}
+async function put(id,data){
+ if(db){await db.collection('items').doc(id).set(data)}
+ else{items.set(id,data);saveLocal();render()}
+}
+async function del(id){
+ if(db){await db.collection('items').doc(id).delete()}
+ else{items.delete(id);saveLocal();render()}
+}
+function toast(m,undo){$('#tm').textContent=m;$('#undo').style.display=undo?'':'none';$('#toast').style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').style.display='none',6000)}
+
+$('#frm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('#fn').value.trim();if(!name)return;
+ const data={name,cat:$('#fc').value,qty:Math.max(1,+$('#fq').value||1),place:$('#fp').value,sec:$('#fs').value.trim(),box:$('#fb').value.trim(),note:$('#fo').value.trim(),t:Date.now()};
+ const id=editing||('i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+ $('#dlg').close();
+ try{await put(id,data);toast(editing?'تم التعديل':'تمت الإضافة')}catch(err){toast('ما قدرت أحفظ: '+(err?.message||''))}
+});
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#fp').onchange=sugg;
+$('#sugg').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#fs').value=e.target.textContent}};
+$('#add').onclick=()=>openF(null);
+$('#q').oninput=render;
+$('#cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-clear'))place='';else cat=b.dataset.c;render()};
+$('#list').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.e)openF(b.dataset.e);
+ if(b.dataset.d){const id=b.dataset.d;last=[id,{...items.get(id)}];try{await del(id);toast('انحذف «'+last[1].name+'»',true)}catch(err){toast('ما قدرت أحذف')}}
+};
+$('#undo').onclick=async()=>{if(last){const [id,d]=last;last=null;$('#toast').style.display='none';try{await put(id,d)}catch(e){}}};
+const pick=e=>{const g=e.target.closest('.sp');if(!g)return;place=place===g.dataset.p?'':g.dataset.p;render();if(innerWidth<860&&place)$('#ttl').scrollIntoView({behavior:'smooth'})};
+$('#svg').addEventListener('click',pick);
+$('#svg').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+
+function useLocal(){
+ local=true;try{items=new Map(JSON.parse(localStorage.getItem('room-items')||'[]'))}catch(e){}
+ $('#st').textContent='محفوظ في هذا الجهاز فقط';render();
+}
+render();
+const timer=setTimeout(()=>{$('#st').textContent='ما وصلت البيانات للحين…'},10000);
+if(window.claude&&claude.use){
+ claude.use('db').then(d=>{
+  if(!d){clearTimeout(timer);useLocal();return}
+  db=d;
+  db.collection('items').onSnapshot(s=>{
+   items=new Map(s.docs.map(x=>[x.id,{...x.data()}]));
+   if(!s.metadata.fromCache){clearTimeout(timer);$('#st').textContent=items.size+' غرض محفوظ'}
+   render();
+  },err=>{clearTimeout(timer);$('#st').textContent='تعذّر الاتصال بالبيانات'});
+ }).catch(()=>{clearTimeout(timer);useLocal()});
+}else{clearTimeout(timer);useLocal()}
+}
+</script>
+</body>
+</html>
