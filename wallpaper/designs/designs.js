@@ -290,20 +290,32 @@ const DESIGNS = [
   <div class="c"><div class="a fit">${q.a}</div><div class="b fit">${B(q)}</div></div>
   <div class="m"><div class="x">${M1}</div><div class="y">${M2}</div></div>` },
 
-/* 14 — Concrete: grey wall, gothic-kufi, yellow tape */
+/* 14 — Concrete: grey wall, gothic-kufi, yellow tape.
+   Layout keeps clear of the lock-screen clock/widgets (top ~290px) and the
+   flashlight/camera buttons (bottom ~820px). Long quotes wrap and shrink. */
 { name: 'Concrete', css: `
   #wall { background: #8D8B87; color: #111; }
   .tape { background: #F6D32D; color: #111; font-family: Cairo; font-weight: 700; padding: 6px 16px; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
-  .v { top: 262px; right: 22px; transform: rotate(2deg); font-size: 18px; line-height: 1.6; }
-  .c { top: 420px; left: 20px; right: 20px; text-align: center; }
-  .c .a { font-family: Blaka; font-size: 82px; line-height: 1.25; color: #0D0D0D; text-shadow: 1px 1px 0 rgba(255,255,255,.25); }
-  .c .b { font-family: Cairo; font-weight: 700; font-size: 20px; margin-top: 8px; color: #F4F4F4; background: #111; display: inline-block; padding: 2px 14px 4px; }
-  .m { top: 740px; left: 22px; transform: rotate(-2deg); font-size: 19px; line-height: 1.6; }
+  .v { top: 292px; right: 22px; transform: rotate(2deg); font-size: 18px; line-height: 1.6; }
+  .c { top: 392px; left: 34px; right: 34px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .c .a { font-family: Blaka; font-size: 82px; line-height: 1.3; color: #0D0D0D; text-shadow: 1px 1px 0 rgba(255,255,255,.25); width: 100%; text-wrap: balance; }
+  .c .b { margin-top: 14px; font-family: Cairo; font-weight: 700; font-size: 20px; line-height: 1.95; width: 100%; text-wrap: balance; }
+  .c .b span { background: #111; color: #F4F4F4; padding: 3px 12px 5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .m { top: 716px; left: 22px; transform: rotate(-2deg); font-size: 19px; line-height: 1.6; }
   .m .x { opacity: .55; text-decoration: line-through; }`,
   html: q => `${NOISE(.6, 'multiply', .55)}${NOISE(.25, 'overlay', 2.2)}
   <div class="tape v"><div>${V1}</div><div>${V2}</div></div>
-  <div class="c"><div class="a fit">${q.a}</div>${q.b ? `<div class="b fit" data-w="380">${q.b}</div>` : ''}</div>
-  <div class="tape m"><div class="x">${M1}</div><div class="y">${M2}</div></div>` },
+  <div class="c"><div class="a">${q.a}</div>${q.b ? `<div class="b"><span>${q.b}</span></div>` : ''}</div>
+  <div class="tape m"><div class="x">${M1}</div><div class="y">${M2}</div></div>`,
+  after: w => {
+    const box = w.querySelector('.c'), a = w.querySelector('.c .a'), b = w.querySelector('.c .b');
+    // label: at most 3 lines, never below 15px
+    if (b) { let fb = 20; while (b.offsetHeight > 3 * 20 * 1.95 + 4 && fb > 15) { fb -= .5; b.style.fontSize = fb + 'px'; } }
+    // headline: shrink until the whole block fits the box and no word overflows
+    let fa = 82;
+    const tooBig = () => box.scrollHeight > box.clientHeight || a.scrollWidth > a.clientWidth;
+    while (tooBig() && fa > 28) { fa -= 2; a.style.fontSize = fa + 'px'; }
+  } },
 
 /* 15 — Emerald: islamic geometry, gold */
 { name: 'Emerald', css: `
