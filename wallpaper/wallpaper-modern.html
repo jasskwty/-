@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Kufi; src: url(fonts/noto-kufi-arabic-arabic-900-normal.woff2); font-weight: 900; }
+  @font-face { font-family: Cairo; src: url(fonts/cairo-arabic-900-normal.woff2); font-weight: 900; }
+  @font-face { font-family: Plex; src: url(fonts/ibm-plex-sans-arabic-arabic-300-normal.woff2); font-weight: 300; }
+  @font-face { font-family: Plex; src: url(fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2); font-weight: 500; }
+  @font-face { font-family: Plex; src: url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2); font-weight: 700; }
+  @font-face { font-family: Plex; src: url(fonts/ibm-plex-sans-arabic-latin-500-normal.woff2); font-weight: 500; unicode-range: U+0000-00FF; }
+
+  :root { --bg: #F2F0EB; --ink: #0E0E0E; --mute: rgba(14,14,14,.42); --hot: #FF4F1A; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 430px; height: 932px; overflow: hidden; background: var(--bg); }
+  .wall { position: relative; width: 430px; height: 932px; overflow: hidden; background: var(--bg); color: var(--ink); }
+
+  /* mesh-gradient orb */
+  .orb { position: absolute; border-radius: 50%; filter: blur(46px); }
+  .o1 { width: 300px; height: 300px; left: 120px; top: 360px; background: #FF5A1F; opacity: .78; }
+  .o2 { width: 230px; height: 230px; left: 40px;  top: 330px; background: #FF9EC4; opacity: .85; }
+  .o3 { width: 220px; height: 220px; left: 180px; top: 500px; background: #FFC53D; opacity: .80; }
+  .grain { position: absolute; inset: 0; opacity: .16; mix-blend-mode: multiply; pointer-events: none; }
+
+  .tag { font-family: Plex; font-weight: 500; font-size: 12px; letter-spacing: 2px; direction: ltr; flex-direction: row-reverse; color: var(--mute); display: flex; align-items: center; gap: 8px; }
+  .tag::after { content: ""; flex: 1; height: 1px; background: rgba(14,14,14,.18); }
+
+  /* 01 — verse */
+  .verse { position: absolute; top: 250px; left: 28px; right: 28px; }
+  .verse .h { font-family: Plex; font-weight: 500; font-size: 21px; line-height: 1.55; }
+  .verse .h1 { margin-top: 10px; text-align: right; }
+  .verse .h2 { text-align: left; }
+
+  /* 03 — the core */
+  .core { position: absolute; top: 372px; left: 28px; right: 28px; }
+  .core .giant { font-family: Kufi; font-weight: 900; font-size: 124px; line-height: .96; letter-spacing: -1px; }
+  .core .giant .dot { color: var(--hot); }
+  .core .sub { margin-top: 16px; font-family: Plex; font-weight: 700; font-size: 21px; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .core .sub .pill { background: var(--ink); color: #fff; padding: 0 12px 2px; border-radius: 999px; }
+
+  /* the strip — 100 bars, filled from the right */
+  .strip { position: absolute; top: 706px; right: 28px; width: calc(1096px / 3); height: 34px; overflow: visible; }
+
+  /* 02 — maxim */
+  .maxim { position: absolute; top: 762px; left: 28px; right: 28px; }
+  .maxim .l { font-family: Plex; font-size: 20px; line-height: 1.6; }
+  .maxim .l.a { font-weight: 300; color: var(--mute); margin-top: 10px; }
+  .maxim .l.b { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wall">
+  <div class="orb o2"></div><div class="orb o1"></div><div class="orb o3"></div>
+  <svg class="grain" width="430" height="932">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)"/>
+  </svg>
+
+  <div class="verse">
+    <div class="tag">01</div>
+    <div class="h h1">إمّا توردها مواريد الأبطال</div>
+    <div class="h h2">ولا استرح وخلّ المراجل لأهلها</div>
+  </div>
+
+  <div class="core">
+    <div class="giant">الألم<br>مؤقت<span class="dot">.</span></div>
+    <div class="sub">لكنّ الاستسلام يدوم <span class="pill">إلى الأبد</span></div>
+  </div>
+
+  <svg class="strip" id="strip" viewBox="0 0 1096 102"></svg>
+
+  <div class="maxim">
+    <div class="tag">02</div>
+    <div class="l a">المنسحب لا يفوز أبداً</div>
+    <div class="l b">والفائز لا ينسحب أبداً</div>
+  </div>
+</div>
+<script>
+  // 100 bars drawn on whole device pixels; filled from the right.
+  const s = document.getElementById('strip');
+  let h = '';
+  for (let i = 0; i < 100; i++) {
+    const x = 1096 - 7 - i * 11;
+    if (i === 96) h += `<rect x="${x}" y="-18" width="7" height="138" rx="3.5" fill="#FF4F1A"/>`;
+    else h += `<rect x="${x}" y="0" width="7" height="102" rx="3" fill="${i < 97 ? '#0E0E0E' : 'rgba(14,14,14,.14)'}"/>`;
+  }
+  s.innerHTML = h;
+</script>
+</body>
+</html>
