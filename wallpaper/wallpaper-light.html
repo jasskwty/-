@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Amiri; src: url(fonts/amiri-arabic-700-normal.woff2); font-weight: 700; }
+  @font-face { font-family: Ruqaa; src: url(fonts/aref-ruqaa-arabic-700-normal.woff2); font-weight: 700; }
+  @font-face { font-family: Kufi; src: url(fonts/reem-kufi-arabic-400-normal.woff2); font-weight: 400; }
+  @font-face { font-family: Kufi; src: url(fonts/reem-kufi-arabic-700-normal.woff2); font-weight: 700; }
+
+  :root { --gold: #A8741C; --gold-hi: #8A5A0E; --ink: #1F1A13; --dim: rgba(31,26,19,.45); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 430px; height: 932px; overflow: hidden; background: #F6F0E4; }
+
+  .wall {
+    position: relative; width: 430px; height: 932px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 55% 30% at 50% 58%, rgba(255,255,255,.95), transparent 70%),
+      radial-gradient(ellipse 70% 38% at 50% 58%, rgba(232,196,120,.28), transparent 75%),
+      radial-gradient(ellipse 120% 60% at 50% 115%, rgba(214,170,96,.30), transparent 70%),
+      linear-gradient(#FBF7EF, #F5EEDF 55%, #EFE4CF);
+    color: var(--ink);
+  }
+  .grain { position: absolute; inset: 0; opacity: .10; mix-blend-mode: multiply; pointer-events: none; }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 70% at 50% 52%, transparent 60%, rgba(150,110,50,.22)); pointer-events: none; }
+
+  /* ===== Verse (top, below the lock-screen clock) ===== */
+  .verse { position: absolute; top: 262px; left: 34px; right: 34px; font-family: Amiri; font-weight: 700; }
+  .verse .h { font-size: 25px; line-height: 1.5; letter-spacing: .2px; text-shadow: none; }
+  .verse .h1 { text-align: right; }
+  .verse .h2 { text-align: left; color: var(--gold-hi); }
+  .verse .orn { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0; }
+  .verse .orn i { display: block; height: 1px; width: 70px; background: linear-gradient(90deg, transparent, rgba(168,116,28,.7)); }
+  .verse .orn i:last-child { transform: scaleX(-1); }
+  .verse .orn b { width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--gold); }
+
+  /* ===== Center ring ===== */
+  .ring { position: absolute; left: 50%; top: 545px; width: 300px; height: 300px; transform: translate(-50%, -50%); }
+  .ring svg { position: absolute; inset: 0; overflow: visible; }
+  .core { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .core .big { font-family: Ruqaa; font-weight: 700; font-size: 40px; line-height: 1.25; color: var(--ink); text-shadow: none; }
+  .core .mid { font-family: Kufi; font-weight: 400; font-size: 18px; letter-spacing: .5px; word-spacing: 5px; color: var(--gold); margin: 6px 0 4px; display: flex; align-items: center; gap: 8px; }
+  .core .mid::before, .core .mid::after { content: ""; width: 22px; height: 1px; background: rgba(168,116,28,.5); }
+  .core .forever { color: var(--gold-hi); text-shadow: 0 0 22px rgba(232,190,100,.35); }
+
+  /* ===== Bottom quote ===== */
+  .maxim { position: absolute; top: 738px; left: 0; right: 0; text-align: center; font-family: Kufi; word-spacing: 7px; }
+  .maxim .l { font-size: 24px; font-weight: 700; line-height: 1.75; }
+  .maxim .l .x { color: var(--gold); }
+  .maxim .l.b { color: var(--dim); font-weight: 400; }
+  .maxim .l.b .x { color: rgba(31,26,19,.65); }
+</style>
+</head>
+<body>
+<div class="wall">
+  <svg class="grain" width="430" height="932">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)"/>
+  </svg>
+
+  <div class="verse">
+    <div class="h h1">إمّا توردها مواريد الأبطال</div>
+    <div class="orn"><i></i><b></b><i></i></div>
+    <div class="h h2">ولا استرح وخلّ المراجل لأهلها</div>
+  </div>
+
+  <div class="ring">
+    <svg id="ticks" viewBox="-150 -150 300 300"></svg>
+    <div class="core">
+      <div class="big">الألم مؤقت</div>
+      <div class="mid">لكنّ الاستسلام</div>
+      <div class="big forever">يدوم إلى الأبد</div>
+    </div>
+  </div>
+
+  <div class="maxim">
+    <div class="l b">المنسحب <span class="x">لا يفوز</span> أبداً</div>
+    <div class="l">والفائز <span class="x">لا ينسحب</span> أبداً</div>
+  </div>
+
+  <div class="vignette"></div>
+</div>
+
+<script>
+  // 100 marks around the ring; the first `lit` glow, the rest wait.
+  const svg = document.getElementById('ticks');
+  const NS = 'http://www.w3.org/2000/svg';
+  const total = 100, lit = 97, r1 = 132, r2 = 146;
+  svg.innerHTML = `<defs>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="bigglow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+    <circle r="122" fill="none" stroke="rgba(168,116,28,.18)" stroke-width="1"/>`;
+  for (let i = 0; i < total; i++) {
+    const a = (i / total) * 2 * Math.PI - Math.PI / 2; // clockwise from the top
+    const on = i < lit, last = i === lit - 1;
+    const len = last ? 10 : (i % 10 === 0 ? 5 : 0);
+    const x1 = Math.cos(a) * (r1 - len / 2), y1 = Math.sin(a) * (r1 - len / 2);
+    const x2 = Math.cos(a) * (r2 + len / 2), y2 = Math.sin(a) * (r2 + len / 2);
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+    l.setAttribute('stroke-linecap', 'round');
+    if (on) {
+      const t = i / (lit - 1);                     // builds from dim to blazing
+      const alpha = 0.6 + 0.4 * Math.pow(t, 2);
+      l.setAttribute('stroke', last ? '#6E4508' : `rgba(176,122,30,${alpha})`);
+      l.setAttribute('stroke-width', last ? 3.2 : 2.2);
+      
+    } else {
+      l.setAttribute('stroke', 'rgba(31,26,19,.12)');
+      l.setAttribute('stroke-width', 2);
+    }
+    svg.appendChild(l);
+  }
+  // halo on the last lit mark
+  const a = ((lit - 1) / total) * 2 * Math.PI - Math.PI / 2;
+  const h = document.createElementNS(NS, 'circle');
+  h.setAttribute('cx', Math.cos(a) * 139); h.setAttribute('cy', Math.sin(a) * 139);
+  h.setAttribute('r', 9); h.setAttribute('fill', 'rgba(220,160,60,.55)'); h.setAttribute('filter', 'url(#bigglow)');
+  svg.insertBefore(h, svg.children[1]);
+</script>
+</body>
+</html>
