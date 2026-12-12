@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 430px; height: 932px; overflow: hidden; }
+  #wall { position: relative; width: 430px; height: 932px; overflow: hidden; }
+  #wall > * { position: absolute; }
+  .fit { white-space: nowrap; }
+</style>
+<style id="dcss"></style>
+</head>
+<body>
+<div id="wall"></div>
+<script src="designs.js"></script>
+<script>
+  const P = new URLSearchParams(location.search);
+  const d = DESIGNS[(+P.get('d') || 1) - 1];
+  const q = { a: P.get('a') || 'الألم مؤقت', b: P.get('b') ?? 'لكنّ الاستسلام يدوم إلى الأبد' };
+  document.getElementById('dcss').textContent = d.css;
+  document.getElementById('wall').innerHTML = d.html(q);
+  document.fonts.ready.then(() => {
+    // shrink any .fit element until it fits its box width (data-w) or its parent
+    document.querySelectorAll('.fit').forEach(el => {
+      const max = +el.dataset.w || el.parentElement.clientWidth;
+      const r = document.createRange(); r.selectNodeContents(el);
+      const textW = () => r.getBoundingClientRect().width;  // width of the text itself, not its box
+      let fs = parseFloat(getComputedStyle(el).fontSize);
+      while (textW() > max && fs > 8) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    });
+    if (d.after) d.after(document.getElementById('wall'));
+    document.body.dataset.ready = '1';
+  });
+</script>
+</body>
+</html>
