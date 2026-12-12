@@ -12,7 +12,7 @@ export const LINKS = {
   midGroup6: 'https://chat.whatsapp.com/I3HAsCUWngq9DHao6SoPLD',
   midGroup7: 'https://chat.whatsapp.com/EXl4PiV2rv4GCozNxwEdCx',
   midGroup8: 'https://chat.whatsapp.com/JHH13speyYN2HlI4cHOgFG',
-  midGroup9: 'https://chat.whatsapp.com/L9VTeMNoz47D4JwE1FrcOL',
+  midGroup9: 'https://chat.whatsapp.com/CGjPEpTgvim5hhmkn4OV3u',
   midChannel: 'https://whatsapp.com/channel/0029VbDqhgjIXnloaxMkkm0v',
   finalReview: 'https://wa.me/96555846498',
   instagram: 'https://www.instagram.com/r6rd',
