@@ -4,11 +4,14 @@ import { activeSubjects, computeResult, gradeFor, cumulative, neededIn12, scaleF
 
 const fill = (subs, v) => Object.fromEntries(subs.map((s, i) => [s.key, typeof v === 'function' ? v(i) : v]));
 
-test('سلّم التقديرات مطابق لملف الإكسل', () => {
+test('سلّم التقديرات مطابق للائحة وزارة التربية 2026', () => {
   assert.equal(gradeFor(97).letter, 'A+');
   assert.equal(gradeFor(96.99).letter, 'A');
-  assert.equal(gradeFor(90).points, 3.3);
-  assert.equal(gradeFor(50).letter, 'D');
+  assert.equal(gradeFor(94).points, 3.8);
+  assert.equal(gradeFor(90).points, 3.65);
+  assert.equal(gradeFor(67).letter, 'D+');
+  assert.equal(gradeFor(60).letter, 'D-');
+  assert.equal(gradeFor(50).letter, 'E');
   assert.equal(gradeFor(49.99).letter, 'F');
 });
 

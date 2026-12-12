@@ -74,7 +74,7 @@ export const TRACKS = {
     label: 'العاشر',
     subjects: [
       S('math', 'الرياضيات', 80), S('arabic', 'اللغة العربية', 60), S('chemistry', 'الكيمياء', 60),
-      S('physics', 'الفيزياء', 60), S('islamic', 'التربية الإسلامية', 40), S('english', 'اللغة الإنجليزية', 40),
+      S('physics', 'الفيزياء', 60), S('islamic', 'التربية الإسلامية', 60), S('english', 'اللغة الإنجليزية', 60),
       S('biology', 'الأحياء', 40), S('social', 'تاريخ الكويت (الاجتماعيات)', 40), S('quran', 'القرآن الكريم', 20),
       PC('الحاسوب (المعلوماتية)'), PE,
     ],
@@ -95,7 +95,7 @@ export const TRACKS = {
     subjects: [
       S('math', 'الرياضيات', 100), S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80),
       S('chemistry', 'الكيمياء', 80), S('physics', 'الفيزياء', 80), S('biology', 'الأحياء', 60),
-      S('geology', 'الجيولوجيا', 60), S('islamic', 'التربية الإسلامية', 40), S('quran', 'القرآن الكريم', 20),
+      S('geology', 'الجيولوجيا', 60), S('islamic', 'التربية الإسلامية', 80), S('quran', 'القرآن الكريم', 20),
       PC('الحاسوب'), PE, FREE1, FREE2,
     ],
   },
@@ -104,7 +104,7 @@ export const TRACKS = {
     subjects: [
       S('arabic', 'اللغة العربية', 80), S('english', 'اللغة الإنجليزية', 80), S('french', 'اللغة الفرنسية', 80),
       S('history', 'التاريخ', 80), S('geography', 'الجغرافيا', 80), S('psychology', 'علم النفس والاجتماع', 60),
-      S('islamic', 'التربية الإسلامية', 40), S('statistics', 'الإحصاء', 40), S('quran', 'القرآن الكريم', 20),
+      S('islamic', 'التربية الإسلامية', 80), S('statistics', 'الإحصاء', 40), S('quran', 'القرآن الكريم', 20),
       PC('الحاسوب'), PE, FREE1, FREE2,
     ],
   },
@@ -128,19 +128,21 @@ export const TRACKS = {
   },
 };
 
-// سلّم التقديرات المعتمد (من نفس الملف): A+ يبدأ من 97، والنجاح من 50
+// سلّم التقديرات المعتمد — مطابق للائحة التنظيمية الشاملة للتعليم (وزارة التربية 2026، المادة الثالثة)
 export const GPA_SCALE = [
-  { min: 97, letter: 'A+', points: 4.0, label: 'امتياز مرتفع' },
-  { min: 94, letter: 'A', points: 3.7, label: 'امتياز' },
-  { min: 90, letter: 'A-', points: 3.3, label: 'امتياز منخفض' },
-  { min: 87, letter: 'B+', points: 3.0, label: 'جيد جداً مرتفع' },
-  { min: 84, letter: 'B', points: 2.7, label: 'جيد جداً' },
-  { min: 80, letter: 'B-', points: 2.3, label: 'جيد جداً منخفض' },
-  { min: 77, letter: 'C+', points: 2.0, label: 'جيد مرتفع' },
-  { min: 74, letter: 'C', points: 1.7, label: 'جيد' },
-  { min: 70, letter: 'C-', points: 1.3, label: 'جيد منخفض' },
-  { min: 60, letter: 'D+', points: 1.0, label: 'مقبول' },
-  { min: 50, letter: 'D', points: 0.7, label: 'مقبول منخفض' },
+  { min: 97, letter: 'A+', points: 4.0, label: 'ممتاز مرتفع' },
+  { min: 94, letter: 'A', points: 3.8, label: 'ممتاز' },
+  { min: 90, letter: 'A-', points: 3.65, label: 'ممتاز منخفض' },
+  { min: 87, letter: 'B+', points: 3.45, label: 'جيد جداً مرتفع' },
+  { min: 84, letter: 'B', points: 3.3, label: 'جيد جداً' },
+  { min: 80, letter: 'B-', points: 3.15, label: 'جيد جداً منخفض' },
+  { min: 77, letter: 'C+', points: 2.95, label: 'جيد مرتفع' },
+  { min: 74, letter: 'C', points: 2.8, label: 'جيد' },
+  { min: 70, letter: 'C-', points: 2.65, label: 'جيد منخفض' },
+  { min: 67, letter: 'D+', points: 2.45, label: 'مقبول مرتفع' },
+  { min: 64, letter: 'D', points: 2.3, label: 'مقبول' },
+  { min: 60, letter: 'D-', points: 2.15, label: 'مقبول منخفض' },
+  { min: 50, letter: 'E', points: 1.95, label: 'مجتاز' },
   { min: 0, letter: 'F', points: 0.0, label: 'راسب' },
 ];
 
