@@ -25,6 +25,11 @@ const TEAMS = {
   arabi:   { ar: 'العربي',   code: 'ARB', bg: '#138A36', fg: '#fff' },
   salmiya: { ar: 'السالمية', code: 'SAL', bg: '#3FA9F5', fg: '#fff' },
   sahel:   { ar: 'الساحل',   code: 'SAH', bg: '#0FA3A3', fg: '#fff' },
+  // الدوري السعودي
+  alnassr: { ar: 'النصر',    code: 'NSR', bg: '#FCD116', fg: '#0A1A33' },
+  alhilal: { ar: 'الهلال',   code: 'HIL', bg: '#1C4FA1', fg: '#fff' },
+  ittihad: { ar: 'الاتحاد',  code: 'ITT', bg: '#F2C200', fg: '#000' },
+  alahli:  { ar: 'الأهلي',   code: 'AHL', bg: '#00843D', fg: '#fff' },
 };
 
 // ---------- عناصر مشتركة ----------
@@ -71,8 +76,23 @@ function pill(text, kind = 'gold') {
   return `<div class="pill pill-${kind}">${kind === 'live' ? '<span class="dot"></span>' : ''}${text}</div>`;
 }
 
+// إذا فيه شعار رسمي في designs/logos يُستخدم، وإلا درع بلون النادي
+const LOGO_DIR = path.join(ROOT, 'logos');
+function logoFile(t) {
+  for (const ext of ['svg', 'png', 'webp', 'jpg']) {
+    if (fs.existsSync(path.join(LOGO_DIR, `${t}.${ext}`))) return `../../logos/${t}.${ext}`;
+  }
+  return null;
+}
+
 function badge(t, size = 120) {
   const team = TEAMS[t];
+  const logo = logoFile(t);
+  if (logo) {
+    return `<div class="badge" style="width:${size}px;height:${size * 1.15}px">
+      <img src="${logo}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))">
+    </div>`;
+  }
   return `<div class="badge" style="width:${size}px;height:${size * 1.15}px">
     <svg viewBox="0 0 100 115" width="${size}" height="${size * 1.15}">
       <path d="M50 3 L95 18 V58 C95 85 75 104 50 112 C25 104 5 85 5 58 V18 Z" fill="${team.bg}" stroke="#fff" stroke-width="4"/>
