@@ -10,7 +10,7 @@ const HTML_DIR = path.join(__dirname, 'html');
 fs.mkdirSync(HTML_DIR, { recursive: true });
 
 // ---------- الهوية ----------
-const BRAND = { name: 'المدرّج', handle: '@AlMudarraj' };
+const BRAND = { name: 'المدرّج', handle: '@mdrjafc' };
 const C = {
   navy: '#0A1A33', deep: '#050E1E', panel: '#12284A', line: '#1E3A66',
   gold: '#E8B84A', goldDeep: '#B8862A', white: '#FFFFFF', muted: '#8FA3C0', live: '#E5303A',
