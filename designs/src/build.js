@@ -1,4 +1,4 @@
-// يولّد قوالب "ديوانية الكورة" كصور PNG
+// يولّد قوالب "المدرّج" كصور PNG
 // التشغيل: node designs/src/build.js
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +10,7 @@ const HTML_DIR = path.join(__dirname, 'html');
 fs.mkdirSync(HTML_DIR, { recursive: true });
 
 // ---------- الهوية ----------
-const BRAND = { name: 'ديوانية الكورة', handle: '@Q8_Diwaniya' };
+const BRAND = { name: 'المدرّج', handle: '@AlMudarraj' };
 const C = {
   navy: '#0A1A33', deep: '#050E1E', panel: '#12284A', line: '#1E3A66',
   gold: '#E8B84A', goldDeep: '#B8862A', white: '#FFFFFF', muted: '#8FA3C0', live: '#E5303A',
@@ -101,10 +101,22 @@ function ball(size) {
   </svg>`;
 }
 
+// شعار المدرّج: ثلاث طبقات مدرّجات فوق خط الملعب وكرة في الوسط
+function standsSvg(size) {
+  const band = (r1, r2, cy, fill) =>
+    `<path d="M ${50 - r1} ${cy} A ${r1} ${r1 * 0.78} 0 0 1 ${50 + r1} ${cy} L ${50 + r2} ${cy} A ${r2} ${r2 * 0.78} 0 0 0 ${50 - r2} ${cy} Z" fill="${fill}"/>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100"><g transform="translate(0,-7)">
+    ${band(44, 35, 66, C.gold)}
+    ${band(32, 23, 66, '#fff')}
+    ${band(20, 12, 66, C.gold)}
+    <rect x="6" y="68" width="88" height="5" rx="2.5" fill="#fff"/>
+    <g transform="translate(41,74) scale(.18)">${ball(100).replace(/<\/?svg[^>]*>/g, '')}</g></g>
+  </svg>`;
+}
 function logoMark(size) {
   return `<div class="mark" style="width:${size}px;height:${size}px">
     <div class="mark-ring"></div>
-    <div class="mark-ball">${ball(Math.round(size * 0.56))}</div>
+    <div class="mark-ball">${standsSvg(Math.round(size * 0.78))}</div>
   </div>`;
 }
 
@@ -527,7 +539,7 @@ EXTRA['banner'] = { w: 1500, h: 500, html: page(`<div class="canvas" style="widt
   <div class="bn">
     <div><h1>${BRAND.name}</h1><p>كل شي عن الكورة الكويتية والخليجية والآسيوية</p>
       <div class="tags"><span>الكويت</span><span>الخليج</span><span>آسيا</span><span>مباشر</span></div></div>
-    <div style="margin-left:240px">${logoMark(300)}</div>
+    <div style="margin-left:80px">${logoMark(300)}</div>
   </div></div>`, { w: 1500, h: 500 }) };
 
 EXTRA['watermark'] = { w: 700, h: 160, html: page(`<div style="width:700px;height:160px;display:flex;align-items:center;gap:22px;padding:0 20px">
