@@ -617,7 +617,8 @@ EXTRA['gallery-gulf'] = gallery('شعارات الخليج', ['Qatar', 'United A
 EXTRA['gallery-arab-asia'] = gallery('شعارات العرب الآسيويين', ['Iraq', 'Jordan', 'Syria', 'Lebanon', 'Palestine', 'Yemen']);
 
 // ---------- التصدير ----------
-(async () => {
+module.exports = { C, BRAND, page, frame, badge, team, pill, logoMark, brandLockup, footer, ball, playerSrc, HTML_DIR, ROOT };
+if (require.main === module) (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ deviceScaleFactor: 1 });
   const pg = await ctx.newPage();
