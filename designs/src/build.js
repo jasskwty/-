@@ -492,6 +492,46 @@ T['10-super-poll'] = frame(`
   </div>
 `, { tag: 'الديوانية', foot: 'صوّت بالتغريدة' });
 
+// 11) خبر بدون صورة: رقم كبير + عنوان
+T['11-news-jaber'] = frame(`
+  <style>
+    .nj-head{margin-top:70px}
+    .nj-head .title{font-size:76px;line-height:1.25}
+    .nj-big{margin-top:60px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+    .nj-c{padding:46px 20px;border-radius:30px;background:rgba(18,40,74,.8);border:2px solid ${C.line};text-align:center}
+    .nj-c b{display:block;font-weight:900;font-size:130px;line-height:1;color:${C.gold}}
+    .nj-c span{display:block;margin-top:14px;font-weight:800;font-size:36px}
+    .nj-dates{margin-top:40px;padding:30px 40px;border-radius:26px;border:2px solid ${C.gold};
+      background:linear-gradient(90deg, rgba(232,184,74,.2), rgba(232,184,74,.04));font-size:36px;font-weight:800;line-height:1.8}
+  </style>
+  <div class="nj-head"><div class="title">استاد جابر جاهز<br><span class="gold">لاستضافة السوبر السعودي</span></div></div>
+  <div class="nj-big">
+    <div class="nj-c"><b class="num">60</b><span>ألف متفرج</span></div>
+    <div class="nj-c"><b class="num">4</b><span>ملاعب جاهزة</span></div>
+  </div>
+  <div class="nj-dates">السبت والأحد: نصف النهائي<br>الأربعاء 23 ديسمبر: النهائي</div>
+`, { tag: 'النشرة', foot: 'استاد جابر الأحمد الدولي' });
+
+// 12) تصويت: مين بطل الدوري؟
+T['12-league-poll'] = frame(`
+  <style>
+    .lp-q{margin-top:60px;text-align:center}
+    .lp-q .title{font-size:76px}
+    .lp-row{margin-top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    .lp-c{display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 10px;border-radius:30px;background:rgba(18,40,74,.8);border:2px solid ${C.line}}
+    .lp-c.lead{border-color:${C.gold};background:linear-gradient(180deg, rgba(232,184,74,.22), rgba(18,40,74,.8))}
+    .lp-c b{font-weight:900;font-size:44px}
+    .lp-c span{font-weight:800;font-size:30px;color:${C.muted}}
+    .lp-c span i{font-style:normal;color:${C.gold}}
+    .lp-other{margin-top:26px;text-align:center;font-weight:800;font-size:36px;padding:26px;border-radius:24px;border:2px dashed ${C.line};color:${C.muted}}
+  </style>
+  <div class="lp-q"><div class="title">مين بطل دوري زين؟</div><div class="sub">بعد 11 جولة • رد بفريقك 👇</div></div>
+  <div class="lp-row">
+    ${[['kuwait', 28, true], ['qadsia', 22], ['kazma', 20]].map(([t, p, l]) => `<div class="lp-c ${l ? 'lead' : ''}">${badge(t, 140)}<b>${team(t).ar}</b><span><i class="num">${p}</i> نقطة</span></div>`).join('')}
+  </div>
+  <div class="lp-other">ولا فريق ثاني بيقلب الطاولة؟</div>
+`, { tag: 'الديوانية', foot: 'صوّت بالرد' });
+
 // 8) بطاقة خبر (مكان للصورة)
 T['08-news'] = page(`<div class="canvas" style="padding:0">
   <style>
