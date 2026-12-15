@@ -1,0 +1,65 @@
+{
+  "Kuwait/Al Nasr SC (Kuwait)": "النصر", "Kuwait/Al-Arabi SC (Kuwait)": "العربي", "Kuwait/Al-Fahaheel SC": "الفحيحيل",
+  "Kuwait/Al-Jahra SC": "الجهراء", "Kuwait/Al-Jazeera FC": "الجزيرة", "Kuwait/Al-Sahel SC (Kuwait)": "الساحل",
+  "Kuwait/Al-Salmiya SC": "السالمية", "Kuwait/Al-Shabab SC (Kuwait)": "الشباب", "Kuwait/Al-Shamiya FC": "الشامية",
+  "Kuwait/Al-Tadamon SC (Kuwait)": "التضامن", "Kuwait/Al-Yarmouk SC (Kuwait)": "اليرموك", "Kuwait/Burgan SC": "برقان",
+  "Kuwait/Ittihad Al-Shorta SC": "اتحاد الشرطة", "Kuwait/Kazma SC": "كاظمة", "Kuwait/Khaitan SC": "خيطان",
+  "Kuwait/Kuwait SC": "الكويت", "Kuwait/Qadsia SC": "القادسية", "Kuwait/Sulaibikhat SC": "الصليبيخات",
+
+  "Saudi Arabia/Abha Club": "أبها", "Saudi Arabia/Al Faisaly FC": "الفيصلي", "Saudi Arabia/Al Fateh SC": "الفتح",
+  "Saudi Arabia/Al Hilal SFC": "الهلال", "Saudi Arabia/Al Qadsiah FC": "القادسية", "Saudi Arabia/Al Shabab Club": "الشباب",
+  "Saudi Arabia/Al Taawoun FC": "التعاون", "Saudi Arabia/Al-Ahli Saudi FC": "الأهلي", "Saudi Arabia/Al-Ettifaq Club": "الاتفاق",
+  "Saudi Arabia/Al-Fayha Club": "الفيحاء", "Saudi Arabia/Al-Hazem FC": "الحزم", "Saudi Arabia/Al-Ittihad Club (Jeddah)": "الاتحاد",
+  "Saudi Arabia/Al-Khaleej FC": "الخليج", "Saudi Arabia/Al-Kholood Club": "الخلود", "Saudi Arabia/Al-Nassr FC": "النصر",
+  "Saudi Arabia/Al-Riyadh SC": "الرياض", "Saudi Arabia/Diriyah Club": "الدرعية", "Saudi Arabia/Neom SC": "نيوم",
+
+  "Qatar/Al Ahli SC (Doha)": "الأهلي", "Qatar/Al Duhail SC": "الدحيل", "Qatar/Al Sadd SC": "السد",
+  "Qatar/Al Shahaniya SC": "الشحانية", "Qatar/Al-Arabi SC (Qatar)": "العربي", "Qatar/Al-Gharafa SC": "الغرافة",
+  "Qatar/Al-Rayyan SC": "الريان", "Qatar/Al-Sailiya SC": "السيلية", "Qatar/Al-Shamal SC": "الشمال",
+  "Qatar/Al-Wakrah SC": "الوكرة", "Qatar/Lusail SC": "لوسيل", "Qatar/Qatar SC": "قطر",
+
+  "United Arab Emirates/Ajman Club": "عجمان", "United Arab Emirates/Al Ain FC": "العين", "United Arab Emirates/Al Dhafra FC": "الظفرة",
+  "United Arab Emirates/Al Jazira Club": "الجزيرة", "United Arab Emirates/Al Wahda FC": "الوحدة", "United Arab Emirates/Al Wasl F.C.": "الوصل",
+  "United Arab Emirates/Al-Nasr SC (Dubai)": "النصر", "United Arab Emirates/Baniyas Club": "بني ياس", "United Arab Emirates/Hatta Club": "حتا",
+  "United Arab Emirates/Kalba FC": "كلباء", "United Arab Emirates/Khor Fakkan Club": "خورفكان", "United Arab Emirates/Shabab Al Ahli Club": "شباب الأهلي",
+  "United Arab Emirates/Sharjah FC": "الشارقة", "United Arab Emirates/United FC (Dubai)": "يونايتد",
+
+  "Oman/Al Nasr SCSC (Salalah)": "النصر", "Oman/Al-Nahda Club (Oman)": "النهضة", "Oman/Al-Orouba SC": "العروبة",
+  "Oman/Al-Seeb Club": "السيب", "Oman/Dhofar Club": "ظفار", "Oman/Fanja SC": "فنجاء", "Oman/Muscat Club": "مسقط",
+  "Oman/Oman Club": "نادي عُمان", "Oman/Sur SC": "صور", "Oman/Suwaiq Club": "السويق",
+
+  "Bahrain/A'Ali SC": "عالي", "Bahrain/Al Ahli Club (Manama)": "الأهلي", "Bahrain/Al-Hala SC": "الحالة",
+  "Bahrain/Al-Khaldiya SC": "الخالدية", "Bahrain/Al-Muharraq SC": "المحرق", "Bahrain/Al-Najma SC (Bahrain)": "النجمة",
+  "Bahrain/Al-Riffa SC": "الرفاع", "Bahrain/Al-Shabab Club (Manama)": "الشباب", "Bahrain/Bahrain SC": "البحرين",
+  "Bahrain/Budaiya Club": "البديع", "Bahrain/Hidd SCC": "الحد", "Bahrain/Malkiya Club": "المالكية", "Bahrain/Sitra Club": "سترة",
+
+  "Iraq/Al-Gharraf SC": "الغراف", "Iraq/Al-Kahrabaa SC": "الكهرباء", "Iraq/Al-Karkh SC": "الكرخ",
+  "Iraq/Al-Karma SC": "الكرمة", "Iraq/Al-Minaa SC": "الميناء", "Iraq/Al-Mosul SC": "الموصل", "Iraq/Al-Naft SC": "النفط",
+  "Iraq/Al-Quwa Al-Jawiya": "القوة الجوية", "Iraq/Al-Shorta SC": "الشرطة", "Iraq/Al-Talaba SC": "الطلبة",
+  "Iraq/Al-Zawraa SC": "الزوراء", "Iraq/Diyala SC": "ديالى", "Iraq/Duhok SC": "دهوك", "Iraq/Erbil SC": "أربيل",
+  "Iraq/Ghaz Al-Shamal SC": "غاز الشمال", "Iraq/Karbala SC": "كربلاء", "Iraq/Naft Maysan SC": "نفط ميسان",
+  "Iraq/Newroz SC": "نوروز", "Iraq/Zakho SC": "زاخو",
+
+  "Jordan/Al-Arabi SC (Irbid)": "العربي", "Jordan/Al-Baqa'a SC": "البقعة", "Jordan/Al-Faisaly SC": "الفيصلي",
+  "Jordan/Al-Hussein SC (Irbid)": "الحسين إربد", "Jordan/Al-Jazeera SC (Amman)": "الجزيرة", "Jordan/Al-Ramtha SC": "الرمثا",
+  "Jordan/Al-Salt SC": "السلط", "Jordan/Al-Wehdat SC": "الوحدات", "Jordan/Doqara SC": "دوقرة", "Jordan/Shabab Al-Ordon SC": "شباب الأردن",
+
+  "Syria/Al Ittihad Ahli of Aleppo SC": "أهلي حلب", "Syria/Al-Fotuwa SC": "الفتوة", "Syria/Al-Hurriya SC": "الحرية",
+  "Syria/Al-Jaish SC (Syria)": "الجيش", "Syria/Al-Karamah SC": "الكرامة", "Syria/Al-Shorta SC (Syria)": "الشرطة",
+  "Syria/Al-Wahda SC (Syria)": "الوحدة", "Syria/Damascus Al-Ahli Club": "أهلي دمشق", "Syria/Homs Al Fidaa SC": "حمص الفداء",
+  "Syria/Hutteen SC": "حطين", "Syria/Nawair SC": "النواعير", "Syria/Taliya SC": "الطليعة", "Syria/Tishreen SC": "تشرين",
+
+  "Lebanon/AC Tripoli": "طرابلس", "Lebanon/Akhaa Ahli Aley FC": "الإخاء الأهلي عاليه", "Lebanon/Al Ahed FC": "العهد",
+  "Lebanon/Al Ansar FC": "الأنصار", "Lebanon/Al Mabarra Club": "المبرة", "Lebanon/Al Riyadi Al Abbasiyah Club": "الرياضي العباسية",
+  "Lebanon/Jwaya SC": "جويا", "Lebanon/Nejmeh SC": "النجمة", "Lebanon/Safa SC": "الصفاء", "Lebanon/Sagesse SC (football)": "الحكمة",
+  "Lebanon/Shabab Al Sahel FC": "شباب الساحل", "Lebanon/Tadamon SC Sour": "التضامن صور",
+
+  "Palestine/Ahli Al-Khaleel": "أهلي الخليل", "Palestine/Hilal Al-Quds Club": "هلال القدس", "Palestine/Jabal Al-Mukaber Club": "جبل المكبر",
+  "Palestine/Markaz Balata": "مركز بلاطة", "Palestine/Markaz Shabab Al-Am'ari": "مركز شباب الأمعري",
+  "Palestine/Shabab Al-Dhahiriya SC": "شباب الظاهرية", "Palestine/Shabab Al-Khaleel SC": "شباب الخليل",
+  "Palestine/Shabab Alsamu": "شباب السموع", "Palestine/Taraji Wadi Al-Nes": "ترجي وادي النيص", "Palestine/Thaqafi Tulkarem": "ثقافي طولكرم",
+
+  "Yemen/Ahli Sanaa Club": "أهلي صنعاء", "Yemen/Al Hilal Al Sahili": "الهلال الساحلي", "Yemen/Al-Oruba (Zabid)": "العروبة",
+  "Yemen/Al-Shaab Hadramaut": "شعب حضرموت", "Yemen/Al-Tadamun Hadramaut": "التضامن حضرموت",
+  "Yemen/Al-Wehda SCC (Sanaa)": "وحدة صنعاء", "Yemen/Fahman SCC": "فحمان"
+}

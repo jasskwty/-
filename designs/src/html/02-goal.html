@@ -32,27 +32,32 @@ body{font-family:'Cairo',sans-serif;color:#FFFFFF;overflow:hidden;
 .gold{color:#E8B84A}
 .num{font-family:'Cairo';font-feature-settings:'tnum'}
 </style></head><body><div class="canvas" style="overflow:hidden;background:
-    radial-gradient(700px 600px at 50% 42%, rgba(232,184,74,.35), transparent 70%)">
+    radial-gradient(700px 600px at 50% 46%, rgba(232,184,74,.38), transparent 70%)">
   <div class="stripes"></div>
   <style>
-    .burst{position:absolute;left:50%;top:44%;width:1500px;height:1500px;transform:translate(-50%,-50%);opacity:.10;
+    .burst{position:absolute;left:50%;top:48%;width:1500px;height:1500px;transform:translate(-50%,-50%);opacity:.10;
       background:repeating-conic-gradient(#E8B84A 0 6deg, transparent 6deg 18deg);border-radius:50%;
       -webkit-mask:radial-gradient(circle, #000 20%, transparent 62%)}
-    .goal-word{margin-top:70px;text-align:center;font-weight:900;font-size:180px;line-height:1.15;color:#E8B84A;
-      text-shadow:0 8px 0 #B8862A, 0 20px 60px rgba(0,0,0,.5);position:relative}
-    .scorer{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:20px;position:relative}
-    .scorer .nm{font-weight:900;font-size:76px}
-    .minute{display:flex;align-items:center;justify-content:center;width:150px;height:150px;border-radius:50%;
-      border:6px solid #E8B84A;font-weight:900;font-size:60px;direction:ltr;background:#050E1E}
-    .bar{margin-top:56px;position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
-      background:#fff;color:#050E1E;border-radius:26px;overflow:hidden;height:130px}
-    .bar .t{display:flex;align-items:center;gap:20px;padding:0 30px;font-weight:900;font-size:44px}
+    .goal-word{margin-top:30px;text-align:center;font-weight:900;font-size:150px;line-height:1.15;color:#E8B84A;
+      text-shadow:0 8px 0 #B8862A, 0 20px 60px rgba(0,0,0,.5);position:relative;z-index:1}
+    .hero{position:absolute;left:50%;bottom:300px;transform:translateX(-50%);height:720px;z-index:0;
+      filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+    .fade{position:absolute;left:0;right:0;bottom:250px;height:260px;background:linear-gradient(180deg, transparent, #050E1E 85%);z-index:1}
+    .scorer{position:absolute;left:60px;right:60px;bottom:290px;display:flex;align-items:center;justify-content:center;gap:26px;z-index:2}
+    .scorer .nm{font-weight:900;font-size:64px;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+    .minute{display:flex;align-items:center;justify-content:center;width:130px;height:130px;border-radius:50%;flex:none;
+      border:6px solid #E8B84A;font-weight:900;font-size:52px;direction:ltr;background:#050E1E}
+    .bar{position:absolute;left:60px;right:60px;bottom:150px;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+      background:#fff;color:#050E1E;border-radius:26px;overflow:hidden;height:120px}
+    .bar .t{display:flex;align-items:center;gap:20px;padding:0 30px;font-weight:900;font-size:42px}
     .bar .t:last-child{justify-content:flex-end}
     .bar .s{background:#050E1E;color:#fff;height:100%;display:flex;align-items:center;padding:0 40px;
-      font-weight:900;font-size:72px;direction:rtl;gap:18px}
+      font-weight:900;font-size:68px;direction:rtl;gap:18px}
+    .footer{position:absolute;left:60px;right:60px;bottom:56px;z-index:2}
   </style>
   <div class="burst"></div>
-  <div class="top"><div class="brand"><div class="mark" style="width:76px;height:76px">
+  <img class="hero" src="../../players/Kuwait%20SC/Taha%20Yassine%20Khenissi.png"><div class="fade"></div>
+  <div class="top" style="z-index:3"><div class="brand"><div class="mark" style="width:76px;height:76px">
     <div class="mark-ring"></div>
     <div class="mark-ball"><svg width="43" height="43" viewBox="0 0 100 100">
     <defs><clipPath id="bc43"><circle cx="50" cy="50" r="48"/></clipPath></defs>
@@ -62,15 +67,15 @@ body{font-family:'Cairo',sans-serif;color:#FFFFFF;overflow:hidden;
   </svg></div>
   </div><div class="brand-name">ديوانية الكورة</div></div><div class="pill pill-live"><span class="dot"></span>مباشر</div></div>
   <div class="goal-word">قووووول</div>
-  <div class="scorer"><div class="minute num">34'</div><div class="nm">اسم اللاعب</div></div>
+  <div class="scorer"><div class="minute num">34'</div><div class="nm">طه ياسين الخنيسي</div></div>
   <div class="bar">
-    <div class="t"><div class="badge" style="width:80px;height:92px">
-      <img src="../../logos/kuwait.png" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))">
+    <div class="t"><div class="badge" style="width:76px;height:87.39999999999999px">
+      <img src="../../logos/kuwait.png" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.45))">
     </div>الكويت</div>
     <div class="s num"><span>1</span><span style="color:#E8B84A">–</span><span>0</span></div>
-    <div class="t">كاظمة<div class="badge" style="width:80px;height:92px">
-      <img src="../../logos/kazma.png" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))">
+    <div class="t">كاظمة<div class="badge" style="width:76px;height:87.39999999999999px">
+      <img src="../../logos/kazma.png" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.45))">
     </div></div>
   </div>
-  <div class="footer"><div class="handle">@Q8_Diwaniya</div><div class="foot-left">دوري زين الكويتي</div></div>
+  <div class="footer"><div class="handle">@Q8_Diwaniya</div><div class="foot-left">نموذج • لا يُنشر</div></div>
 </div></body></html>

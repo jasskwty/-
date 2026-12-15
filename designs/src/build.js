@@ -60,6 +60,18 @@ const TEAMS = {
   tbd2: { ar: 'فائز الأحد', code: '?', bg: '#12284A', fg: '#E8B84A' },
 };
 
+// مكتبة الأندية الآسيوية: أي نادي يُكتب "الدولة/اسم النادي بالإنجليزي"
+// مثال: 'Qatar/Al Sadd SC'. الأسماء العربية في clubs-ar.json
+const AR = JSON.parse(fs.readFileSync(path.join(__dirname, 'clubs-ar.json'), 'utf8'));
+function team(t) {
+  if (TEAMS[t]) return TEAMS[t];
+  if (t.includes('/')) {
+    const ar = AR[t] || t.split('/')[1].replace(/\s*\(.*\)$/, '');
+    return { ar, code: '?', bg: C.panel, fg: C.gold };
+  }
+  throw new Error('نادي غير معروف: ' + t);
+}
+
 // ---------- عناصر مشتركة ----------
 function pentagon(cx, cy, r, rot = -90) {
   const pts = [];
@@ -107,6 +119,10 @@ function pill(text, kind = 'gold') {
 // إذا فيه شعار رسمي في designs/logos يُستخدم، وإلا درع بلون النادي
 const LOGO_DIR = path.join(ROOT, 'logos');
 function logoFile(t) {
+  if (t.includes('/')) {
+    const f = path.join(LOGO_DIR, 'asia', `${t}.png`);
+    return fs.existsSync(f) ? '../../logos/asia/' + t.split('/').map(encodeURIComponent).join('/') + '.png' : null;
+  }
   for (const ext of ['svg', 'png', 'webp', 'jpg']) {
     if (fs.existsSync(path.join(LOGO_DIR, `${t}.${ext}`))) return `../../logos/${t}.${ext}`;
   }
@@ -114,19 +130,19 @@ function logoFile(t) {
 }
 
 function badge(t, size = 120) {
-  const team = TEAMS[t];
+  const team_ = team(t);
   const logo = logoFile(t);
   if (logo) {
     return `<div class="badge" style="width:${size}px;height:${size * 1.15}px">
-      <img src="${logo}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))">
+      <img src="${logo}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.45))">
     </div>`;
   }
   return `<div class="badge" style="width:${size}px;height:${size * 1.15}px">
     <svg viewBox="0 0 100 115" width="${size}" height="${size * 1.15}">
-      <path d="M50 3 L95 18 V58 C95 85 75 104 50 112 C25 104 5 85 5 58 V18 Z" fill="${team.bg}" stroke="#fff" stroke-width="4"/>
+      <path d="M50 3 L95 18 V58 C95 85 75 104 50 112 C25 104 5 85 5 58 V18 Z" fill="${team_.bg}" stroke="#fff" stroke-width="4"/>
       <path d="M50 3 L95 18 V58 C95 85 75 104 50 112 Z" fill="#000" opacity="0.12"/>
     </svg>
-    <span style="color:${team.fg};font-size:${size * 0.24}px">${team.code}</span>
+    <span style="color:${team_.fg};font-size:${size * 0.24}px">${team_.code}</span>
   </div>`;
 }
 
@@ -190,71 +206,101 @@ function frame(inner, { tag = '', tagKind = 'gold', foot = '' } = {}) {
 // ---------- القوالب ----------
 const T = {};
 
+// صور اللاعبين: designs/players/<النادي>/<اسم اللاعب>.png (خلفية شفافة)
+function playerSrc(p) {
+  if (!p) return null;
+  const f = path.join(ROOT, 'players', `${p}.png`);
+  if (!fs.existsSync(f)) throw new Error('صورة اللاعب غير موجودة: ' + p);
+  return '../../players/' + p.split('/').map(encodeURIComponent).join('/') + '.png';
+}
+
 // 1) بطاقة النتيجة
-T['01-result'] = frame(`
+function resultCard({ comp, home, away, hs, as, homeGoals = [], awayGoals = [], motm, motmPhoto, tag = 'صباح الكورة', foot = '' }) {
+  const g = (list) => list.map(([n, m]) => `${ball(30)} ${n} <span class="gold num">${m}'</span>`).join('<br>');
+  const ph = playerSrc(motmPhoto);
+  return frame(`
   <style>
-    .comp{margin-top:70px;text-align:center}
-    .score-row{margin-top:60px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px}
+    .comp{margin-top:56px;text-align:center}
+    .score-row{margin-top:44px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px}
     .team{display:flex;flex-direction:column;align-items:center;gap:22px}
     .team-name{font-weight:900;font-size:46px}
     .score{display:flex;align-items:center;gap:26px;font-weight:900;font-size:190px;line-height:1;direction:rtl}
     .score .dash{color:${C.gold};font-size:110px}
     .ft{margin:22px auto 0;width:max-content}
-    .scorers{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:34px 40px;background:rgba(18,40,74,.75);border:2px solid ${C.line};border-radius:28px}
+    .scorers{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:28px 40px;background:rgba(18,40,74,.75);border:2px solid ${C.line};border-radius:28px}
     .scorers div{font-size:32px;font-weight:700;line-height:1.75}
     .scorers svg{vertical-align:-4px;margin-left:8px}
     .scorers div:last-child{text-align:left}
-    .mom{margin-top:34px;display:flex;align-items:center;justify-content:space-between;padding:26px 40px;border-radius:24px;
-      background:linear-gradient(90deg, rgba(232,184,74,.22), rgba(232,184,74,.05));border:2px solid ${C.gold}}
+    .mom{position:relative;margin-top:${ph ? 70 : 34}px;height:${ph ? 190 : 110}px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-radius:24px;
+      background:linear-gradient(90deg, rgba(232,184,74,.28), rgba(232,184,74,.06));border:2px solid ${C.gold}}
     .mom .l{font-size:30px;color:${C.gold};font-weight:800}
-    .mom .n{font-size:40px;font-weight:900}
+    .mom .n{font-size:44px;font-weight:900}
+    .mom .txt{display:flex;flex-direction:column;gap:4px}
+    .mom img{position:absolute;left:30px;bottom:0;height:270px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
   </style>
-  <div class="comp"><div class="sub">دوري زين الكويتي • الجولة 12</div></div>
+  <div class="comp"><div class="sub">${comp}</div></div>
   <div class="score-row">
-    <div class="team">${badge('kuwait', 190)}<div class="team-name">الكويت</div></div>
-    <div><div class="score num"><span>2</span><span class="dash">–</span><span>1</span></div>
+    <div class="team">${badge(home, 190)}<div class="team-name">${team(home).ar}</div></div>
+    <div><div class="score num"><span>${hs}</span><span class="dash">–</span><span>${as}</span></div>
       <div class="ft">${pill('النهاية', 'ghost')}</div></div>
-    <div class="team">${badge('kazma', 190)}<div class="team-name">كاظمة</div></div>
+    <div class="team">${badge(away, 190)}<div class="team-name">${team(away).ar}</div></div>
   </div>
-  <div class="scorers">
-    <div>${ball(30)} اسم اللاعب <span class="gold num">23'</span><br>${ball(30)} اسم اللاعب <span class="gold num">67'</span></div>
-    <div>${ball(30)} اسم اللاعب <span class="gold num">88'</span></div>
-  </div>
-  <div class="mom"><div class="l">رجل المباراة</div><div class="n">اسم اللاعب</div></div>
-`, { tag: 'صباح الكورة', foot: 'استاد جابر الأحمد' });
+  <div class="scorers"><div>${g(homeGoals)}</div><div>${g(awayGoals)}</div></div>
+  <div class="mom"><div class="txt"><div class="l">رجل المباراة ⭐</div><div class="n">${motm}</div></div>${ph ? `<img src="${ph}">` : ''}</div>
+`, { tag, foot });
+}
 
 // 2) قوووول
-T['02-goal'] = page(`<div class="canvas" style="overflow:hidden;background:
-    radial-gradient(700px 600px at 50% 42%, rgba(232,184,74,.35), transparent 70%)">
+function goalCard({ comp, home, away, hs, as, scorer, minute, photo }) {
+  const ph = playerSrc(photo);
+  return page(`<div class="canvas" style="overflow:hidden;background:
+    radial-gradient(700px 600px at 50% 46%, rgba(232,184,74,.38), transparent 70%)">
   <div class="stripes"></div>
   <style>
-    .burst{position:absolute;left:50%;top:44%;width:1500px;height:1500px;transform:translate(-50%,-50%);opacity:.10;
+    .burst{position:absolute;left:50%;top:48%;width:1500px;height:1500px;transform:translate(-50%,-50%);opacity:.10;
       background:repeating-conic-gradient(${C.gold} 0 6deg, transparent 6deg 18deg);border-radius:50%;
       -webkit-mask:radial-gradient(circle, #000 20%, transparent 62%)}
-    .goal-word{margin-top:70px;text-align:center;font-weight:900;font-size:180px;line-height:1.15;color:${C.gold};
-      text-shadow:0 8px 0 ${C.goldDeep}, 0 20px 60px rgba(0,0,0,.5);position:relative}
-    .scorer{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:20px;position:relative}
-    .scorer .nm{font-weight:900;font-size:76px}
-    .minute{display:flex;align-items:center;justify-content:center;width:150px;height:150px;border-radius:50%;
-      border:6px solid ${C.gold};font-weight:900;font-size:60px;direction:ltr;background:${C.deep}}
-    .bar{margin-top:56px;position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
-      background:#fff;color:${C.deep};border-radius:26px;overflow:hidden;height:130px}
-    .bar .t{display:flex;align-items:center;gap:20px;padding:0 30px;font-weight:900;font-size:44px}
+    .goal-word{margin-top:${ph ? 30 : 70}px;text-align:center;font-weight:900;font-size:${ph ? 150 : 180}px;line-height:1.15;color:${C.gold};
+      text-shadow:0 8px 0 ${C.goldDeep}, 0 20px 60px rgba(0,0,0,.5);position:relative;z-index:1}
+    .hero{position:absolute;left:50%;bottom:300px;transform:translateX(-50%);height:${ph ? 720 : 0}px;z-index:0;
+      filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+    .fade{position:absolute;left:0;right:0;bottom:250px;height:260px;background:linear-gradient(180deg, transparent, ${C.deep} 85%);z-index:1}
+    .scorer{${ph ? 'position:absolute;left:60px;right:60px;bottom:290px;' : 'margin-top:30px;position:relative;'}display:flex;align-items:center;justify-content:center;gap:26px;z-index:2}
+    .scorer .nm{font-weight:900;font-size:${ph ? 64 : 76}px;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+    .minute{display:flex;align-items:center;justify-content:center;width:130px;height:130px;border-radius:50%;flex:none;
+      border:6px solid ${C.gold};font-weight:900;font-size:52px;direction:ltr;background:${C.deep}}
+    .bar{${ph ? 'position:absolute;left:60px;right:60px;bottom:150px;' : 'margin-top:56px;position:relative;'}z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+      background:#fff;color:${C.deep};border-radius:26px;overflow:hidden;height:120px}
+    .bar .t{display:flex;align-items:center;gap:20px;padding:0 30px;font-weight:900;font-size:42px}
     .bar .t:last-child{justify-content:flex-end}
     .bar .s{background:${C.deep};color:#fff;height:100%;display:flex;align-items:center;padding:0 40px;
-      font-weight:900;font-size:72px;direction:rtl;gap:18px}
+      font-weight:900;font-size:68px;direction:rtl;gap:18px}
+    .footer{position:${ph ? 'absolute;left:60px;right:60px;bottom:56px' : 'relative'};z-index:2}
   </style>
   <div class="burst"></div>
-  <div class="top">${brandLockup()}${pill('مباشر', 'live')}</div>
+  ${ph ? `<img class="hero" src="${ph}"><div class="fade"></div>` : ''}
+  <div class="top" style="z-index:3">${brandLockup()}${pill('مباشر', 'live')}</div>
   <div class="goal-word">قووووول</div>
-  <div class="scorer"><div class="minute num">34'</div><div class="nm">اسم اللاعب</div></div>
+  <div class="scorer"><div class="minute num">${minute}'</div><div class="nm">${scorer}</div></div>
   <div class="bar">
-    <div class="t">${badge('kuwait', 80)}الكويت</div>
-    <div class="s num"><span>1</span><span style="color:${C.gold}">–</span><span>0</span></div>
-    <div class="t">كاظمة${badge('kazma', 80)}</div>
+    <div class="t">${badge(home, 76)}${team(home).ar}</div>
+    <div class="s num"><span>${hs}</span><span style="color:${C.gold}">–</span><span>${as}</span></div>
+    <div class="t">${team(away).ar}${badge(away, 76)}</div>
   </div>
-  ${footer('دوري زين الكويتي')}
+  ${footer(comp)}
 </div>`);
+}
+
+// النماذج (بيانات تجريبية: لا تُنشر)
+T['01-result'] = resultCard({
+  comp: 'دوري زين الكويتي • نموذج', home: 'kuwait', away: 'kazma', hs: 2, as: 1,
+  homeGoals: [['طه ياسين الخنيسي', 23], ['اسم اللاعب', 67]], awayGoals: [['اسم اللاعب', 88]],
+  motm: 'طه ياسين الخنيسي', motmPhoto: 'Kuwait SC/Taha Yassine Khenissi', foot: 'نموذج • لا يُنشر',
+});
+T['02-goal'] = goalCard({
+  comp: 'نموذج • لا يُنشر', home: 'kuwait', away: 'kazma', hs: 1, as: 0,
+  scorer: 'طه ياسين الخنيسي', minute: 34, photo: 'Kuwait SC/Taha Yassine Khenissi',
+});
 
 // 3) التشكيلة (4-3-3)
 const lineup = [
@@ -318,7 +364,7 @@ T['04-standings'] = frame(`
   <div class="tbl">
     <div class="row head"><div>#</div><div>الفريق</div><div class="c">لعب</div><div class="c">الفارق</div><div class="pts" style="font-size:28px">النقاط</div></div>
     ${table.map(([t, p, d, pts], i) => `<div class="row ${i === 0 ? 'lead' : ''}"><div class="rk num">${i + 1}</div>
-      <div class="tm">${badge(t, 72)}${TEAMS[t].ar}</div><div class="c num">${p}</div><div class="c num">${d}</div><div class="pts num">${pts}</div></div>`).join('')}
+      <div class="tm">${badge(t, 72)}${team(t).ar}</div><div class="c num">${p}</div><div class="c num">${d}</div><div class="pts num">${pts}</div></div>`).join('')}
   </div>
 `, { tag: 'الترتيب', foot: 'أعلى 6 فرق' });
 
@@ -341,9 +387,9 @@ function fixturesCard({ title, sub, days, tag = 'قبل الصافرة', foot = 
   </style>
   <div class="fx-title"><div class="title">${title}</div><div class="sub">${sub}</div></div>
   ${days.map(([d, ms, note]) => `<div class="day"><div class="day-h">${d}${note ? `<small>• ${note}</small>` : ''}</div>
-    ${ms.map(([a, b, t, sp = 'مساءً']) => `<div class="match"><div class="t">${badge(a, 92)}${TEAMS[a].ar}</div>
+    ${ms.map(([a, b, t, sp = 'مساءً']) => `<div class="match"><div class="t">${badge(a, 92)}${team(a).ar}</div>
       <div class="time"><b class="num ${/[0-9]/.test(t) ? '' : 'word'}">${t}</b><span>${sp}</span></div>
-      <div class="t away">${TEAMS[b].ar}${badge(b, 92)}</div></div>`).join('')}</div>`).join('')}
+      <div class="t away">${team(b).ar}${badge(b, 92)}</div></div>`).join('')}</div>`).join('')}
 `, { tag, foot });
 }
 
@@ -411,7 +457,7 @@ T['07-poll'] = frame(`
   <div class="q">مين ياخذ الثلاث نقاط يوم الجمعة؟</div>
   <div class="cmp">
     ${cmp.map(([l, a, b]) => `<div class="cr"><div class="v num">${a}</div><div class="mid"><div class="lab">${l}</div>
-      <div class="split"><div style="flex:${a};background:${TEAMS.kuwait.bg}"></div><div style="flex:${b};background:${TEAMS.kazma.bg}"></div></div></div>
+      <div class="split"><div style="flex:${a};background:${team('kuwait').bg}"></div><div style="flex:${b};background:${team('kazma').bg}"></div></div></div>
       <div class="v num">${b}</div></div>`).join('')}
   </div>
 `, { tag: 'الديوانية', foot: 'صوّت بالتغريدة' });
@@ -430,7 +476,7 @@ T['10-super-poll'] = frame(`
   <div class="sp-q"><div class="title">مين بطل السوبر؟</div><div class="sub">كأس السوبر السعودي • استاد جابر الأحمد</div></div>
   <div class="grid4">
     ${[['alahli','السبت 19 ديسمبر'],['alqadsiah','السبت 19 ديسمبر'],['alnassr','الأحد 20 ديسمبر'],['kholood','الأحد 20 ديسمبر']]
-      .map(([t, d]) => `<div class="cell">${badge(t, 128)}<b>${TEAMS[t].ar}</b><span>${d}</span></div>`).join('')}
+      .map(([t, d]) => `<div class="cell">${badge(t, 128)}<b>${team(t).ar}</b><span>${d}</span></div>`).join('')}
   </div>
 `, { tag: 'الديوانية', foot: 'صوّت بالتغريدة' });
 
@@ -486,6 +532,37 @@ EXTRA['banner'] = { w: 1500, h: 500, html: page(`<div class="canvas" style="widt
 
 EXTRA['watermark'] = { w: 700, h: 160, html: page(`<div style="width:700px;height:160px;display:flex;align-items:center;gap:22px;padding:0 20px">
   ${logoMark(130)}<div style="font-weight:900;font-size:58px;text-shadow:0 3px 12px rgba(0,0,0,.6)">${BRAND.name}</div></div>`, { w: 700, h: 160, bg: false }) };
+
+// ---------- معرض الشعارات (مرجع للفريق) ----------
+function gallery(title, countries) {
+  const AR_C = { 'Qatar': 'قطر', 'United Arab Emirates': 'الإمارات', 'Oman': 'عُمان', 'Bahrain': 'البحرين',
+    'Iraq': 'العراق', 'Jordan': 'الأردن', 'Syria': 'سوريا', 'Lebanon': 'لبنان', 'Palestine': 'فلسطين', 'Yemen': 'اليمن',
+    'Kuwait': 'الكويت', 'Saudi Arabia': 'السعودية' };
+  let h = 380, body = '';
+  for (const c of countries) {
+    const clubs = fs.readdirSync(path.join(LOGO_DIR, 'asia', c)).filter(f => f.endsWith('.png')).map(f => `${c}/${f.slice(0, -4)}`)
+      .sort((a, b) => team(a).ar.localeCompare(team(b).ar, 'ar'));
+    const rows = Math.ceil(clubs.length / 6);
+    h += 90 + rows * 190;
+    body += `<div class="g-c">${AR_C[c] || c}</div><div class="g-grid">${clubs.map(k =>
+      `<div class="g-cell">${badge(k, 96)}<b>${team(k).ar}</b></div>`).join('')}</div>`;
+  }
+  const html = page(`<div class="canvas" style="height:${h}px">
+    <div class="stripes"></div>
+    <style>
+      .g-c{margin-top:34px;font-weight:900;font-size:44px;color:${C.gold};border-bottom:3px solid ${C.line};padding-bottom:8px}
+      .g-grid{margin-top:18px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+      .g-cell{height:176px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+        background:rgba(18,40,74,.7);border:2px solid ${C.line};border-radius:18px}
+      .g-cell b{font-size:22px;font-weight:800;text-align:center;line-height:1.2;padding:0 6px}
+    </style>
+    <div class="top">${brandLockup()}${pill(title)}</div>
+    ${body}
+  </div>`, { w: 1080, h });
+  return { w: 1080, h, html };
+}
+EXTRA['gallery-gulf'] = gallery('شعارات الخليج', ['Qatar', 'United Arab Emirates', 'Oman', 'Bahrain']);
+EXTRA['gallery-arab-asia'] = gallery('شعارات العرب الآسيويين', ['Iraq', 'Jordan', 'Syria', 'Lebanon', 'Palestine', 'Yemen']);
 
 // ---------- التصدير ----------
 (async () => {
