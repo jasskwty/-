@@ -56,6 +56,8 @@ const TEAMS = {
   burgan: { ar: 'برقان', code: 'BUR', bg: '#424242', fg: '#fff' },
   khaitan: { ar: 'خيطان', code: 'KHA', bg: '#C62828', fg: '#fff' },
   shorta: { ar: 'اتحاد الشرطة', code: 'SHR', bg: '#1565C0', fg: '#fff' },
+  tbd1: { ar: 'فائز السبت', code: '?', bg: '#12284A', fg: '#E8B84A' },
+  tbd2: { ar: 'فائز الأحد', code: '?', bg: '#12284A', fg: '#E8B84A' },
 };
 
 // ---------- عناصر مشتركة ----------
@@ -320,30 +322,48 @@ T['04-standings'] = frame(`
   </div>
 `, { tag: 'الترتيب', foot: 'أعلى 6 فرق' });
 
-// 5) مباريات الأسبوع (بيانات حقيقية)
-const fixtures = [
-  ['الخميس 17 ديسمبر', [['arabi', 'salmiya', '6:45']]],
-  ['الجمعة 18 ديسمبر', [['qadsia', 'sahel', '5:25'], ['kuwait', 'kazma', '7:40']]],
-];
-T['05-fixtures'] = frame(`
+// 5) جدول مباريات (دالة قابلة لإعادة الاستخدام)
+function fixturesCard({ title, sub, days, tag = 'قبل الصافرة', foot = 'بتوقيت الكويت' }) {
+  return frame(`
   <style>
-    .fx-title{margin-top:56px}
-    .day{margin-top:40px}
-    .day-h{display:inline-block;font-weight:800;font-size:32px;color:${C.gold};border-bottom:4px solid ${C.gold};padding-bottom:6px;margin-bottom:20px}
-    .match{display:grid;grid-template-columns:1fr 220px 1fr;align-items:center;height:170px;padding:0 34px;margin-bottom:16px;
+    .fx-title{margin-top:40px}
+    .day{margin-top:28px}
+    .day-h{display:inline-flex;gap:16px;align-items:center;font-weight:800;font-size:32px;color:${C.gold};border-bottom:4px solid ${C.gold};padding-bottom:6px;margin-bottom:20px}
+    .day-h small{font-size:26px;color:${C.muted};font-weight:700}
+    .match{display:grid;grid-template-columns:1fr 220px 1fr;align-items:center;height:156px;padding:0 34px;margin-bottom:14px;
       border-radius:26px;background:rgba(18,40,74,.8);border:2px solid ${C.line}}
     .match .t{display:flex;align-items:center;gap:22px;font-weight:900;font-size:42px}
     .match .t.away{justify-content:flex-end}
     .time{text-align:center}
     .time b{display:block;font-weight:900;font-size:58px;direction:ltr;line-height:1}
+    .time b.word{font-size:40px;direction:rtl}
     .time span{font-size:26px;color:${C.muted};font-weight:700}
   </style>
-  <div class="fx-title"><div class="title">مباريات الأسبوع</div><div class="sub">المؤجلات • دوري زين الكويتي</div></div>
-  ${fixtures.map(([d, ms]) => `<div class="day"><div class="day-h">${d}</div>
-    ${ms.map(([a, b, t]) => `<div class="match"><div class="t">${badge(a, 92)}${TEAMS[a].ar}</div>
-      <div class="time"><b class="num">${t}</b><span>مساءً</span></div>
+  <div class="fx-title"><div class="title">${title}</div><div class="sub">${sub}</div></div>
+  ${days.map(([d, ms, note]) => `<div class="day"><div class="day-h">${d}${note ? `<small>• ${note}</small>` : ''}</div>
+    ${ms.map(([a, b, t, sp = 'مساءً']) => `<div class="match"><div class="t">${badge(a, 92)}${TEAMS[a].ar}</div>
+      <div class="time"><b class="num ${/[0-9]/.test(t) ? '' : 'word'}">${t}</b><span>${sp}</span></div>
       <div class="t away">${TEAMS[b].ar}${badge(b, 92)}</div></div>`).join('')}</div>`).join('')}
-`, { tag: 'قبل الصافرة', foot: 'بتوقيت الكويت' });
+`, { tag, foot });
+}
+
+T['05-fixtures'] = fixturesCard({
+  title: 'مباريات الأسبوع', sub: 'المؤجلات • دوري زين الكويتي',
+  days: [
+    ['الخميس 17 ديسمبر', [['arabi', 'salmiya', '6:45']]],
+    ['الجمعة 18 ديسمبر', [['qadsia', 'sahel', '5:25'], ['kuwait', 'kazma', '7:40']]],
+  ],
+});
+
+T['09-super-fixtures'] = fixturesCard({
+  title: 'السوبر السعودي في الكويت', sub: 'استاد جابر الأحمد الدولي',
+  days: [
+    ['السبت 19 ديسمبر', [['alahli', 'alqadsiah', '7:00']], 'نصف النهائي'],
+    ['الأحد 20 ديسمبر', [['alnassr', 'kholood', '7:00']], 'نصف النهائي'],
+    ['الأربعاء 23 ديسمبر', [['tbd1', 'tbd2', 'النهائي', 'الموعد يُعلن']]],
+  ],
+  tag: 'السوبر', foot: 'بتوقيت الكويت',
+});
 
 // 6) رقم اليوم
 T['06-stat'] = frame(`
@@ -393,6 +413,24 @@ T['07-poll'] = frame(`
     ${cmp.map(([l, a, b]) => `<div class="cr"><div class="v num">${a}</div><div class="mid"><div class="lab">${l}</div>
       <div class="split"><div style="flex:${a};background:${TEAMS.kuwait.bg}"></div><div style="flex:${b};background:${TEAMS.kazma.bg}"></div></div></div>
       <div class="v num">${b}</div></div>`).join('')}
+  </div>
+`, { tag: 'الديوانية', foot: 'صوّت بالتغريدة' });
+
+// 10) الديوانية: مين بطل السوبر؟
+T['10-super-poll'] = frame(`
+  <style>
+    .sp-q{margin-top:50px;text-align:center}
+    .sp-q .title{font-size:72px}
+    .grid4{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    .cell{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 20px;border-radius:30px;
+      background:rgba(18,40,74,.8);border:2px solid ${C.line}}
+    .cell b{font-weight:900;font-size:46px}
+    .cell span{font-size:26px;color:${C.muted};font-weight:700}
+  </style>
+  <div class="sp-q"><div class="title">مين بطل السوبر؟</div><div class="sub">كأس السوبر السعودي • استاد جابر الأحمد</div></div>
+  <div class="grid4">
+    ${[['alahli','السبت 19 ديسمبر'],['alqadsiah','السبت 19 ديسمبر'],['alnassr','الأحد 20 ديسمبر'],['kholood','الأحد 20 ديسمبر']]
+      .map(([t, d]) => `<div class="cell">${badge(t, 128)}<b>${TEAMS[t].ar}</b><span>${d}</span></div>`).join('')}
   </div>
 `, { tag: 'الديوانية', foot: 'صوّت بالتغريدة' });
 
