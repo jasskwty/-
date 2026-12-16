@@ -1,6 +1,6 @@
 // الدبلوماسية: التحالفات، العقوبات، تمويل الجماعات، الانتفاضات، الضم، الحوثيون، ومجلس التعاون
 import { chance, clamp, money, pick, rand, randInt } from './util';
-import { addNews, adj, pushModal, spend } from './helpers';
+import { addNews, adj, posBonus, pushModal, spend } from './helpers';
 import { scandal } from './opposition';
 import { canReach, warOf } from './war';
 import { makePlayer } from './data';
@@ -52,11 +52,23 @@ export function annexChance(s, c, tier = 'normal') {
   const mil = s.nation.military;
   const power = mil / (mil + c.defense);
   const ins = (c.insurgency || 0) / 300;
-  if (tier === 'pressure') return clamp(0.04 + (power - 0.5) * 1.2 + rel / 400 + ins + (c.sanctionedByUs ? 0.08 : 0), 0.03, 0.85);
-  const base = 0.02 + rel / 250 + (s.nation.reputation - 50) / 150 + (c.allied ? 0.15 : 0) + ins + (power - 0.5) * 0.5 + (s.gcc?.unified ? 0.05 : 0);
-  return clamp(base + (tier === 'generous' ? 0.2 : 0), 0.03, 0.9);
+  // الدول الضعيفة والصغيرة تقبل أسهل، والحاكم الموالي والمصاهرة تفتح الباب
+  const weak = clamp((160 - c.defense) / 260, 0, 0.45);
+  const extra = (c.puppet ? 0.35 : 0) + (c.marriage ? 0.15 : 0) + posBonus(s, 'foreign') * 0.08;
+  if (tier === 'pressure') return clamp(0.04 + (power - 0.5) * 1.2 + rel / 400 + ins + weak * 0.6 + extra + (c.sanctionedByUs ? 0.08 : 0), 0.03, 0.92);
+  const base = 0.02 + rel / 250 + (s.nation.reputation - 50) / 150 + (c.allied ? 0.15 : 0) + ins + (power - 0.5) * 0.5 + weak + extra + (s.gcc?.unified ? 0.05 : 0);
+  return clamp(base + (tier === 'generous' ? 0.2 : 0), 0.03, 0.95);
 }
 export const integrateCost = (c) => Math.round(20 + c.loot * 0.25);
+
+// ===== اغتيال الحاكم وتنصيب حاكم موالٍ =====
+const RULER_FIRST = ['سالم', 'منصور', 'راشد', 'عادل', 'كمال', 'فاروق', 'هاني', 'بشير', 'جلال', 'نبيل', 'ماهر', 'رياض'];
+const RULER_LAST = ['البرق', 'الفولاذي', 'الصارم', 'الأمين', 'الداهية', 'الهادئ', 'العتيد', 'الصلب'];
+export const randomRuler = () => `${pick(RULER_FIRST)} «${pick(RULER_LAST)}»`;
+export const coupCost = (c) => Math.round(40 + c.defense * 0.3);
+export function coupChance(s, c) {
+  return clamp(0.78 - c.defense / 1100 + s.fear / 400 + (c.insurgency || 0) / 400 + posBonus(s, 'intel') * 0.1, 0.12, 0.9);
+}
 
 const cdOk = (s, c, k) => !c.cd?.[k] || s.day >= c.cd[k];
 const setCd = (s, c, k, days) => {
@@ -132,6 +144,31 @@ export function diploAction(s, cid, kind, tierOf) {
       if (c.funded) {
         c.insurgency = Math.max(c.insurgency || 0, 8);
         addNews(s, `📡 تقارير غامضة عن صعود «${groupName(c)}» في ${c.name}`, 'politics');
+      }
+      return true;
+    }
+    case 'coup': {
+      if (atWar || c.puppet || !cdOk(s, c, 'coup') || n.treasury < coupCost(c)) return false;
+      spend(s, coupCost(c));
+      setCd(s, c, 'coup', 120);
+      const old = c.ruler;
+      if (chance(coupChance(s, c))) {
+        c.ruler = randomRuler();
+        c.puppet = true;
+        c.allied = true;
+        c.hostility = 0;
+        c.sanctionedByUs = false;
+        c.funded = false;
+        c.insurgency = Math.max(0, (c.insurgency || 0) - 30);
+        s.fear = clamp(s.fear + 8, 0, 100);
+        addNews(s, `🕯️ وفاة حاكم ${c.name} ${old} في ظروف غامضة... و${c.ruler} يتسلم السلطة ويعلن: "الكويت أختنا الكبرى"`, 'politics');
+        s.lastAction = { ok: true, text: `${c.ruler} حاكم موالٍ في ${c.name}` };
+        if (chance(0.2 - s.fear / 800)) scandal(s, `اغتيال حاكم ${c.name}`);
+      } else {
+        c.hostility = 100;
+        addNews(s, `🚨 ${c.name} تحبط محاولة اغتيال الحاكم ${old}! أصابع الاتهام نحو الكويت`, 'politics');
+        s.lastAction = { ok: false, text: `فشل اغتيال حاكم ${c.name}` };
+        if (chance(0.5)) scandal(s, `محاولة اغتيال حاكم ${c.name}`);
       }
       return true;
     }
@@ -220,6 +257,44 @@ export function monthlyDiplomacy(s) {
   });
   if (tradeLoss) spend(s, tradeLoss);
   monthlyHouthis(s);
+  maybeMergeRequest(s, modalShown);
+}
+
+// دول تطلب الاندماج معنا من نفسها
+function maybeMergeRequest(s, busy) {
+  if (busy) return;
+  const cands = s.countries.filter((c) => !c.occupied && !warOf(s, c.id) && (c.puppet || c.marriage || (c.hostility < 45 && c.defense < 130)));
+  if (!cands.length) return;
+  const c = cands.find((x) => x.puppet && chance(0.3)) || (chance(0.12 + s.nation.reputation / 800 + posBonus(s, 'foreign') * 0.05) ? pick(cands) : null);
+  if (!c) return;
+  const pkg = Math.round(20 + c.loot * 0.15);
+  pushModal(s, {
+    type: 'merge',
+    title: `🤝 ${c.name} تطلب الاندماج مع الكويت!`,
+    icon: 'globe',
+    text: `${c.puppet ? `الحاكم الموالي ${c.ruler}` : `حكومة ${c.name}`} ترسل وفداً رسمياً: "نريد أن نكون جزءاً من الدولة الكويتية". شعبهم يطالب بحزمة تنمية ورواتب مثل المواطنين.`,
+    data: { cid: c.id, pkg },
+    options: [
+      { label: 'قبول فوري', hint: `+نفط ${c.oil}% · ثروة · اضطراب بسيط` },
+      { label: `قبول مع حزمة تنمية (${money(pkg)})`, hint: 'بلا اضطراب · +3 رضا · +2 سمعة', disabled: s.nation.treasury < pkg },
+      { label: 'الاعتذار بلطف', hint: 'العلاقة تبقى طيبة' },
+    ],
+  });
+}
+
+export function resolveMerge(s, d, i) {
+  const c = s.countries.find((x) => x.id === d.cid);
+  if (!c || c.occupied) return;
+  if (i === 0) {
+    annexPeacefully(s, c, 'طلب رسمي من حكومتها');
+    c.unrest = 15;
+  } else if (i === 1) {
+    spend(s, d.pkg);
+    annexPeacefully(s, c, 'طلب رسمي وحزمة تنمية');
+    c.unrest = 0;
+    adj(s, 'popularity', 3);
+    adj(s, 'reputation', 2);
+  } else c.hostility = clamp(c.hostility - 5, 0, 100);
 }
 
 export function buildHelpModal(s, c) {

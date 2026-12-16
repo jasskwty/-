@@ -63,6 +63,7 @@ export default function StateTab({ state, dispatch }) {
             <BudgetRow label="المشاريع والسياحة الجديدة" v={b.projects} />
             <BudgetRow label="جبهات الحرب" v={b.wars} neg />
             <BudgetRow label="تجارة الحلفاء" v={b.allies} />
+            <BudgetRow label="رعايات حسابات الرئيس" v={b.social} />
             <BudgetRow label="تمويل الجماعات (سري)" v={b.funding} neg />
           </div>
           <p className="mt-3 rounded-lg bg-slate-800/60 p-2 text-[11px] leading-5 text-slate-400">

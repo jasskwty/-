@@ -19,6 +19,12 @@ export function spend(s, amount) {
 
 export const teamName = (s, id) => (id === 'CLUB' ? s.club.name : id === 'KUW' ? 'منتخب الكويت' : s.teams[id]?.name || id);
 
+// مكافأة منصب يشغله أحد أبناء الرئيس (0 إذا شاغر)
+export function posBonus(s, pos) {
+  const k = s.family?.children.find((c) => c.position === pos);
+  return k ? k.skill / 70 : 0;
+}
+
 export function pushModal(s, modal) {
   s.modals.push(modal);
 }

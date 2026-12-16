@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Ban, Crosshair, Earth, Flame, Gift, Handshake, Landmark, Plane, Radio, Rocket, Shield, Swords, Truck, Users, Vote } from 'lucide-react';
+import { Ban, Skull, Crosshair, Earth, Flame, Gift, Handshake, Landmark, Plane, Radio, Rocket, Shield, Swords, Truck, Users, Vote } from 'lucide-react';
 import { money } from '../game/util';
 import { BATTLE_EVERY, FORCE_OPTIONS, KUWAIT_POS, MIN_WAR_LOYALTY, battleOdds, canReach, declareCost, dist, enemyField, previewOdds, warOf } from '../game/war';
-import { GCC_AGENDAS, MERGE_OFFERS, UNION_NAME, allianceCost, annexChance, annexCost, integrateCost, cdLeft, fundCost, gccActive, gccAvg, giftCost, groupName, inciteCost } from '../game/diplomacy';
+import { GCC_AGENDAS, MERGE_OFFERS, coupChance, coupCost, UNION_NAME, allianceCost, annexChance, annexCost, integrateCost, cdLeft, fundCost, gccActive, gccAvg, giftCost, groupName, inciteCost } from '../game/diplomacy';
 import { Badge, Bar, Btn, ConfirmDialog, Panel } from './ui';
 
 // مضلعات تقريبية للقارات (خط طول، خط عرض)
@@ -190,6 +190,8 @@ function CountryDetail({ state, c, dispatch, ask }) {
         {!c.occupied && <Badge color={c.hostility > 65 ? 'bg-red-600/30 text-red-300' : c.hostility < 30 ? 'bg-sky-600/30 text-sky-200' : 'bg-amber-600/20 text-amber-300'}>العلاقة {Math.round(100 - c.hostility)}%</Badge>}
         {c.sanctionedByUs && <Badge color="bg-red-700/40 text-red-200">⛔ عقوباتنا</Badge>}
         {c.funded && <Badge color="bg-purple-700/40 text-purple-200">📡 نموّل «{groupName(c)}»</Badge>}
+        {c.puppet && <Badge color="bg-amber-600/30 text-amber-200">👔 حاكم موالٍ</Badge>}
+        {c.marriage && <Badge color="bg-pink-600/30 text-pink-200">💍 مصاهرة</Badge>}
         {c.conscripted && <Badge color="bg-violet-600/30 text-violet-200">مُجنَّدة</Badge>}
         {c.confiscated && <Badge color="bg-fuchsia-600/30 text-fuchsia-200">لاعبون مُصادرون</Badge>}
       </div>
@@ -283,6 +285,22 @@ function CountryDetail({ state, c, dispatch, ask }) {
             </div>
           </div>
           <div className="grid gap-1.5 sm:grid-cols-2">
+            <Btn
+              size="sm"
+              variant="danger"
+              className="sm:col-span-2"
+              disabled={c.puppet || cdLeft(state, c, 'coup') > 0 || n.treasury < coupCost(c)}
+              onClick={() =>
+                ask({
+                  title: `🕯️ اغتيال حاكم ${c.name}؟`,
+                  text: `الهدف: ${c.ruler}\nالتكلفة ${money(coupCost(c))} · فرصة النجاح ${Math.round(coupChance(state, c) * 100)}%\n\nالنجاح: نضع حاكماً موالياً يحبنا (حليف، علاقة 100%، +35% لفرصة الاندماج، وقد يطلب الاندماج بنفسه).\nالفشل: عداء كامل، و50% فضيحة دولية.`,
+                  yes: 'نفّذوا العملية',
+                  onYes: () => go('coup'),
+                })
+              }
+            >
+              <Skull size={14} /> {c.puppet ? `${c.ruler} موالٍ لنا` : cdLeft(state, c, 'coup') ? `اغتيال (${cdLeft(state, c, 'coup')} يوم)` : `اغتيال الحاكم ${c.ruler} · ${money(coupCost(c))} · ${Math.round(coupChance(state, c) * 100)}%`}
+            </Btn>
             <Btn size="sm" disabled={giftCd > 0 || n.treasury < giftCost(c)} onClick={() => go('gift')}>
               <Gift size={14} /> {giftCd ? `هدايا (${giftCd} يوم)` : `هدايا واستثمارات ${money(giftCost(c))}`}
             </Btn>

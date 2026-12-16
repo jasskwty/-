@@ -6,7 +6,8 @@ import { buildRefusalModal, naturalizeChance, oppositionAction, resolveCoalition
 import { EVENTS, resolveUefa } from './events';
 import { makeMarket, valueFor } from './data';
 import { confiscate, conscript, declareWar, resolveConquest, warAction, FORCE_OPTIONS } from './war';
-import { diploAction, houthiAction, resolveCollapse, resolveGcc, resolveHelp, resolveHouthi, setAgenda } from './diplomacy';
+import { diploAction, houthiAction, resolveMerge, resolveCollapse, resolveGcc, resolveHelp, resolveHouthi, setAgenda } from './diplomacy';
+import { affair, appoint, divorce, joinClub, marry, pamper, resolveLoveChild, socialPost, treat } from './palace';
 import { holdConcert, hostAction, startBuild } from './projects';
 
 export const FACILITY_COST = [0, 45, 100, 190, 320, 520];
@@ -66,6 +67,8 @@ export function reducer(state, action) {
       if (m.type === 'collapse') resolveCollapse(s, m.data, action.option);
       if (m.type === 'houthi') resolveHouthi(s, m.data, action.option);
       if (m.type === 'gcc') resolveGcc(s, m.data, action.option);
+      if (m.type === 'merge') resolveMerge(s, m.data, action.option);
+      if (m.type === 'lovechild') resolveLoveChild(s, m.data, action.option);
       checkEnd(s);
       return s;
     }
@@ -84,6 +87,13 @@ export function reducer(state, action) {
     }
     case 'DIPLO': {
       if (!diploAction(s, action.id, action.kind, action.tier)) return state;
+      checkEnd(s);
+      return s;
+    }
+    case 'PALACE': {
+      const a = action;
+      const fn = { marry: () => marry(s, a.id), pamper: () => pamper(s, a.id), divorce: () => divorce(s, a.id), appoint: () => appoint(s, a.id, a.pos), club: () => joinClub(s, a.id), affair: () => affair(s), treat: () => treat(s), post: () => socialPost(s, a.id) }[a.kind];
+      if (!fn || !fn()) return state;
       checkEnd(s);
       return s;
     }

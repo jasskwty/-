@@ -290,6 +290,9 @@ export function makeCountries() {
     sanctionedByUs: false,
     insurgency: INSURGENCY[c.id] || 0,
     cd: {},
+    ruler: `${pick(['سالم', 'منصور', 'راشد', 'عادل', 'كمال', 'فاروق', 'هاني', 'بشير', 'جلال', 'نبيل'])} «${pick(['البرق', 'الصارم', 'الأمين', 'الداهية', 'العتيد', 'الصلب'])}»`,
+    puppet: false,
+    marriage: false,
   }));
 }
 

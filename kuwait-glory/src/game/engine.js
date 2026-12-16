@@ -8,6 +8,7 @@ import { buildUefaModal, rollRandomEvent } from './events';
 import { makeOpposition, maybeCoalition, monthlyOpposition } from './opposition';
 import { monthlyWars, processWars } from './war';
 import { makeGcc, makeHouthis, monthlyDiplomacy, weeklyGcc } from './diplomacy';
+import { makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
 import { HOST_BONUS, makeHosting, makeProjects, monthlyProjects, processBuilds, projectsIncome } from './projects';
 
 export const SAVE_VERSION = 5;
@@ -46,6 +47,8 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
     builds: [],
     hosting: makeHosting(),
     nationName: 'الكويت',
+    family: makeFamily(),
+    social: makeSocial(),
     teams,
     comps: {},
     flags: { aclNext: false, acfNext: false, wcfNext: false, acQualified: false, aclWon: false, uefaUnlocked: false, uefaPending: false, uefaRetryMonth: null, uclWon: false, wcWon: false },
@@ -62,6 +65,7 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
     oilAlerts: [],
   };
   setupYear(s, 1);
+  refreshCandidates(s);
   addNews(s, `الرئيس ${presidentName} يتولى تدريب ${clubName} ويعلن: "سنحكم العالم بالكرة قبل أن ينضب النفط"`, 'politics');
   addNews(s, 'خبراء الطاقة: نفط الكوكب سينضب تماماً خلال 5 سنوات فقط', 'econ');
   pushModal(s, {
@@ -608,7 +612,8 @@ export function computeBudget(s) {
   const allies = s.countries.filter((c) => c.allied && !c.occupied).reduce((a, c) => a + c.loot * 0.012, 0);
   const sport = s.club.prestige * 0.9 + s.club.facilities.stadium * 6 + s.national.prestige * 0.4;
   const tourism = n.reputation * 0.55 * (0.4 + n.electricity / 170);
-  const income = oil + tribute + sport + tourism + projects + allies;
+  const social = sponsorIncome(s);
+  const income = oil + tribute + sport + tourism + projects + allies + social;
   const state = 85;
   const army = n.military * 0.42 + n.armyPay * 22 + s.countries.filter((c) => c.occupied && !c.annexed).length * 7 + s.countries.filter((c) => c.annexed).length * 3;
   const wars = s.wars.reduce((a, w) => a + w.force * 0.25, 0);
@@ -616,7 +621,7 @@ export function computeBudget(s) {
   const wages = s.squad.reduce((a, p) => a + p.wage, 0);
   const facilities = Object.values(s.club.facilities).reduce((a, l) => a + l * 1.5, 0);
   const expense = state + army + wages + facilities + wars + funding;
-  return { oil, tribute, sport, tourism, projects, allies, income, state, army, wars, funding, wages, facilities, expense, net: income - expense, priceMult, sanctionPct };
+  return { oil, tribute, sport, tourism, projects, allies, social, income, state, army, wars, funding, wages, facilities, expense, net: income - expense, priceMult, sanctionPct };
 }
 
 function monthly(s) {
@@ -687,6 +692,7 @@ function monthly(s) {
   monthlyWars(s);
   monthlyDiplomacy(s);
   monthlyProjects(s);
+  monthlyPalace(s);
   monthlyOpposition(s);
   if (s.opposition.power >= 100) return endGame(s, 'lost', 'revolution');
   if (n.popularity <= 0) return endGame(s, 'lost', 'people');
@@ -745,6 +751,13 @@ export function migrate(s) {
   if (!m.builds) m.builds = [];
   if (!m.hosting) m.hosting = makeHosting();
   if (!m.nationName) m.nationName = 'الكويت';
+  if (!m.family) m.family = makeFamily();
+  if (!m.social) m.social = makeSocial();
+  m.countries.forEach((c) => {
+    if (!c.ruler) c.ruler = 'الحاكم الحالي';
+    if (c.puppet === undefined) c.puppet = false;
+    if (c.marriage === undefined) c.marriage = false;
+  });
   m.version = SAVE_VERSION;
   return m;
 }
