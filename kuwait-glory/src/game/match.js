@@ -86,7 +86,7 @@ export function xiAverage(xi) {
 }
 
 export function clubPlayers(s) {
-  return [presidentAsPlayer(s), ...s.squad];
+  return s.ownerMode ? [...s.squad] : [presidentAsPlayer(s), ...s.squad];
 }
 
 export function clubXI(s) {

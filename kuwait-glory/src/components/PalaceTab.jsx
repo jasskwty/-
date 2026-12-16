@@ -17,6 +17,7 @@ const fmtM = (v) => (v >= 10 ? `${v.toFixed(1)}M` : `${v.toFixed(2)}M`);
 
 export default function PalaceTab({ state, dispatch }) {
   const [confirm, setConfirm] = useState(null);
+  const [chatSel, setChatSel] = useState(undefined);
   const f = state.family;
   const so = state.social;
   const n = state.nation;
@@ -169,7 +170,9 @@ export default function PalaceTab({ state, dispatch }) {
       </div>
 
       <div className="space-y-4">
-        <ContactsPanel state={state} dispatch={dispatch} />
+        <div id="chat-panel">
+          <ContactsPanel state={state} dispatch={dispatch} sel={chatSel} onSel={setChatSel} />
+        </div>
         <Panel title="حسابات الرئيس على التواصل" icon={Smartphone} accent="text-violet-400" right={<span className="text-[11px] text-slate-400">رعايات +{money(sponsorIncome(state))}/شهر</span>}>
           <div className="grid grid-cols-3 gap-2 text-center">
             {Object.entries(PLATFORMS).map(([k, p]) => (
@@ -221,6 +224,17 @@ export default function PalaceTab({ state, dispatch }) {
                 <Avatar name={fan.name} hue={fan.hue} size="size-11" />
                 <div className="w-full truncate text-[10px] font-bold">@{fan.name}</div>
                 <div className="text-[10px] text-amber-300">{'★'.repeat(fan.level)}</div>
+                <Btn
+                  size="sm"
+                  variant={fan.unread ? 'warn' : 'ghost'}
+                  className="w-full !px-1"
+                  onClick={() => {
+                    setChatSel(`fan:${fan.id}`);
+                    document.getElementById('chat-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                >
+                  💬 {fan.unread ? 'رسالة!' : 'كلّمها'}
+                </Btn>
               </div>
             ))}
           </div>

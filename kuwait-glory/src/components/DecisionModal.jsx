@@ -9,7 +9,7 @@ function Intro({ state, onClose }) {
       <p>
         سيادة الرئيس <b className="text-amber-300">{state.president.name}</b>، تقارير الطاقة الدولية مؤكدة: <b className="text-red-300">نفط الكوكب بأكمله سينضب خلال 5 سنوات</b>، ومعه الكهرباء والاقتصاد العالمي. الكويت ستنهار ما لم نجد مصدر مجد ودخل أبدي.
       </p>
-      <p>الخطة السرية: أنت شخصياً ستقود <b className="text-emerald-300">{state.club.name}</b> كمدرب ولاعب أساسي، وتدرّب منتخب الكويت. المجد الكروي العالمي سيجلب الاستثمارات والسياحة للأبد.</p>
+      <p>الخطة السرية: أنت <b className="text-emerald-300">مالك وممول {state.club.name}</b> (المدرب والمدير الرياضي يديرونه)، ومدرب منتخب الكويت. المجد الكروي العالمي سيجلب الاستثمارات والسياحة للأبد.</p>
       <div className="grid gap-2 md:grid-cols-2">
         <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3">
           <div className="mb-1 font-black text-emerald-300">🏆 شروط النصر (قبل نهاية 2034)</div>

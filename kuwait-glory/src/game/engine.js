@@ -9,7 +9,9 @@ import { makeOpposition, maybeCoalition, monthlyOpposition } from './opposition'
 import { monthlyWars, processWars } from './war';
 import { makeGcc, makeHouthis, monthlyDiplomacy, weeklyGcc } from './diplomacy';
 import { makeSecretaries } from './contacts';
-import { graduateDaily, makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
+import { monthlyDirector } from './director';
+import { pickXI } from './match';
+import { seedFans, graduateDaily, makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
 import { HOST_BONUS, makeHosting, makeProjects, monthlyProjects, processBuilds, projectsIncome } from './projects';
 
 export const SAVE_VERSION = 5;
@@ -30,7 +32,8 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
     status: 'playing',
     endReason: null,
     president: { name: presidentName, charm: 92, pos: 'FW', skills: { shooting: 52, passing: 48, stamina: 46, leadership: 68, prestige: 74 }, xp: 0, level: 1, points: 2, apps: 0, goals: 0, trainReady: 0 },
-    club: { name: clubName, morale: 55, formation: '4-3-3', tactic: 'balanced', prestige: 8, facilities: { training: 1, stadium: 1, academy: 1, medical: 1 } },
+    ownerMode: true,
+    club: { name: clubName, funding: 2, budget: 120, log: [], morale: 55, formation: '4-3-3', tactic: 'balanced', prestige: 8, facilities: { training: 1, stadium: 1, academy: 1, medical: 1 } },
     national: { morale: 55, formation: '4-4-2', tactic: 'balanced', prestige: 10 },
     squad: makeStartingSquad(),
     natPool: makeNationalPool(),
@@ -68,6 +71,7 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
   setupYear(s, 1);
   refreshCandidates(s);
   s.secretaries = makeSecretaries(s.countries);
+  seedFans(s);
   s.chats = {};
   addNews(s, `الرئيس ${presidentName} يتولى تدريب ${clubName} ويعلن: "سنحكم العالم بالكرة قبل أن ينضب النفط"`, 'politics');
   addNews(s, 'خبراء الطاقة: نفط الكوكب سينضب تماماً خلال 5 سنوات فقط', 'econ');
@@ -259,6 +263,7 @@ export function advanceDay(s) {
   if (s.day % 30 === 0) monthly(s);
   if (s.status !== 'playing') return;
   Object.values(s.comps).forEach((c) => processCompDay(s, c, doy));
+  autoClubMatches(s);
   oilAlerts(s);
 }
 
@@ -498,6 +503,28 @@ export function matchSetup(s, pend) {
   };
 }
 
+// وضع المالك: مباريات النادي تُلعب تلقائياً بإدارة المدرب
+function autoClubMatches(s) {
+  if (!s.ownerMode) return;
+  for (let i = 0; i < s.pending.length; ) {
+    const p = s.pending[i];
+    if (s.comps[p.compId]?.kind !== 'club') {
+      i++;
+      continue;
+    }
+    s.pending.splice(i, 1);
+    s.pending.unshift(p);
+    const ms = matchSetup(s, p);
+    if (!ms) {
+      s.pending.shift();
+      continue;
+    }
+    const r = quickSim(ms.homeStr, ms.awayStr, ms.knockout);
+    applyUserResult(s, { ...r, scorers: [] });
+    s.clubPlayed = true;
+  }
+}
+
 export function applyUserResult(s, result) {
   const pend = s.pending[0];
   if (!pend) return;
@@ -531,6 +558,7 @@ export function applyUserResult(s, result) {
   }
   // الرئيس
   const pr = s.president;
+  if (!s.ownerMode) {
   pr.apps++;
   pr.goals += result.presGoals || 0;
   pr.xp += 30 + (result.presGoals || 0) * 40 + (outcome === 'W' ? 20 : 0) + (big ? 20 : 0);
@@ -541,6 +569,7 @@ export function applyUserResult(s, result) {
     pr.points += 3;
     addNews(s, `👑 الرئيس يرتقي للمستوى ${pr.level} كلاعب! (+3 نقاط مهارة)`, 'club');
     need = 120 + pr.level * 60;
+  }
   }
   // سجلات اللاعبين
   const roster = isClub ? s.squad : [...s.squad, ...s.natPool];
@@ -697,6 +726,7 @@ function monthly(s) {
   monthlyDiplomacy(s);
   monthlyProjects(s);
   monthlyPalace(s);
+  monthlyDirector(s, { pickXI, transferTerms, valueFor });
   monthlyOpposition(s);
   if (s.opposition.power >= 100) return endGame(s, 'lost', 'revolution');
   if (n.popularity <= 0) return endGame(s, 'lost', 'people');
@@ -759,6 +789,11 @@ export function migrate(s) {
   if (!m.social) m.social = makeSocial();
   if (!m.secretaries) m.secretaries = makeSecretaries(m.countries);
   if (!m.chats) m.chats = {};
+  if (m.social && !m.social.fans.length) seedFans(m);
+  if (m.ownerMode === undefined) {
+    m.ownerMode = true;
+    m.club = { ...m.club, funding: 2, budget: m.club.budget ?? 120, log: m.club.log || [] };
+  }
   if (m.president && m.president.charm === undefined) m.president = { ...m.president, charm: 92 };
   m.countries.forEach((c) => {
     if (!c.ruler) c.ruler = 'الحاكم الحالي';
@@ -766,5 +801,6 @@ export function migrate(s) {
     if (c.marriage === undefined) c.marriage = false;
   });
   m.version = SAVE_VERSION;
+  if (m.ownerMode && m.pending?.length) autoClubMatches(m);
   return m;
 }

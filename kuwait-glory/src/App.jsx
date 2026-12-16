@@ -24,7 +24,7 @@ const TABS = [
   { id: 'state', label: 'غرفة العمليات', icon: Landmark },
   { id: 'world', label: 'الحرب والعالم', icon: Earth },
   { id: 'palace', label: 'القصر والعائلة', icon: Castle },
-  { id: 'club', label: 'النادي والرئيس', icon: Building2 },
+  { id: 'club', label: 'النادي (المالك)', icon: Building2 },
   { id: 'national', label: 'المنتخب الوطني', icon: Flag },
   { id: 'comps', label: 'البطولات والمباريات', icon: Trophy },
 ];

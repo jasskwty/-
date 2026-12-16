@@ -8,6 +8,7 @@ import { naturalizeChance } from '../game/opposition';
 import { FACILITY_COST, FACILITY_NAMES } from '../game/reducer';
 import { Badge, Bar, Btn, ConfirmDialog, Panel, RatingPill } from './ui';
 import PitchXI from './PitchXI';
+import { FUNDING } from '../game/director';
 
 const SKILLS = [
   { key: 'shooting', label: 'التسديد', icon: '🎯' },
@@ -43,10 +44,13 @@ export default function ClubTab({ state, dispatch }) {
   const need = 120 + pr.level * 60;
   const squad = [...state.squad].sort((a, b) => (sort === 'rating' ? b.rating - a.rating : sort === 'pos' ? 'GDMF'.indexOf(a.pos[0]) - 'GDMF'.indexOf(b.pos[0]) || b.rating - a.rating : b.wage - a.wage));
   const wages = state.squad.reduce((a, p) => a + p.wage, 0);
+  const owner = state.ownerMode;
 
   return (
     <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
       <div className="space-y-4">
+        {owner && <OwnerPanel state={state} dispatch={dispatch} />}
+        {!owner && (
         <Panel title="الرئيس داخل الملعب" icon={Crown} accent="text-amber-300">
           <div className="mb-3 flex items-center gap-3">
             <div className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 text-3xl ring-2 ring-amber-200/40">👑</div>
@@ -107,8 +111,12 @@ export default function ClubTab({ state, dispatch }) {
             </div>
           </div>
         </Panel>
+        )}
 
         <Panel title="التشكيلة الأساسية" icon={Users} right={<span className="text-xs">القوة: <b className="text-emerald-400">{strength}</b></span>}>
+          {owner ? (
+            <p className="mb-3 rounded-lg bg-slate-800/60 p-2 text-[11px] text-slate-400">🧑‍🏫 المدرب يختار التشكيلة والخطة ويلعب المباريات تلقائياً.</p>
+          ) : (
           <div className="mb-3 grid grid-cols-2 gap-2">
             <select value={state.club.formation} onChange={(e) => dispatch({ type: 'FORMATION', team: 'club', value: e.target.value })} className="rounded-lg border border-slate-600 bg-slate-800 px-2 py-1.5 text-sm font-bold">
               {Object.keys(FORMATIONS).map((f) => (
@@ -123,6 +131,7 @@ export default function ClubTab({ state, dispatch }) {
               ))}
             </select>
           </div>
+          )}
           <PitchXI xi={xi} />
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-lg bg-slate-800/60 p-2">
@@ -138,6 +147,7 @@ export default function ClubTab({ state, dispatch }) {
       </div>
 
       <div className="space-y-4">
+        {!owner && (
         <Panel title={`مرافق ${state.club.name}`} icon={Building2}>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {Object.entries(state.club.facilities).map(([k, lvl]) => {
@@ -162,9 +172,10 @@ export default function ClubTab({ state, dispatch }) {
             })}
           </div>
         </Panel>
+        )}
 
         <Panel
-          title={`قائمة الفريق (${state.squad.length + 1}/33)`}
+          title={`قائمة الفريق (${state.squad.length + (owner ? 0 : 1)}/33)`}
           icon={Activity}
           right={
             <div className="flex items-center gap-2 text-[11px]">
@@ -192,6 +203,7 @@ export default function ClubTab({ state, dispatch }) {
                 </tr>
               </thead>
               <tbody>
+                {!owner && (
                 <tr className="border-t border-slate-800 bg-amber-500/10">
                   <td className="p-1.5 font-black text-amber-300">👑 الرئيس {pr.name}</td>
                   <td className="p-1.5">{POS_AR[pr.pos]}</td>
@@ -206,6 +218,7 @@ export default function ClubTab({ state, dispatch }) {
                   <td className="num p-1.5">{pr.goals}</td>
                   <td></td>
                 </tr>
+                )}
                 {squad.map((p) => {
                   const [ol, oc] = ORIGIN[p.origin] || ORIGIN.local;
                   return (
@@ -239,14 +252,14 @@ export default function ClubTab({ state, dispatch }) {
                               <Flag size={12} /> تجنيس {Math.round(naturalizeChance(state, p) * 100)}%
                             </Btn>
                           )}
-                          <Btn
+                          {!owner && <Btn
                             size="sm"
                             variant="danger"
                             title={`بيع مقابل ${money(valueFor(p.rating, p.age) * 0.7)}`}
                             onClick={() => setSell(p)}
                           >
                             <Trash2 size={12} />
-                          </Btn>
+                          </Btn>}
                         </div>
                       </td>
                     </tr>
@@ -257,6 +270,7 @@ export default function ClubTab({ state, dispatch }) {
           </div>
         </Panel>
 
+        {!owner && (
         <Panel
           title="سوق الانتقالات"
           icon={ShoppingCart}
@@ -312,6 +326,7 @@ export default function ClubTab({ state, dispatch }) {
               })}
           </div>
         </Panel>
+        )}
       </div>
       {sell && (
         <ConfirmDialog
@@ -326,5 +341,52 @@ export default function ClubTab({ state, dispatch }) {
         />
       )}
     </div>
+  );
+}
+
+function OwnerPanel({ state, dispatch }) {
+  const c = state.club;
+  const lvl = c.funding ?? 1;
+  return (
+    <Panel title="مالك النادي: التمويل فقط" icon={Crown} accent="text-amber-300">
+      <p className="mb-2 text-[11px] leading-5 text-slate-400">إنت المالك والممول. المدرب يلعب المباريات، والمدير الرياضي يصرف الميزانية على الصفقات والمرافق ويبيع الفائض.</p>
+      <div className="mb-2 flex items-center justify-between rounded-xl bg-amber-500/10 px-3 py-2">
+        <span className="text-xs">ميزانية النادي</span>
+        <b className="num text-lg text-amber-300">{money(c.budget || 0)}</b>
+      </div>
+      <div className="text-xs font-black text-slate-300">التمويل الشهري من خزينة الدولة:</div>
+      <div className="mt-1.5 grid grid-cols-5 gap-1">
+        {FUNDING.map((f, i) => (
+          <Btn key={f.label} size="sm" variant={lvl === i ? 'gold' : 'ghost'} className="flex-col !gap-0 !px-1" onClick={() => dispatch({ type: 'FUNDING', level: i })}>
+            <span>{f.label}</span>
+            <span className="num text-[10px] opacity-80">{f.amount}M</span>
+          </Btn>
+        ))}
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-1.5">
+        {[50, 200].map((a) => (
+          <Btn key={a} size="sm" variant="blue" disabled={state.nation.treasury < a} onClick={() => dispatch({ type: 'INJECT', amount: a })}>
+            💰 ضخ {money(a)} الحين
+          </Btn>
+        ))}
+      </div>
+      <div className="mt-3 grid grid-cols-4 gap-1 text-center text-[10px] text-slate-400">
+        {Object.entries(c.facilities).map(([k, v]) => (
+          <div key={k} className="rounded bg-slate-800/70 py-1">
+            {FACILITY_NAMES[k].split(' ')[0]}
+            <div className="num text-xs font-black text-slate-100">{v}/5</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 text-xs font-black text-slate-300">تقارير المدير الرياضي:</div>
+      <div className="mt-1 space-y-1 text-[11px]">
+        {(c.log || []).slice(0, 6).map((l, i) => (
+          <div key={i} className="rounded bg-slate-900/60 px-2 py-1 text-slate-300">
+            {l.text}
+          </div>
+        ))}
+        {!(c.log || []).length && <div className="text-slate-500">التقرير الأول بعد نهاية الشهر.</div>}
+      </div>
+    </Panel>
   );
 }

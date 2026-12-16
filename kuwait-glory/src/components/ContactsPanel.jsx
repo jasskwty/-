@@ -14,7 +14,7 @@ function contactsOf(state) {
     .filter((x) => x.c)
     .sort((a, b) => b.affection - a.affection);
   secs.forEach((x) => list.push({ group: 'السكرتيرات', type: 'secretary', id: x.cid, name: `${x.name} (${x.c.name}) ❤️${Math.round(x.affection)}%` }));
-  state.social.fans.forEach((fan) => list.push({ group: 'المعجبات', type: 'fan', id: fan.id, name: `@${fan.name}` }));
+  state.social.fans.forEach((fan) => list.push({ group: 'المعجبات', type: 'fan', id: fan.id, name: `@${fan.name}${fan.unread ? ' 🔴 رسالة جديدة' : ''}` }));
   state.countries.filter((c) => !c.occupied).forEach((c) => list.push({ group: 'حكام الدول', type: 'ruler', id: c.id, name: `${c.ruler} · ${c.name}` }));
   return list;
 }
@@ -63,9 +63,11 @@ export function SecretariesPanel({ state, dispatch }) {
   );
 }
 
-export default function ContactsPanel({ state, dispatch }) {
+export default function ContactsPanel({ state, dispatch, sel: selProp, onSel }) {
   const list = contactsOf(state);
-  const [sel, setSel] = useState(list[0] ? `${list[0].type}:${list[0].id}` : '');
+  const [selLocal, setLocal] = useState(list[0] ? `${list[0].type}:${list[0].id}` : '');
+  const sel = selProp ?? selLocal;
+  const setSel = onSel ?? setLocal;
   const cur = list.find((x) => `${x.type}:${x.id}` === sel) || list[0];
   const groups = [...new Set(list.map((x) => x.group))];
   const log = cur ? state.chats?.[cur.id] || [] : [];

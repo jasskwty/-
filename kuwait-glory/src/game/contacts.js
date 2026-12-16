@@ -87,6 +87,9 @@ const LINES = {
   fan: {
     reply: { label: '❤️ رد على تعليقها', eff: '+متابعين · نادي المعجبين', replies: ['ما أصدق!! الرئيس رد علي 😭😭', 'بموت من الفرحة 🥹💙', 'صورة شاشة وبطبعها وبعلقها 😍', 'أحبك يا ريس 🇰🇼'] },
     autograph: { label: '✍️ توقيع وصورة', eff: '+2 نجمة للمعجبة', replies: ['أحلى يوم بحياتي!!! 📸', 'بخليها خلفية جوالي للأبد 🥹'] },
+    compliment: { label: '😊 مجاملة', eff: '+1 نجمة · +متابعين', replies: ['لا تخليني أطير من الفرحة 🙈', 'إنت اللي حلو يا ريس 😳', 'خلاص صرت أسعد وحدة بالكويت 💙'] },
+    vip: { label: '🎟️ دعوة للمقصورة', eff: '+2 نجمة · +5 ألف بنادي المعجبين', replies: ['جد؟؟؟ بالمقصورة الرئاسية؟! 😭🎉', 'بلبس أحلى شي عندي وبشجع لين يبح صوتي 📣', 'بقول لكل صديقاتي!!'] },
+    call: { label: '📹 مكالمة فيديو', eff: '+3 نجوم · تنتشر على الحسابات', replies: ['يا ربي إنت حقيقي 😭😭', 'سجلت المكالمة وبنزلها الكل لازم يشوف 🔥', 'ما أصدق إني كلمت الرئيس!!'] },
   },
   ruler: {
     praise: { label: '🤝 مجاملة', eff: 'العلاقة +4', replies: ['وأنتم أهل الكرم يا فخامة الرئيس', 'نقدّر تواصلكم الطيب', 'بلدينا أخوة دائماً'] },
@@ -154,7 +157,19 @@ export function chat(s, type, id, key) {
     if (key === 'reply') {
       Object.keys(s.social.followers).forEach((k) => (s.social.followers[k] = Math.round(s.social.followers[k] * 1.005 * 100) / 100));
       s.social.fanClub += 1;
-    } else fan.level = Math.min(5, fan.level + 2);
+    } else if (key === 'autograph') fan.level = Math.min(5, fan.level + 2);
+    else if (key === 'compliment') {
+      fan.level = Math.min(5, fan.level + 1);
+      Object.keys(s.social.followers).forEach((k) => (s.social.followers[k] = Math.round(s.social.followers[k] * 1.003 * 100) / 100));
+    } else if (key === 'vip') {
+      fan.level = Math.min(5, fan.level + 2);
+      s.social.fanClub += 5;
+    } else if (key === 'call') {
+      fan.level = Math.min(5, fan.level + 3);
+      Object.keys(s.social.followers).forEach((k) => (s.social.followers[k] = Math.round(s.social.followers[k] * 1.02 * 100) / 100));
+      adj(s, 'popularity', 1);
+    }
+    fan.unread = false;
   } else if (type === 'ruler') {
     const c = s.countries.find((x) => x.id === id);
     if (!c || c.occupied) return false;

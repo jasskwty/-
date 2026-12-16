@@ -11,8 +11,9 @@ import { chat, resolveVisit, visit } from './contacts';
 import { affair, appoint, divorce, joinClub, marry, pamper, resolveLoveChild, socialPost, treat } from './palace';
 import { holdConcert, hostAction, startBuild } from './projects';
 
-export const FACILITY_COST = [0, 45, 100, 190, 320, 520];
-export const FACILITY_NAMES = { training: 'مركز التدريب', stadium: 'الملعب', academy: 'أكاديمية الناشئين', medical: 'المركز الطبي' };
+import { FACILITY_COST, FACILITY_NAMES } from './facilities';
+import { FUNDING, inject } from './director';
+export { FACILITY_COST, FACILITY_NAMES };
 
 export { MIN_WAR_LOYALTY } from './war';
 
@@ -22,10 +23,11 @@ function blocked(s) {
 
 function runDays(s, maxDays, stopOnMatch = true) {
   for (let i = 0; i < maxDays; i++) {
+    s.clubPlayed = false;
     advanceDay(s);
     if (s.status !== 'playing') break;
     if (s.modals.length) break;
-    if (stopOnMatch && s.pending.length) break;
+    if (stopOnMatch && (s.pending.length || s.clubPlayed)) break;
   }
 }
 
@@ -104,6 +106,13 @@ export function reducer(state, action) {
       return s;
     case 'CHAT':
       if (!chat(s, action.ctype, action.id, action.key)) return state;
+      return s;
+    case 'FUNDING':
+      if (!FUNDING[action.level]) return state;
+      s.club.funding = action.level;
+      return s;
+    case 'INJECT':
+      if (!inject(s, action.amount)) return state;
       return s;
     case 'HOUTHI':
       if (!houthiAction(s, action.kind)) return state;

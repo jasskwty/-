@@ -326,7 +326,11 @@ function post(s, platform, who, text) {
   if (s.social.feed.length > 14) s.social.feed.length = 14;
 }
 
-function addFan(s) {
+export function seedFans(s) {
+  for (let i = 0; i < 6; i++) addFan(s);
+}
+
+export function addFan(s) {
   const fans = s.social.fans;
   const name = `${pick(WOMEN)}${chance(0.5) ? ' ' + pick(['_kw', '.q8', '22', '_fan', '.10']) : ''}`;
   if (fans.some((f) => f.name === name)) return;
@@ -467,5 +471,14 @@ export function monthlyPalace(s) {
   Object.keys(so.followers).forEach((k) => (so.followers[k] = Math.max(0.1, Math.round(so.followers[k] * (1 + g * rand(0.6, 1.4)) * 100) / 100)));
   so.fanClub = Math.max(5, Math.round(so.fanClub * (1 + g)));
   if (chance(0.5)) addFan(s);
+  // معجبة ترسل لك رسالة خاصة
+  if (so.fans.length && chance(0.7)) {
+    const fan = pick(so.fans);
+    s.chats = s.chats || {};
+    const log = (s.chats[fan.id] = s.chats[fan.id] || []);
+    log.push({ from: 'them', text: pick(['يا ريس شفت مباراة النادي؟ تجنننن 😍', 'ممكن ترد علي مرة وحدة بس؟ 🥺', 'أنا أكبر معجبة فيك والله 💙', 'متى بتزور منطقتنا؟ 🙈', 'صورتك الأخيرة طلعت خرافية 🔥']), day: s.day });
+    if (log.length > 12) log.splice(0, log.length - 12);
+    fan.unread = true;
+  }
   if (chance(0.6)) post(s, pick(Object.keys(PLATFORMS)), pick(WOMEN), pick(FAN_LINES));
 }
