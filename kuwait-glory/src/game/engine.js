@@ -8,7 +8,7 @@ import { buildUefaModal, rollRandomEvent } from './events';
 import { makeOpposition, maybeCoalition, monthlyOpposition } from './opposition';
 import { monthlyWars, processWars } from './war';
 import { makeGcc, makeHouthis, monthlyDiplomacy, weeklyGcc } from './diplomacy';
-import { makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
+import { graduateDaily, makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
 import { HOST_BONUS, makeHosting, makeProjects, monthlyProjects, processBuilds, projectsIncome } from './projects';
 
 export const SAVE_VERSION = 5;
@@ -252,6 +252,7 @@ export function advanceDay(s) {
   processWars(s);
   processBuilds(s);
   if (s.day % 7 === 0) weeklyGcc(s);
+  if (s.family) s.family.children.forEach((k) => graduateDaily(s, k));
   if (s.day % 30 === 0) monthly(s);
   if (s.status !== 'playing') return;
   Object.values(s.comps).forEach((c) => processCompDay(s, c, doy));

@@ -92,7 +92,7 @@ export function reducer(state, action) {
     }
     case 'PALACE': {
       const a = action;
-      const fn = { marry: () => marry(s, a.id), pamper: () => pamper(s, a.id), divorce: () => divorce(s, a.id), appoint: () => appoint(s, a.id, a.pos), club: () => joinClub(s, a.id), affair: () => affair(s), treat: () => treat(s), post: () => socialPost(s, a.id) }[a.kind];
+      const fn = { marry: () => marry(s, a.id), pamper: () => pamper(s, a.id), divorce: () => divorce(s, a.id), appoint: () => appoint(s, a.id, a.pos), club: () => joinClub(s, a.id), affair: () => affair(s, a.id), treat: () => treat(s), post: () => socialPost(s, a.id) }[a.kind];
       if (!fn || !fn()) return state;
       checkEnd(s);
       return s;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Baby, Crown, Gem, Heart, HeartPulse, Megaphone, Smartphone, Sparkles, Users } from 'lucide-react';
 import { money } from '../game/util';
-import { ADULT_AGE, CHILD_SPEED, MAX_WIVES, PLATFORMS, POSITIONS, POSTS, childAge, sponsorIncome, totalFollowers } from '../game/palace';
+import { AFFAIRS, ADULT_AGE, MAX_WIVES, daysToPhd, stageOf, PLATFORMS, POSITIONS, POSTS, childAge, sponsorIncome, totalFollowers } from '../game/palace';
 import { Badge, Bar, Btn, ConfirmDialog, Panel } from './ui';
 
 function Avatar({ name, hue = 300, size = 'size-9' }) {
@@ -22,7 +22,6 @@ export default function PalaceTab({ state, dispatch }) {
   const go = (kind, extra = {}) => dispatch({ type: 'PALACE', kind, ...extra });
   const cd = (k) => (state.cooldowns[k] && state.day < state.cooldowns[k] ? state.cooldowns[k] - state.day : 0);
   const kids = [...f.children].sort((a, b) => a.born - b.born);
-  const affairCd = cd('affair');
 
   return (
     <div className="grid gap-4 xl:grid-cols-2">
@@ -79,7 +78,7 @@ export default function PalaceTab({ state, dispatch }) {
           )}
         </Panel>
 
-        <Panel title={`الأبناء (${kids.length})`} icon={Baby} accent="text-sky-400" right={<span className="text-[10px] text-slate-400">يكبرون {CHILD_SPEED}× أسرع من الزمن</span>}>
+        <Panel title={`الأبناء (${kids.length})`} icon={Baby} accent="text-sky-400" right={<span className="text-[10px] text-slate-400">من الولادة للدكتوراه في 3 أشهر</span>}>
           {!kids.length && <p className="text-sm text-slate-400">لا أبناء بعد. الزوجات ينجبن مع مرور الأشهر.</p>}
           <div className="space-y-2">
             {kids.map((k) => {
@@ -103,7 +102,9 @@ export default function PalaceTab({ state, dispatch }) {
                   {!adult ? (
                     <div className="mt-1.5">
                       <Bar value={age} max={ADULT_AGE} color="bg-sky-500" h="h-1.5" />
-                      <div className="mt-0.5 text-[10px] text-slate-500">يتولى المناصب بعد {Math.ceil(((ADULT_AGE - age) / CHILD_SPEED) * 365)} يوم</div>
+                      <div className="mt-0.5 text-[10px] text-slate-500">
+                        🎓 {stageOf(age)} · الدكتوراه والمناصب بعد {daysToPhd(state, k)} يوم
+                      </div>
                     </div>
                   ) : (
                     <div className="mt-1.5 flex flex-wrap gap-1">
@@ -135,14 +136,20 @@ export default function PalaceTab({ state, dispatch }) {
 
         <Panel title="حياة الرئيس الخاصة" icon={Sparkles} accent="text-red-400">
           <div className="flex flex-wrap items-center gap-2">
-            <Btn
-              variant="danger"
-              size="sm"
-              disabled={!!affairCd}
-              onClick={() => setConfirm({ title: '🤫 علاقة سرية خارج الزواج؟', text: `${money(8)} · +3 معنويات للرئيس.\nالمخاطر: فضيحة وتسريب صور، غضب الزوجات، مرض منقول (الإيدز)، أو طفل غير متوقع.`, yes: 'نعم، بسرية تامة', onYes: () => go('affair') })}
-            >
-              <Heart size={14} /> {affairCd ? `متاح بعد ${affairCd} يوم` : 'علاقة سرية'}
-            </Btn>
+            {Object.entries(AFFAIRS).map(([k, A]) => {
+              const left = cd(`affair_${k}`);
+              return (
+                <Btn
+                  key={k}
+                  variant="danger"
+                  size="sm"
+                  disabled={!!left || n.treasury < A.cost}
+                  onClick={() => setConfirm({ title: `🤫 ${A.name}؟`, text: `${money(A.cost)} · +3 معنويات للرئيس.\nخطر الفضيحة ${Math.round(A.scandal * 100)}% · خطر مرض منقول (الإيدز) ${Math.round(A.ill * 100)}% · احتمال طفل ${Math.round(A.kid * 100)}%`, yes: 'نعم، بسرية تامة', onYes: () => go('affair', { id: k }) })}
+                >
+                  <Heart size={14} /> {left ? `${A.name} (${left} يوم)` : `${A.name} ${money(A.cost)}`}
+                </Btn>
+              );
+            })}
             <span className="text-[11px] text-slate-400">عدد العلاقات: {f.affairs}</span>
           </div>
           {f.illness && (

@@ -4,8 +4,8 @@ import { addNews, adj, posBonus, pushModal, spend } from './helpers';
 import { makePlayer } from './data';
 
 export const MAX_WIVES = 4;
-export const CHILD_SPEED = 6; // الأبناء يكبرون 6 أضعاف سرعة الزمن
-export const ADULT_AGE = 18;
+export const GROW_DAYS = 90; // من الولادة إلى الدكتوراه في 3 أشهر فقط
+export const ADULT_AGE = 28; // عمر التخرج من الدكتوراه
 
 const WOMEN = ['نوف', 'دانة', 'شهد', 'ريم', 'لولوة', 'غلا', 'جود', 'مريم', 'سارة', 'هيا', 'العنود', 'لطيفة', 'شيخة', 'حصة', 'روان', 'لمى', 'جنى', 'فجر', 'ديمة', 'بشاير'];
 const BOYS = ['محمد', 'فهد', 'سعود', 'ناصر', 'مبارك', 'جابر', 'سالم', 'عبدالله', 'خالد', 'بدر', 'حمد', 'يوسف'];
@@ -59,7 +59,28 @@ export const PLATFORMS = {
   wamda: { name: 'ومضة', desc: 'فيديوهات قصيرة' },
 };
 
-export const childAge = (s, k) => ((s.day - k.born) / 365) * CHILD_SPEED + (k.age0 || 0);
+export function childAge(s, k) {
+  const d = s.day - k.born;
+  return d <= GROW_DAYS ? (d / GROW_DAYS) * ADULT_AGE : ADULT_AGE + (d - GROW_DAYS) / 365;
+}
+export const daysToPhd = (s, k) => Math.max(0, GROW_DAYS - (s.day - k.born));
+export function stageOf(age) {
+  if (age < 6) return 'طفل';
+  if (age < 12) return 'المدرسة';
+  if (age < 18) return 'الثانوية';
+  if (age < 22) return 'البكالوريوس';
+  if (age < 24) return 'الماجستير';
+  if (age < ADULT_AGE) return 'الدكتوراه';
+  return 'دكتور';
+}
+export const graduateDaily = (s, k) => graduate(s, k);
+function graduate(s, k) {
+  if (k.adult || childAge(s, k) < ADULT_AGE) return;
+  k.adult = true;
+  k.skill = Math.min(99, k.skill + 12);
+  k.name = k.name.startsWith('د.') ? k.name : `د. ${k.name}`;
+  addNews(s, `🎓 ${k.name} ينهي الدكتوراه بامتياز ويصبح جاهزاً لتولي المناصب`, 'politics');
+}
 export const totalFollowers = (s) => Object.values(s.social.followers).reduce((a, b) => a + b, 0);
 
 // ===== الزواج =====
@@ -167,6 +188,7 @@ function newChild(s, mother, secret = false) {
 
 export function appoint(s, kid, pos) {
   const k = s.family.children.find((x) => x.id === kid);
+  if (k) graduate(s, k);
   if (!k || childAge(s, k) < ADULT_AGE || (pos && !POSITIONS[pos])) return false;
   s.family.children.forEach((x) => x.position === pos && (x.position = null));
   k.position = pos || null;
@@ -182,7 +204,7 @@ export function joinClub(s, kid) {
   if (!k || k.player || !k.boy || k.trait !== 'athlete' || childAge(s, k) < 17 || s.squad.length >= 32) return false;
   k.player = true;
   const age = Math.floor(childAge(s, k));
-  const p = makePlayer({ name: k.name, pos: pick(['FW', 'MF', 'DF']), rating: 52 + k.skill * 0.3, age: Math.min(age, 30), kuwaiti: true, origin: 'academy' });
+  const p = makePlayer({ name: k.name, pos: pick(['FW', 'MF', 'DF']), rating: 52 + k.skill * 0.3, age: Math.min(Math.max(age, 18), 24), kuwaiti: true, origin: 'academy' });
   p.potential = Math.min(96, p.rating + 18);
   p.wage = 0.1;
   s.squad.push(p);
@@ -191,19 +213,26 @@ export function joinClub(s, kid) {
 }
 
 // ===== العلاقات خارج الزواج =====
-export function affair(s) {
+export const AFFAIRS = {
+  secret: { name: 'علاقة سرية', cost: 8, cd: 20, scandal: 0.16, ill: 0.07, kid: 0.13 },
+  paid: { name: 'بائعة هوى', cost: 3, cd: 10, scandal: 0.1, ill: 0.16, kid: 0.05 },
+};
+
+export function affair(s, kind = 'secret') {
   const f = s.family;
-  if (s.cooldowns.affair && s.day < s.cooldowns.affair) return false;
-  s.cooldowns.affair = s.day + 20;
-  spend(s, 8);
+  const A = AFFAIRS[kind] || AFFAIRS.secret;
+  const cdKey = `affair_${kind}`;
+  if (s.cooldowns[cdKey] && s.day < s.cooldowns[cdKey]) return false;
+  s.cooldowns[cdKey] = s.day + A.cd;
+  spend(s, A.cost);
   f.affairs++;
   s.club.morale = Math.min(100, s.club.morale + 3);
   const protect = f.wives.some((w) => w.bg === 'doctor') ? 0.5 : 1;
   const intel = 1 - posBonus(s, 'intel') * 0.3;
-  const who = pick(WOMEN);
+  const who = kind === 'paid' ? `بائعة هوى (${pick(['لارا', 'ميلا', 'جيسي', 'روزا', 'نانسي'])})` : pick(WOMEN);
   let text = `ليلة سرية مع ${who}... `;
   let ok = true;
-  if (chance(0.16 * intel)) {
+  if (chance(A.scandal * intel)) {
     ok = false;
     adj(s, 'popularity', -6);
     s.opposition.power = clamp(s.opposition.power + 5, 0, 100);
@@ -211,14 +240,14 @@ export function affair(s) {
     addNews(s, `📸 فضيحة: صور مسربة للرئيس مع ${who} تجتاح حسابات التواصل!`, 'politics');
     text += 'لكن الصور تسربت!';
   }
-  if (!f.illness && chance(0.07 * protect)) {
+  if (!f.illness && chance(A.ill * protect)) {
     ok = false;
     f.illness = { name: 'إيدز', since: s.day };
     s.president.skills.stamina = Math.max(20, s.president.skills.stamina - 15);
     addNews(s, '🏥 تقارير طبية سرية: الرئيس يخضع لعلاج طويل من مرض منقول', 'politics');
     text += ' والتحاليل أكدت الإصابة بمرض خطير.';
   }
-  if (chance(0.13)) {
+  if (chance(A.kid)) {
     pushModal(s, {
       type: 'lovechild',
       title: `👶 ${who} حامل من الرئيس!`,
@@ -393,12 +422,7 @@ export function monthlyPalace(s) {
     }
   }
   // بلوغ الأبناء
-  f.children.forEach((k) => {
-    if (!k.adult && childAge(s, k) >= ADULT_AGE) {
-      k.adult = true;
-      addNews(s, `🎓 ${k.name} يبلغ سن الرشد وجاهز لتولي المناصب`, 'politics');
-    }
-  });
+  f.children.forEach((k) => graduate(s, k));
   // المناصب
   const b = (p) => posBonus(s, p);
   if (b('defense')) {
