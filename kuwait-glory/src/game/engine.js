@@ -5,8 +5,9 @@ import { computeTable, firstKOTies, groupStageComplete, makeComp, nextKOTies, ti
 import { clubStrength, clubXI, nationalSquad, nationalStrength, quickSim, winnerOf } from './match';
 import { addNews, adj, pushModal, spend, teamName } from './helpers';
 import { buildUefaModal, rollRandomEvent } from './events';
+import { makeOpposition, maybeCoalition, monthlyOpposition } from './opposition';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 // ============ إنشاء لعبة جديدة ============
 export function createGame({ presidentName = 'جاسم', clubName = 'نادي الدولة الرياضي' } = {}) {
@@ -29,8 +30,10 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
     squad: makeStartingSquad(),
     natPool: makeNationalPool(),
     market: makeMarket(0),
-    nation: { treasury: 2200, kuwaitOil: 100, electricity: 100, popularity: 62, loyalty: 68, reputation: 52, military: 100, manpower: 120, armyPay: 1, solar: 0 },
+    nation: { treasury: 1800, kuwaitOil: 100, electricity: 100, popularity: 62, loyalty: 68, reputation: 52, military: 100, manpower: 120, armyPay: 1, solar: 0 },
     worldOil: 100,
+    opposition: makeOpposition(),
+    fear: 0,
     sanctions: [],
     countries: makeCountries(),
     teams,
@@ -66,7 +69,7 @@ const CONT_GROUP_DAYS = [18, 50, 82, 114, 146, 178];
 function drift(s) {
   Object.values(s.teams).forEach((t) => {
     const penalty = t.penalty || 0;
-    t.rating = clamp(Math.round(t.base + rand(-3, 3) - penalty + (t.kind === 'club' && t.region === 'kw' ? (yearOf(s.day) - 1) * 0.8 : 0)), 35, 95);
+    t.rating = clamp(Math.round(t.base + rand(-3, 3) - penalty + (t.kind === 'club' && t.region === 'kw' ? (yearOf(s.day) - 1) * 1.8 : 0)), 35, 95);
   });
 }
 
@@ -584,7 +587,7 @@ export function computeBudget(s) {
   const tourism = n.reputation * 0.55 * (0.4 + n.electricity / 170);
   const income = oil + tribute + sport + tourism;
   const state = 85;
-  const army = n.military * 0.42 + n.armyPay * 22;
+  const army = n.military * 0.42 + n.armyPay * 22 + s.countries.filter((c) => c.occupied).length * 14;
   const wages = s.squad.reduce((a, p) => a + p.wage, 0);
   const facilities = Object.values(s.club.facilities).reduce((a, l) => a + l * 1.5, 0);
   const expense = state + army + wages + facilities;
@@ -620,7 +623,7 @@ function monthly(s) {
   s.sanctions = s.sanctions.filter((x) => x.months > 0);
   // الأراضي المحتلة
   s.countries.forEach((c) => {
-    if (c.occupied) c.unrest = clamp(c.unrest + 2.5 + (c.conscripted ? 2.5 : 0) + (c.confiscated ? 1 : 0), 0, 100);
+    if (c.occupied) c.unrest = clamp(c.unrest + 4 - s.fear / 40 + (c.conscripted ? 3 : 0) + (c.confiscated ? 1 : 0), 0, 100);
     else c.hostility = clamp(c.hostility + rand(-2, 3), 0, 100);
   });
   // تطور اللاعبين
@@ -656,6 +659,11 @@ function monthly(s) {
   if (n.loyalty <= 0) return endGame(s, 'lost', 'army');
   if (n.popularity <= 0) return endGame(s, 'lost', 'people');
   if (n.treasury < -1200) return endGame(s, 'lost', 'bankrupt');
+  monthlyOpposition(s);
+  if (s.opposition.power >= 100) return endGame(s, 'lost', 'revolution');
+  if (n.popularity <= 0) return endGame(s, 'lost', 'people');
+  if (n.loyalty <= 0) return endGame(s, 'lost', 'army');
+  maybeCoalition(s);
   // عرض اليويفا المؤجل
   if (s.flags.uefaRetryMonth && s.monthIndex >= s.flags.uefaRetryMonth && !s.flags.uefaUnlocked) {
     s.flags.uefaRetryMonth = null;
@@ -687,3 +695,13 @@ export function transferTerms(s, p) {
 }
 
 export { ratingOf };
+
+// ترقية الحفظ القديم لإصدار اللعبة الحالي
+export function migrate(s) {
+  if (!s) return s;
+  const m = { ...s };
+  if (!m.opposition) m.opposition = makeOpposition();
+  if (m.fear === undefined) m.fear = 0;
+  m.version = SAVE_VERSION;
+  return m;
+}

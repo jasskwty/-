@@ -3,6 +3,7 @@ import { money } from '../game/util';
 import { FORMATIONS, POS_AR, TACTICS } from '../game/data';
 import { isEligible, nationalPlayers, nationalSquad, nationalStrength } from '../game/match';
 import { teamName } from '../game/helpers';
+import { naturalizeChance } from '../game/opposition';
 import { Badge, Bar, Btn, Panel, RatingPill } from './ui';
 import PitchXI from './PitchXI';
 
@@ -104,7 +105,7 @@ export default function NationalTab({ state, dispatch }) {
         </Panel>
         <Panel title="مراسيم التجنيس" icon={ScrollText} accent="text-sky-400">
           <p className="mb-3 text-[11px] leading-5 text-slate-400">
-            يمكن للرئيس إصدار مرسوم بتجنيس أي لاعب أجنبي في النادي ليصبح مؤهلاً لتمثيل منتخب الكويت. اللاعبون المصادَرون من الدول المحتلة مؤهلون تلقائياً. التكلفة {money(25)} و-2 سمعة لكل مرسوم.
+            يمكن للرئيس إصدار مرسوم بتجنيس أي لاعب أجنبي في النادي ليصبح مؤهلاً لتمثيل منتخب الكويت. اللاعبون المصادَرون من الدول المحتلة مؤهلون تلقائياً. التكلفة {money(25)} و-2 سمعة لكل مرسوم. النجوم الكبار قد يرفضون، والرفض يفتح خيارات أقسى.
           </p>
           {foreign.length === 0 ? (
             <p className="text-sm text-slate-400">لا يوجد لاعبون أجانب غير مجنسين في النادي.</p>
@@ -121,8 +122,8 @@ export default function NationalTab({ state, dispatch }) {
                       </div>
                     </div>
                   </div>
-                  <Btn size="sm" variant="blue" disabled={state.nation.treasury < 25} onClick={() => dispatch({ type: 'NATURALIZE', id: p.id })}>
-                    <Flag size={12} /> تجنيس
+                  <Btn size="sm" variant="blue" disabled={state.nation.treasury < 25 || p.refusedUntil > state.day} onClick={() => dispatch({ type: 'NATURALIZE', id: p.id })}>
+                    <Flag size={12} /> {p.refusedUntil > state.day ? `رفض · ${p.refusedUntil - state.day} يوم` : `تجنيس · قبول ${Math.round(naturalizeChance(state, p) * 100)}%`}
                   </Btn>
                 </div>
               ))}

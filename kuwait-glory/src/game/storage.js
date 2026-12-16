@@ -1,4 +1,4 @@
-import { SAVE_VERSION } from './engine';
+import { migrate } from './engine';
 
 export const SAVE_KEYS = { AUTO_KEY: 'kuwait-glory-autosave', SLOT_KEY: 'kuwait-glory-save' };
 
@@ -7,8 +7,8 @@ export function readSave(key) {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const s = JSON.parse(raw);
-    if (!s || s.version !== SAVE_VERSION) return null;
-    return { ...s, speed: 0, autosave: false };
+    if (!s || !(s.version >= 3)) return null;
+    return { ...migrate(s), speed: 0, autosave: false };
   } catch {
     return null;
   }

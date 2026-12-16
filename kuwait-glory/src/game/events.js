@@ -326,7 +326,7 @@ export const EVENTS = {
 };
 
 export function rollRandomEvent(s) {
-  if (!chance(0.55)) return null;
+  if (!chance(0.62)) return null;
   const keys = Object.keys(EVENTS);
   const weights = keys.map((k) => EVENTS[k].weight(s));
   const total = weights.reduce((a, b) => a + b, 0);

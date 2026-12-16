@@ -1,7 +1,8 @@
 // مدير الحالة: كل أفعال اللاعب تمر من هنا
 import { chance, clamp, money } from './util';
 import { addNews, adj, spend } from './helpers';
-import { advanceDay, applyUserResult, checkUefa, createGame, endGame, transferTerms } from './engine';
+import { advanceDay, applyUserResult, checkUefa, createGame, endGame, migrate, transferTerms } from './engine';
+import { buildRefusalModal, naturalizeChance, oppositionAction, resolveCoalition, resolveRefusal } from './opposition';
 import { EVENTS, resolveUefa } from './events';
 import { confiscatedPlayers, makeMarket, valueFor } from './data';
 
@@ -10,9 +11,11 @@ export const FACILITY_NAMES = { training: 'مركز التدريب', stadium: '�
 
 export function invasionOdds(s, c) {
   const mil = s.nation.military;
-  return clamp(0.5 + ((mil - c.defense) / (mil + c.defense)) * 1.6, 0.08, 0.95);
+  const occ = s.countries.filter((x) => x.occupied).length;
+  return clamp(0.5 + ((mil - c.defense) / (mil + c.defense)) * 1.3 - occ * 0.06, 0.05, 0.9);
 }
-export const warCost = (c) => Math.round(c.defense * 2.5);
+export const warCost = (c) => Math.round(c.defense * 3.5);
+export const MIN_WAR_LOYALTY = 35;
 
 function blocked(s) {
   return s.status !== 'playing' || s.pending.length > 0 || s.modals.length > 0;
@@ -31,7 +34,7 @@ const cooldownOk = (s, key) => !s.cooldowns[key] || s.day >= s.cooldowns[key];
 
 export function reducer(state, action) {
   if (action.type === 'NEW_GAME') return createGame(action.payload);
-  if (action.type === 'LOAD') return action.payload;
+  if (action.type === 'LOAD') return migrate(action.payload);
   if (!state) return state;
   const s = structuredClone(state);
   s.autosave = false;
@@ -59,6 +62,8 @@ export function reducer(state, action) {
       if (!m) return state;
       if (m.type === 'event') EVENTS[m.key]?.resolve(s, m.data, action.option);
       if (m.type === 'uefa') resolveUefa(s, m.data, action.option);
+      if (m.type === 'refusal') resolveRefusal(s, m.data, action.option);
+      if (m.type === 'coalition') resolveCoalition(s, m.data, action.option);
       checkEnd(s);
       return s;
     }
@@ -66,7 +71,7 @@ export function reducer(state, action) {
     // ====== الدولة ======
     case 'INVADE': {
       const c = s.countries.find((x) => x.id === action.id);
-      if (!c || c.occupied) return state;
+      if (!c || c.occupied || n.loyalty < MIN_WAR_LOYALTY) return state;
       const cost = warCost(c);
       spend(s, cost);
       s.stats.invasions++;
@@ -74,18 +79,23 @@ export function reducer(state, action) {
       if (chance(p)) {
         c.occupied = true;
         c.unrest = 20;
-        adj(s, 'military', -c.defense * 0.12);
+        adj(s, 'military', -c.defense * 0.2);
         n.treasury += c.loot;
         adj(s, 'kuwaitOil', c.oil);
         adj(s, 'electricity', c.power);
         adj(s, 'loyalty', 6);
         adj(s, 'popularity', 3);
         adj(s, 'reputation', -12);
-        s.countries.forEach((o) => !o.occupied && (o.hostility = Math.min(100, o.hostility + 8)));
+        s.countries.forEach((o) => {
+          if (o.occupied) return;
+          o.hostility = Math.min(100, o.hostility + 12);
+          o.defense += 6;
+        });
+        s.opposition.power = Math.min(100, s.opposition.power + 4);
         addNews(s, `🎖️ عاجل: القوات الكويتية تسيطر على ${c.name}! غنائم ${money(c.loot)} و+${c.oil}% نفط`, 'war');
         s.lastAction = { ok: true, text: `تم احتلال ${c.name} بنجاح` };
       } else {
-        adj(s, 'military', -c.defense * 0.25);
+        adj(s, 'military', -c.defense * 0.35);
         adj(s, 'loyalty', -12);
         adj(s, 'popularity', -8);
         adj(s, 'reputation', -6);
@@ -222,11 +232,21 @@ export function reducer(state, action) {
     }
     case 'NATURALIZE': {
       const p = s.squad.find((x) => x.id === action.id);
-      if (!p || p.kuwaiti || p.eligible) return state;
+      if (!p || p.kuwaiti || p.eligible || (p.refusedUntil && s.day < p.refusedUntil)) return state;
       spend(s, 25);
       adj(s, 'reputation', -2);
-      p.eligible = true;
-      addNews(s, `📜 مرسوم رئاسي بتجنيس ${p.name} ليلعب لمنتخب الكويت`, 'national');
+      if (chance(naturalizeChance(s, p))) {
+        p.eligible = true;
+        addNews(s, `📜 مرسوم رئاسي بتجنيس ${p.name} ليلعب لمنتخب الكويت`, 'national');
+      } else {
+        s.modals.push(buildRefusalModal(s, p));
+        addNews(s, `🚫 ${p.name} يرفض عرض الجنسية الكويتية علناً`, 'national');
+      }
+      return s;
+    }
+    case 'OPPOSITION': {
+      if (!oppositionAction(s, action.id, action.kind)) return state;
+      checkEnd(s);
       return s;
     }
     case 'SCOUT': {
@@ -267,5 +287,6 @@ function checkEnd(s) {
   if (s.status !== 'playing') return;
   if (s.nation.loyalty <= 0) endGame(s, 'lost', 'army');
   else if (s.nation.popularity <= 0) endGame(s, 'lost', 'people');
+  else if (s.opposition.power >= 100) endGame(s, 'lost', 'revolution');
   checkUefa(s);
 }

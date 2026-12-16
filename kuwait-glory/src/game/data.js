@@ -220,16 +220,16 @@ export const WORLD_NATIONS = [
 
 // الدول المجاورة والمحيطة (خريطة الغزو)
 export const COUNTRIES = [
-  { id: 'iraq', name: 'العراق', defense: 70, oil: 26, power: 10, loot: 420, manpower: 60, talent: 69, region: 'ar', x: 38, y: 22 },
-  { id: 'ksa', name: 'السعودية', defense: 98, oil: 38, power: 12, loot: 950, manpower: 80, talent: 73, region: 'ar', x: 42, y: 62 },
-  { id: 'iran', name: 'إيران', defense: 108, oil: 32, power: 14, loot: 620, manpower: 95, talent: 75, region: 'ar', x: 72, y: 28 },
-  { id: 'qatar', name: 'قطر', defense: 46, oil: 14, power: 24, loot: 780, manpower: 12, talent: 70, region: 'ar', x: 66, y: 60 },
-  { id: 'uae', name: 'الإمارات', defense: 62, oil: 20, power: 16, loot: 880, manpower: 18, talent: 68, region: 'ar', x: 78, y: 70 },
-  { id: 'bahrain', name: 'البحرين', defense: 30, oil: 5, power: 6, loot: 160, manpower: 8, talent: 62, region: 'ar', x: 60, y: 52 },
-  { id: 'oman', name: 'عُمان', defense: 52, oil: 12, power: 8, loot: 260, manpower: 20, talent: 64, region: 'ar', x: 88, y: 82 },
-  { id: 'jordan', name: 'الأردن', defense: 56, oil: 1, power: 5, loot: 130, manpower: 30, talent: 67, region: 'ar', x: 14, y: 30 },
-  { id: 'syria', name: 'سوريا', defense: 50, oil: 4, power: 4, loot: 70, manpower: 40, talent: 62, region: 'ar', x: 20, y: 12 },
-  { id: 'yemen', name: 'اليمن', defense: 44, oil: 6, power: 3, loot: 50, manpower: 45, talent: 55, region: 'ar', x: 50, y: 92 },
+  { id: 'iraq', name: 'العراق', defense: 91, oil: 26, power: 10, loot: 420, manpower: 60, talent: 69, region: 'ar', x: 38, y: 22 },
+  { id: 'ksa', name: 'السعودية', defense: 127, oil: 38, power: 12, loot: 950, manpower: 80, talent: 73, region: 'ar', x: 42, y: 62 },
+  { id: 'iran', name: 'إيران', defense: 140, oil: 32, power: 14, loot: 620, manpower: 95, talent: 75, region: 'ar', x: 72, y: 28 },
+  { id: 'qatar', name: 'قطر', defense: 60, oil: 14, power: 24, loot: 780, manpower: 12, talent: 70, region: 'ar', x: 66, y: 60 },
+  { id: 'uae', name: 'الإمارات', defense: 81, oil: 20, power: 16, loot: 880, manpower: 18, talent: 68, region: 'ar', x: 78, y: 70 },
+  { id: 'bahrain', name: 'البحرين', defense: 39, oil: 5, power: 6, loot: 160, manpower: 8, talent: 62, region: 'ar', x: 60, y: 52 },
+  { id: 'oman', name: 'عُمان', defense: 68, oil: 12, power: 8, loot: 260, manpower: 20, talent: 64, region: 'ar', x: 88, y: 82 },
+  { id: 'jordan', name: 'الأردن', defense: 73, oil: 1, power: 5, loot: 130, manpower: 30, talent: 67, region: 'ar', x: 14, y: 30 },
+  { id: 'syria', name: 'سوريا', defense: 65, oil: 4, power: 4, loot: 70, manpower: 40, talent: 62, region: 'ar', x: 20, y: 12 },
+  { id: 'yemen', name: 'اليمن', defense: 57, oil: 6, power: 3, loot: 50, manpower: 45, talent: 55, region: 'ar', x: 50, y: 92 },
 ];
 
 export function makeCountries() {

@@ -4,6 +4,7 @@ import { money } from '../game/util';
 import { FORMATIONS, POS_AR, TACTICS, valueFor } from '../game/data';
 import { clubStrength, clubXI, isEligible, presidentRating } from '../game/match';
 import { transferTerms } from '../game/engine';
+import { naturalizeChance } from '../game/opposition';
 import { FACILITY_COST, FACILITY_NAMES } from '../game/reducer';
 import { Badge, Bar, Btn, ConfirmDialog, Panel, RatingPill } from './ui';
 import PitchXI from './PitchXI';
@@ -234,8 +235,8 @@ export default function ClubTab({ state, dispatch }) {
                       <td className="p-1.5">
                         <div className="flex justify-end gap-1">
                           {!isEligible(p) && (
-                            <Btn size="sm" variant="blue" title="مرسوم تجنيس: يصبح مؤهلاً للمنتخب (25M، -2 سمعة)" onClick={() => dispatch({ type: 'NATURALIZE', id: p.id })}>
-                              <Flag size={12} /> تجنيس
+                            <Btn size="sm" variant="blue" disabled={p.refusedUntil > state.day} title={p.refusedUntil > state.day ? `رفض سابقاً · بعد ${p.refusedUntil - state.day} يوم` : `مرسوم تجنيس (25M، -2 سمعة) · احتمال القبول ${Math.round(naturalizeChance(state, p) * 100)}%`} onClick={() => dispatch({ type: 'NATURALIZE', id: p.id })}>
+                              <Flag size={12} /> تجنيس {Math.round(naturalizeChance(state, p) * 100)}%
                             </Btn>
                           )}
                           <Btn

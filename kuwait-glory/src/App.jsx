@@ -38,7 +38,7 @@ export default function App() {
     if (!hot) return;
     hot.snapshot?.(() => (stateRef.current ? { game: { ...stateRef.current, speed: 0, autosave: false } } : {}));
     hot.ready?.((d) => {
-      if (d?.game?.version === SAVE_VERSION) dispatch({ type: 'LOAD', payload: d.game });
+      if (d?.game?.version >= 3) dispatch({ type: 'LOAD', payload: d.game });
     });
   }, []);
 

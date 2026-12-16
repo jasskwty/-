@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Bomb, Crosshair, Factory, Flame, HandCoins, Map as MapIcon, Megaphone, Medal, PartyPopper, Plane, Receipt, Shield, Siren, Sun, Swords, Users, Zap } from 'lucide-react';
 import { money } from '../game/util';
 import { computeBudget } from '../game/engine';
-import { invasionOdds, warCost } from '../game/reducer';
+import { invasionOdds, MIN_WAR_LOYALTY, warCost } from '../game/reducer';
+import OppositionPanel from './OppositionPanel';
 import { Badge, Bar, Btn, ConfirmDialog, Panel } from './ui';
 
 function BudgetRow({ label, v, neg }) {
@@ -156,6 +157,7 @@ export default function StateTab({ state, dispatch }) {
             </div>
           )}
         </Panel>
+        <OppositionPanel state={state} dispatch={dispatch} />
       </div>
 
       <Panel title="خريطة الغزو والتجنيد الإجباري" icon={MapIcon} accent="text-red-400" right={<span className="text-[11px] text-slate-400">القوة العسكرية: <b className="text-red-300">{Math.round(n.military)}</b></span>}>
@@ -211,7 +213,8 @@ export default function StateTab({ state, dispatch }) {
                         <Btn
                           variant="danger"
                           size="sm"
-                          disabled={n.treasury < cost}
+                          disabled={n.treasury < cost || n.loyalty < MIN_WAR_LOYALTY}
+                          title={n.loyalty < MIN_WAR_LOYALTY ? `الجيش يرفض الحرب: الولاء أقل من ${MIN_WAR_LOYALTY}%` : undefined}
                           onClick={(e) => {
                             e.stopPropagation();
                             ask({
@@ -265,6 +268,7 @@ export default function StateTab({ state, dispatch }) {
         </div>
         <p className="mt-3 flex items-start gap-2 rounded-lg bg-red-950/30 p-2 text-[11px] leading-5 text-red-200/80">
           <Factory size={14} className="mt-0.5 shrink-0" />
+          الحرب صعبة: كل غزو يدفع الجيران للتسلح (+6 دفاع لكل دولة)، وكل إقليم محتل يكلف 14 مليون شهرياً ويخفض فرص الغزو التالي، وقد يهاجمك تحالف لتحريره. الجيش يرفض الحرب إذا قل ولاؤه عن {MIN_WAR_LOYALTY}%.{' '}
           كل احتلال وتجنيد يخفض السمعة العالمية، ما يرفع أسعار النجوم وثمن صفقة اليويفا ويغذي العقوبات. الأراضي المحتلة تدفع جزية شهرية لكن اضطرابها يتصاعد.
         </p>
       </Panel>
