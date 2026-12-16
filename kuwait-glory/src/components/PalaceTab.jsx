@@ -26,8 +26,8 @@ export default function PalaceTab({ state, dispatch }) {
   const [kidFilter, setKidFilter] = useState('own');
   const isOwn = (k) => !k.step && !k.grand;
   const kids = [...f.children]
-    .filter((k) => (kidFilter === 'own' ? isOwn(k) : kidFilter === 'boys' ? isOwn(k) && k.boy : true))
-    .sort((a, b) => (b.boy - a.boy) || b.skill - a.skill || a.born - b.born);
+    .filter((k) => (kidFilter === 'own' ? isOwn(k) : kidFilter === 'boys' ? isOwn(k) && k.boy : kidFilter === 'girls' ? isOwn(k) && !k.boy : true))
+    .sort((a, b) => b.skill - a.skill || a.born - b.born);
 
   return (
     <div className="grid gap-4 xl:grid-cols-2">
@@ -51,6 +51,14 @@ export default function PalaceTab({ state, dispatch }) {
                     </button>
                   );
                 })}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span className="font-bold text-slate-300">تبي المولود الجاي:</span>
+                {[['boy', '👦 ولد'], ['girl', '👧 بنت'], ['any', '👶 اللي يجيبه الله']].map(([k, l]) => (
+                  <Btn key={k} size="sm" variant={(f.wish || 'any') === k ? 'blue' : 'ghost'} onClick={() => go('wish', { id: k })}>
+                    {l}
+                  </Btn>
+                ))}
               </div>
               <p className="mt-1 text-[10px] text-slate-500">كل ليلة عند زوجة ترفع فرصة إنجابها هذا الشهر وتسعدها، والباقيات يغارن شوي.</p>
             </div>
@@ -118,7 +126,7 @@ export default function PalaceTab({ state, dispatch }) {
 
         <Panel title={`الأبناء (${f.children.filter(isOwn).length})`} icon={Baby} accent="text-sky-400" right={<span className="text-[10px] text-slate-400">من الولادة للدكتوراه في 3 أشهر</span>}>
           <div className="mb-2 flex flex-wrap gap-1.5">
-            {[['own', `عيالي (${f.children.filter(isOwn).length})`], ['boys', `أولادي الذكور (${f.children.filter((k) => isOwn(k) && k.boy).length})`], ['all', `الكل مع الربايب والأحفاد (${f.children.length})`]].map(([k, l]) => (
+            {[['own', `عيالي (${f.children.filter(isOwn).length})`], ['boys', `أولادي الذكور (${f.children.filter((k) => isOwn(k) && k.boy).length})`], ['girls', `بناتي (${f.children.filter((k) => isOwn(k) && !k.boy).length})`], ['all', `الكل مع الربايب والأحفاد (${f.children.length})`]].map(([k, l]) => (
               <Btn key={k} size="sm" variant={kidFilter === k ? 'blue' : 'ghost'} onClick={() => setKidFilter(k)}>
                 {l}
               </Btn>

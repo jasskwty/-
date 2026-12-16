@@ -8,7 +8,7 @@ import { makeMarket, valueFor } from './data';
 import { confiscate, conscript, declareWar, resolveConquest, resolveInvasion, warAction, FORCE_OPTIONS } from './war';
 import { diploAction, houthiAction, resolveMerge, resolveCollapse, resolveGcc, resolveHelp, resolveHouthi, setAgenda } from './diplomacy';
 import { chat, resolveVisit, visit } from './contacts';
-import { affair, appoint, chooseNight, divorce, joinClub, kidMarry, marry, pamper, resolveLoveChild, socialPost, treat } from './palace';
+import { affair, appoint, chooseNight, setWish, divorce, joinClub, kidMarry, marry, pamper, resolveLoveChild, socialPost, treat } from './palace';
 import { holdConcert, hostAction, startBuild } from './projects';
 
 import { FACILITY_COST, FACILITY_NAMES } from './facilities';
@@ -97,7 +97,7 @@ export function reducer(state, action) {
     }
     case 'PALACE': {
       const a = action;
-      const fn = { marry: () => marry(s, a.id), pamper: () => pamper(s, a.id), divorce: () => divorce(s, a.id), appoint: () => appoint(s, a.id, a.pos), club: () => joinClub(s, a.id), affair: () => affair(s, a.id), treat: () => treat(s), post: () => socialPost(s, a.id), night: () => chooseNight(s, a.id), kidwed: () => kidMarry(s, a.id, a.skind, a.sid) }[a.kind];
+      const fn = { marry: () => marry(s, a.id), pamper: () => pamper(s, a.id), divorce: () => divorce(s, a.id), appoint: () => appoint(s, a.id, a.pos), club: () => joinClub(s, a.id), affair: () => affair(s, a.id), treat: () => treat(s), post: () => socialPost(s, a.id), night: () => chooseNight(s, a.id), wish: () => setWish(s, a.id), kidwed: () => kidMarry(s, a.id, a.skind, a.sid) }[a.kind];
       if (!fn || !fn()) return state;
       checkEnd(s);
       return s;

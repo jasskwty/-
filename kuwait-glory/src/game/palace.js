@@ -225,7 +225,8 @@ export function divorce(s, wid) {
 // عيال الرئيس من صلبه: أغلبهم أولاد وكفاءتهم عالية جداً
 const GOOD_TRAITS = TRAITS.filter((x) => x.key !== 'spoiled' && x.key !== 'greedy');
 function newChild(s, mother, secret = false, own = true) {
-  const boy = chance(own ? 0.75 : 0.5);
+  const wish = s.family?.wish || 'any';
+  const boy = chance(own ? (wish === 'boy' ? 0.85 : wish === 'girl' ? 0.15 : 0.5) : 0.5);
   const t = own ? pick(GOOD_TRAITS) : pick(TRAITS);
   const athleteMom = mother?.bg === 'athlete';
   const trait = athleteMom && chance(0.5) ? TRAITS[2] : t;
@@ -605,6 +606,11 @@ export function monthlyPalace(s) {
 const NIGHT_LINES = ['جهزت لك عشاك المفضل الليلة 🍽️', 'الليلة دوري، لا تنسى 😌', 'شفتك بالأخبار اليوم... كنت وسيم 😍', 'العيال يسألون عنك', 'أبي أعطيك خبر حلو قريب 🤭', 'وحشتني يا بو العيال ❤️'];
 export function wifeMessage(s, w) {
   return NIGHT_LINES[(s.day + w.name.length) % NIGHT_LINES.length];
+}
+export function setWish(s, wish) {
+  if (!['boy', 'girl', 'any'].includes(wish)) return false;
+  s.family.wish = wish;
+  return true;
 }
 export function chooseNight(s, wid) {
   const f = s.family;
