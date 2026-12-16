@@ -31,6 +31,12 @@ export default function NationalTab({ state, dispatch }) {
     <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
       <div className="space-y-4">
         <Panel title="منتخب الكويت الوطني" icon={Flag} right={<span className="text-xs">القوة: <b className="text-emerald-400">{str}</b></span>}>
+          <button
+            onClick={() => dispatch({ type: 'AUTO_NATIONAL' })}
+            className={`mb-3 w-full rounded-lg border px-3 py-2 text-sm font-bold ${state.autoNational ? 'border-slate-600 bg-slate-800 text-slate-300' : 'border-emerald-500 bg-emerald-900/40 text-emerald-300'}`}
+          >
+            {state.autoNational ? '🎟️ حضور مباريات المنتخب: مطفّى (تُلعب تلقائياً) — اضغط للتشغيل' : '🎟️ حضور مباريات المنتخب: شغّال — اضغط للإطفاء'}
+          </button>
           <div className="mb-3 grid grid-cols-2 gap-2">
             <select value={state.national.formation} onChange={(e) => dispatch({ type: 'FORMATION', team: 'national', value: e.target.value })} className="rounded-lg border border-slate-600 bg-slate-800 px-2 py-1.5 text-sm font-bold">
               {Object.keys(FORMATIONS).map((f) => (

@@ -1,7 +1,7 @@
 // مدير الحالة: كل أفعال اللاعب تمر من هنا
 import { chance, clamp, money } from './util';
 import { addNews, adj, spend } from './helpers';
-import { advanceDay, applyUserResult, checkUefa, createGame, endGame, migrate, transferTerms } from './engine';
+import { advanceDay, applyUserResult, autoClubMatches, checkUefa, createGame, endGame, migrate, transferTerms } from './engine';
 import { buildRefusalModal, naturalizeChance, oppositionAction, resolveCoalition, resolveRefusal } from './opposition';
 import { EVENTS, resolveUefa } from './events';
 import { makeMarket, valueFor } from './data';
@@ -106,6 +106,10 @@ export function reducer(state, action) {
       return s;
     case 'CHAT':
       if (!chat(s, action.ctype, action.id, action.key)) return state;
+      return s;
+    case 'AUTO_NATIONAL':
+      s.autoNational = !s.autoNational;
+      if (s.autoNational) autoClubMatches(s);
       return s;
     case 'FUNDING':
       if (!FUNDING[action.level]) return state;

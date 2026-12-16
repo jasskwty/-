@@ -33,6 +33,7 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
     endReason: null,
     president: { name: presidentName, charm: 92, pos: 'FW', skills: { shooting: 52, passing: 48, stamina: 46, leadership: 68, prestige: 74 }, xp: 0, level: 1, points: 2, apps: 0, goals: 0, trainReady: 0 },
     ownerMode: true,
+    autoNational: true,
     club: { name: clubName, funding: 2, budget: 120, log: [], morale: 55, formation: '4-3-3', tactic: 'balanced', prestige: 8, facilities: { training: 1, stadium: 1, academy: 1, medical: 1 } },
     national: { morale: 55, formation: '4-4-2', tactic: 'balanced', prestige: 10 },
     squad: makeStartingSquad(),
@@ -504,11 +505,12 @@ export function matchSetup(s, pend) {
 }
 
 // وضع المالك: مباريات النادي تُلعب تلقائياً بإدارة المدرب
-function autoClubMatches(s) {
-  if (!s.ownerMode) return;
+export function autoClubMatches(s) {
   for (let i = 0; i < s.pending.length; ) {
     const p = s.pending[i];
-    if (s.comps[p.compId]?.kind !== 'club') {
+    const kind = s.comps[p.compId]?.kind;
+    const auto = (kind === 'club' && s.ownerMode) || (kind !== 'club' && s.autoNational);
+    if (!auto) {
       i++;
       continue;
     }
@@ -801,6 +803,7 @@ export function migrate(s) {
     if (c.marriage === undefined) c.marriage = false;
   });
   m.version = SAVE_VERSION;
-  if (m.ownerMode && m.pending?.length) autoClubMatches(m);
+  if (m.autoNational === undefined) m.autoNational = true;
+  if (m.pending?.length) autoClubMatches(m);
   return m;
 }
