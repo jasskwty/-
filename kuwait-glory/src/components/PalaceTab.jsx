@@ -54,7 +54,7 @@ export default function PalaceTab({ state, dispatch }) {
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
                 <span className="font-bold text-slate-300">تبي المولود الجاي:</span>
-                {[['boy', '👦 ولد'], ['girl', '👧 بنت'], ['any', '👶 اللي يجيبه الله']].map(([k, l]) => (
+                {[['boy', '👦 ولد'], ['girl', '👧 بنت'], ['any', '🎲 راندوم']].map(([k, l]) => (
                   <Btn key={k} size="sm" variant={(f.wish || 'any') === k ? 'blue' : 'ghost'} onClick={() => go('wish', { id: k })}>
                     {l}
                   </Btn>
