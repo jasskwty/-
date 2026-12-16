@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Baby, Crown, Gem, Heart, HeartPulse, Megaphone, Smartphone, Sparkles, Users } from 'lucide-react';
 import { money } from '../game/util';
-import { AFFAIRS, ADULT_AGE, MAX_WIVES, daysToPhd, stageOf, PLATFORMS, POSITIONS, POSTS, childAge, sponsorIncome, totalFollowers } from '../game/palace';
+import { dowryOf, AFFAIRS, ADULT_AGE, MAX_WIVES, daysToPhd, stageOf, PLATFORMS, POSITIONS, POSTS, childAge, sponsorIncome, totalFollowers } from '../game/palace';
 import { Badge, Bar, Btn, ConfirmDialog, Panel } from './ui';
 import ContactsPanel, { SecretariesPanel } from './ContactsPanel';
 
@@ -44,10 +44,10 @@ export default function PalaceTab({ state, dispatch }) {
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-col gap-1">
-                  <Btn size="sm" disabled={n.treasury < 12} onClick={() => go('pamper', { id: w.id })}>
-                    <Gem size={13} /> هدية {money(12)}
+                  <Btn size="sm" disabled={n.treasury < 0.002} onClick={() => go('pamper', { id: w.id })}>
+                    <Gem size={13} /> هدية 500 د.ك
                   </Btn>
-                  <Btn size="sm" onClick={() => setConfirm({ title: `طلاق ${w.name}؟`, text: `-3 رضا، ${money(40)} نفقة.${w.cid ? '\nعلاقتنا مع بلدها ستتضرر.' : ''}`, yes: 'طلاق', onYes: () => go('divorce', { id: w.id }) })}>
+                  <Btn size="sm" onClick={() => setConfirm({ title: `طلاق ${w.name}؟`, text: `-3 رضا، نفقة 5,000 د.ك.${w.cid ? '\nعلاقتنا مع بلدها ستتضرر.' : ''}`, yes: 'طلاق', onYes: () => go('divorce', { id: w.id }) })}>
                     طلاق
                   </Btn>
                 </div>
@@ -68,8 +68,8 @@ export default function PalaceTab({ state, dispatch }) {
                       </div>
                     </div>
                     <div className="mt-1 text-[10px] leading-4 text-slate-400">{c.desc}</div>
-                    <Btn size="sm" variant="warn" className="mt-1.5 w-full" disabled={n.treasury < c.dowry} onClick={() => go('marry', { id: c.id })}>
-                      💍 زواج · مهر {money(c.dowry)}
+                    <Btn size="sm" variant="warn" className="mt-1.5 w-full" disabled={n.treasury < dowryOf(c)} onClick={() => go('marry', { id: c.id })}>
+                      💍 زواج · مهر {(c.kwd ?? 5000).toLocaleString('en')} د.ك
                     </Btn>
                   </div>
                 ))}

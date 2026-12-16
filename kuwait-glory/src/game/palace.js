@@ -89,13 +89,13 @@ export function refreshCandidates(s) {
   const free = s.countries.filter((c) => !c.occupied && !c.marriage);
   f.candidates = Array.from({ length: 4 }, () => {
     const bg = pick(WIFE_BG);
-    const cand = { id: uid('w'), name: `${pick(WOMEN)} ${pick(FAMILY)}`, bg: bg.key, bgName: bg.name, desc: bg.desc, dowry: randInt(25, 70) };
+    const cand = { id: uid('w'), name: `${pick(WOMEN)} ${pick(FAMILY)}`, bg: bg.key, bgName: bg.name, desc: bg.desc, kwd: randInt(3, 8) * 1000 };
     if (bg.key === 'princess' && free.length) {
       const c = pick(free);
       cand.cid = c.id;
       cand.name = `الأميرة ${pick(WOMEN)}`;
       cand.bgName = `أميرة من ${c.name}`;
-      cand.dowry = Math.round(60 + c.loot * 0.05);
+      cand.kwd = 10000;
     } else if (bg.key === 'princess') {
       cand.bg = 'merchant';
       cand.bgName = 'ابنة تاجر كبير';
@@ -106,11 +106,15 @@ export function refreshCandidates(s) {
   f.candDay = s.day;
 }
 
+// المهر بالدينار الكويتي (حد أقصى 10,000) ويتحول لملايين الدولار
+export const KWD = 3.3 / 1e6;
+export const dowryOf = (c) => (c.kwd ?? 5000) * KWD;
+
 export function marry(s, id) {
   const f = s.family;
   const c = f.candidates.find((x) => x.id === id);
-  if (!c || f.wives.length >= MAX_WIVES || s.nation.treasury < c.dowry) return false;
-  spend(s, c.dowry);
+  if (!c || f.wives.length >= MAX_WIVES || s.nation.treasury < dowryOf(c)) return false;
+  spend(s, dowryOf(c));
   f.candidates = f.candidates.filter((x) => x.id !== id);
   f.wives.push({ id: c.id, name: c.name, bg: c.bg, bgName: c.bgName, cid: c.cid || null, happiness: 75, married: s.day });
   f.wives.forEach((w) => w.id !== c.id && (w.happiness = clamp(w.happiness - 12, 0, 100)));
@@ -140,8 +144,8 @@ export function marry(s, id) {
 
 export function pamper(s, wid) {
   const w = s.family.wives.find((x) => x.id === wid);
-  if (!w || s.nation.treasury < 12) return false;
-  spend(s, 12);
+  if (!w || s.nation.treasury < 0.002) return false;
+  spend(s, 500 * KWD);
   w.happiness = clamp(w.happiness + 18, 0, 100);
   return true;
 }
@@ -151,7 +155,7 @@ export function divorce(s, wid) {
   const w = f.wives.find((x) => x.id === wid);
   if (!w) return false;
   f.wives = f.wives.filter((x) => x.id !== wid);
-  spend(s, 40);
+  spend(s, 5000 * KWD);
   adj(s, 'popularity', -3);
   if (w.cid) {
     const c = s.countries.find((x) => x.id === w.cid);
@@ -263,7 +267,7 @@ export function nightRisks(s, who, A) {
       data: { who },
       options: [
         { label: 'الاعتراف بالطفل', hint: 'ينضم للعائلة · -5 رضا · الزوجات يغضبن' },
-        { label: 'دعم سري شهري', hint: `${money(6)}/شهر · خطر التسريب لاحقاً` },
+        { label: 'دعم سري شهري', hint: '300 د.ك/شهر · خطر التسريب لاحقاً' },
         { label: 'الإنكار التام', hint: '45% فضيحة كبرى' },
       ],
     });
@@ -409,7 +413,7 @@ export function monthlyPalace(s) {
   });
   // الدعم السري
   if (f.secretKids) {
-    spend(s, f.secretKids * 6);
+    spend(s, f.secretKids * 300 * KWD);
     if (chance(0.04 * f.secretKids)) {
       adj(s, 'popularity', -6);
       f.wives.forEach((w) => (w.happiness = clamp(w.happiness - 20, 0, 100)));
