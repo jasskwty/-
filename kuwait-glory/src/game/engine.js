@@ -6,12 +6,12 @@ import { clubStrength, clubXI, nationalSquad, nationalStrength, quickSim, winner
 import { addNews, adj, pushModal, spend, teamName } from './helpers';
 import { buildUefaModal, rollRandomEvent } from './events';
 import { makeOpposition, maybeCoalition, monthlyOpposition } from './opposition';
-import { monthlyWars, processWars } from './war';
+import { monthlyThreats, monthlyWars, processWars } from './war';
 import { makeGcc, makeHouthis, monthlyDiplomacy, weeklyGcc } from './diplomacy';
 import { makeSecretaries } from './contacts';
 import { monthlyDirector } from './director';
 import { pickXI } from './match';
-import { seedFans, graduateDaily, makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
+import { dailyPalace, seedFans, graduateDaily, makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
 import { HOST_BONUS, makeHosting, makeProjects, monthlyProjects, processBuilds, projectsIncome } from './projects';
 
 export const SAVE_VERSION = 5;
@@ -167,12 +167,12 @@ export function setupYear(s, y) {
 
   const asiaN = idsBy(s, 'an').sort((a, b) => b.rating - a.rating);
   // تصفيات كأس آسيا: السنوات 1 و3
-  if (y === 1 || y === 3) {
+  if (y % 2 === 1) {
     const opps = shuffle(asiaN.slice(8, 22)).slice(0, 3).map((t) => t.id);
     s.comps.acq = makeComp({ id: 'acq', name: `تصفيات كأس آسيا ${2030 + y}`, short: 'تصفيات كأس آسيا', kind: 'nation', year: y, groups: [['KUW', ...opps]], double: true, groupDays: [35, 75, 115, 215, 255, 299], advance: 2, userTeam: 'KUW', prize: 5 });
   }
   // نهائيات كأس آسيا: السنوات 2 و4
-  if ((y === 2 || y === 4) && (s.flags.acfNext || s.hosting?.acf === y)) {
+  if (y % 2 === 0 && (s.flags.acfNext || s.hosting?.acf === y)) {
     if (s.hosting?.acf === y) s.flags.acQualified = true;
     const t = asiaN.slice(0, 15).map((x) => x.id);
     s.comps.acf = makeComp({
@@ -196,12 +196,12 @@ export function setupYear(s, y) {
     s.flags.acfNext = false;
   }
   // تصفيات كأس العالم: السنوات 2 و4
-  if ((y === 2 || y === 4) && s.hosting?.wc !== y + 1) {
+  if (y % 2 === 0 && s.hosting?.wc !== y + 1) {
     const opps = shuffle(asiaN.slice(3, 13)).slice(0, 3).map((t) => t.id);
     s.comps.wcq = makeComp({ id: 'wcq', name: `التصفيات الآسيوية لكأس العالم ${2030 + y}`, short: 'تصفيات المونديال', kind: 'nation', year: y, groups: [['KUW', ...opps]], double: true, groupDays: [105, 135, 195, 225, 265, 315], advance: 2, userTeam: 'KUW', prize: 10 });
   }
   // نهائيات كأس العالم: السنوات 3 و5
-  if ((y === 3 || y === 5) && (s.flags.wcfNext || s.hosting?.wc === y)) {
+  if (y % 2 === 1 && y >= 3 && (s.flags.wcfNext || s.hosting?.wc === y)) {
     const asia = asiaN.slice(0, 7).map((t) => t.id);
     const world = idsBy(s, 'wn').sort((a, b) => b.rating - a.rating).slice(0, 24).map((t) => t.id);
     s.comps.wcf = makeComp({
@@ -248,10 +248,6 @@ export function advanceDay(s) {
   if (s.status !== 'playing') return;
   s.day += 1;
   s.worldOil = Math.max(0, Math.round(100 * (1 - s.day / DAYS_TOTAL) * 100) / 100);
-  if (s.day >= DAYS_TOTAL) {
-    endGame(s, 'lost', 'time');
-    return;
-  }
   const doy = doyOf(s.day);
   if (doy === 0) setupYear(s, yearOf(s.day));
   // تعافي الإصابات
@@ -260,7 +256,10 @@ export function advanceDay(s) {
   processWars(s);
   processBuilds(s);
   if (s.day % 7 === 0) weeklyGcc(s);
-  if (s.family) s.family.children.forEach((k) => graduateDaily(s, k));
+  if (s.family) {
+    s.family.children.forEach((k) => graduateDaily(s, k));
+    dailyPalace(s);
+  }
   if (s.day % 30 === 0) monthly(s);
   if (s.status !== 'playing') return;
   Object.values(s.comps).forEach((c) => processCompDay(s, c, doy));
@@ -454,7 +453,17 @@ export function checkUefa(s) {
 }
 
 function checkVictory(s) {
-  if (s.flags.uclWon && s.flags.wcWon && s.status === 'playing') endGame(s, 'won', 'glory');
+  if (s.flags.uclWon && s.flags.wcWon && s.status === 'playing' && !s.flags.glory) {
+    s.flags.glory = true;
+    addNews(s, '🏆🏆 المجد الكامل: دوري أبطال أوروبا وكأس العالم في خزائن الكويت!', 'club');
+    pushModal(s, {
+      type: 'info',
+      title: '🏆 حققت المجد الكامل!',
+      icon: 'star',
+      text: 'فزت بدوري أبطال أوروبا مع النادي وكأس العالم مع المنتخب. اسمك صار أسطورة — واللعبة لا نهائية، تقدر تكمل تحكم وتحتل وتبني للأبد.',
+      options: [{ label: 'كمّل الحكم 👑', hint: '' }],
+    });
+  }
 }
 
 export function endGame(s, status, reason) {
@@ -725,6 +734,7 @@ function monthly(s) {
   if (n.popularity <= 0) return endGame(s, 'lost', 'people');
   if (n.treasury < -1200) return endGame(s, 'lost', 'bankrupt');
   monthlyWars(s);
+  monthlyThreats(s);
   monthlyDiplomacy(s);
   monthlyProjects(s);
   monthlyPalace(s);
@@ -804,6 +814,13 @@ export function migrate(s) {
   });
   m.version = SAVE_VERSION;
   if (m.autoNational === undefined) m.autoNational = true;
+  if (m.gcc && m.gcc.pact === undefined) m.gcc = { ...m.gcc, pact: true };
+  // اللعبة صارت لا نهائية: الحفظ المنتهي بنفاد الوقت أو بالفوز يكمل
+  if ((m.status === 'lost' && m.endReason === 'time') || m.status === 'won') {
+    m.status = 'playing';
+    m.endReason = null;
+    if (m.flags?.uclWon && m.flags?.wcWon) m.flags = { ...m.flags, glory: true };
+  }
   if (m.pending?.length) autoClubMatches(m);
   return m;
 }

@@ -5,10 +5,10 @@ import { advanceDay, applyUserResult, autoClubMatches, checkUefa, createGame, en
 import { buildRefusalModal, naturalizeChance, oppositionAction, resolveCoalition, resolveRefusal } from './opposition';
 import { EVENTS, resolveUefa } from './events';
 import { makeMarket, valueFor } from './data';
-import { confiscate, conscript, declareWar, resolveConquest, warAction, FORCE_OPTIONS } from './war';
+import { confiscate, conscript, declareWar, resolveConquest, resolveInvasion, warAction, FORCE_OPTIONS } from './war';
 import { diploAction, houthiAction, resolveMerge, resolveCollapse, resolveGcc, resolveHelp, resolveHouthi, setAgenda } from './diplomacy';
 import { chat, resolveVisit, visit } from './contacts';
-import { affair, appoint, divorce, joinClub, marry, pamper, resolveLoveChild, socialPost, treat } from './palace';
+import { affair, appoint, chooseNight, divorce, joinClub, kidMarry, marry, pamper, resolveLoveChild, socialPost, treat } from './palace';
 import { holdConcert, hostAction, startBuild } from './projects';
 
 import { FACILITY_COST, FACILITY_NAMES } from './facilities';
@@ -66,6 +66,7 @@ export function reducer(state, action) {
       if (m.type === 'refusal') resolveRefusal(s, m.data, action.option);
       if (m.type === 'coalition') resolveCoalition(s, m.data, action.option);
       if (m.type === 'conquest') resolveConquest(s, m.data, action.option);
+      if (m.type === 'invasion') resolveInvasion(s, m.data, action.option);
       if (m.type === 'help') resolveHelp(s, m.data, action.option);
       if (m.type === 'collapse') resolveCollapse(s, m.data, action.option);
       if (m.type === 'houthi') resolveHouthi(s, m.data, action.option);
@@ -96,7 +97,7 @@ export function reducer(state, action) {
     }
     case 'PALACE': {
       const a = action;
-      const fn = { marry: () => marry(s, a.id), pamper: () => pamper(s, a.id), divorce: () => divorce(s, a.id), appoint: () => appoint(s, a.id, a.pos), club: () => joinClub(s, a.id), affair: () => affair(s, a.id), treat: () => treat(s), post: () => socialPost(s, a.id) }[a.kind];
+      const fn = { marry: () => marry(s, a.id), pamper: () => pamper(s, a.id), divorce: () => divorce(s, a.id), appoint: () => appoint(s, a.id, a.pos), club: () => joinClub(s, a.id), affair: () => affair(s, a.id), treat: () => treat(s), post: () => socialPost(s, a.id), night: () => chooseNight(s, a.id), kidwed: () => kidMarry(s, a.id, a.skind, a.sid) }[a.kind];
       if (!fn || !fn()) return state;
       checkEnd(s);
       return s;

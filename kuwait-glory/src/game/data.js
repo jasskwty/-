@@ -362,3 +362,11 @@ export const TACTICS = {
   balanced: { label: 'متوازن', atk: 1, def: 1 },
   defend: { label: 'دفاعي', atk: 0.74, def: 0.7 },
 };
+
+// أعلام الدول (رموز إيموجي)
+const ISO = { iraq: 'IQ', ksa: 'SA', iran: 'IR', qatar: 'QA', uae: 'AE', bahrain: 'BH', oman: 'OM', jordan: 'JO', syria: 'SY', yemen: 'YE', lebanon: 'LB', turkey: 'TR', egypt: 'EG', sudan: 'SD', libya: 'LY', tunisia: 'TN', algeria: 'DZ', morocco: 'MA', senegal: 'SN', nigeria: 'NG', ethiopia: 'ET', southafrica: 'ZA', afghanistan: 'AF', pakistan: 'PK', india: 'IN', kazakhstan: 'KZ', russia: 'RU', ukraine: 'UA', greece: 'GR', italy: 'IT', spain: 'ES', portugal: 'PT', france: 'FR', germany: 'DE', netherlands: 'NL', uk: 'GB', poland: 'PL', china: 'CN', skorea: 'KR', japan: 'JP', indonesia: 'ID', australia: 'AU', usa: 'US', canada: 'CA', mexico: 'MX', colombia: 'CO', venezuela: 'VE', brazil: 'BR', argentina: 'AR', uruguay: 'UY', kuwait: 'KW' };
+export function flagOf(id) {
+  const code = ISO[id];
+  if (!code) return '🏳️';
+  return String.fromCodePoint(...[...code].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+}

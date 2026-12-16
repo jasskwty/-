@@ -5,6 +5,9 @@ import { BATTLE_EVERY, FORCE_OPTIONS, KUWAIT_POS, MIN_WAR_LOYALTY, battleOdds, c
 import { secOf, visitCost } from '../game/contacts';
 import { GCC_AGENDAS, MERGE_OFFERS, coupChance, coupCost, UNION_NAME, allianceCost, annexChance, annexCost, integrateCost, cdLeft, fundCost, gccActive, gccAvg, giftCost, groupName, inciteCost } from '../game/diplomacy';
 import { Badge, Bar, Btn, ConfirmDialog, Panel } from './ui';
+import { flagOf } from '../game/data';
+import Portrait from './Portrait';
+import { gccHelp } from '../game/war';
 
 // مضلعات تقريبية للقارات (خط طول، خط عرض)
 const LAND = [
@@ -184,7 +187,13 @@ function CountryDetail({ state, c, dispatch, ask }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
+        <span className="text-3xl leading-none">{flagOf(c.id)}</span>
         <span className="text-xl font-black">{c.name}</span>
+        {!c.occupied && (
+          <span className="flex items-center gap-1 text-[11px] text-slate-400">
+            <Portrait seed={c.ruler} kind="man" size={30} crown={c.puppet} /> {c.ruler}
+          </span>
+        )}
         <Badge color="bg-slate-800 text-slate-200">
           <span style={{ color: st.color }}>●</span> {st.label}
         </Badge>
@@ -386,6 +395,7 @@ function GccPanel({ state, dispatch }) {
     return (
       <Panel title={UNION_NAME} icon={Landmark} accent="text-amber-300">
         <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-3 text-sm leading-7">🌟 الخليج أصبح دولة واحدة تحت قيادتك بعد {g.meetings} اجتماعاً. نفط وجيوش ومواهب الخليج كلها لك.</div>
+        <div className="mt-2 rounded-lg border border-sky-500/40 bg-sky-950/30 p-2 text-xs">🛡️ اتفاقية الحماية الخليجية الدائمة: جيش الاتحاد كاملاً يدافع عنك ضد أي غزو.</div>
       </Panel>
     );
   const act = gccActive(state);
@@ -393,6 +403,9 @@ function GccPanel({ state, dispatch }) {
   const nextIn = 7 - (state.day % 7);
   return (
     <Panel title="مجلس التعاون: مشروع الوحدة الخليجية" icon={Landmark} accent="text-amber-300" right={<span className="text-[11px] text-slate-400">الاجتماع القادم بعد {nextIn} يوم</span>}>
+      <div className="mb-2 rounded-lg border border-sky-500/40 bg-sky-950/30 p-2 text-xs leading-5">
+        🛡️ <b>اتفاقية الحماية الخليجية الدائمة: مفعّلة</b> — إذا هددتنا أي دولة بالغزو تتحرك جيوش الخليج معنا (+<span className="num">{gccHelp(state) + 60}</span> قوة دفاع).
+      </div>
       <div className="space-y-1.5">
         {g.members.map((m) => {
           const c = state.countries.find((x) => x.id === m);
@@ -400,7 +413,7 @@ function GccPanel({ state, dispatch }) {
           const out = !act.includes(m);
           return (
             <div key={m} className="grid grid-cols-[70px_1fr_40px] items-center gap-2 text-xs">
-              <span className="font-bold">{c.name}</span>
+              <span className="font-bold">{flagOf(c.id)} {c.name}</span>
               {out ? <span className="text-[10px] text-emerald-300">{c.annexed ? 'انضمت' : 'تحت سيطرتنا'}</span> : <Bar value={v} color={v >= 60 ? 'bg-emerald-500' : v >= 45 ? 'bg-amber-500' : 'bg-red-500'} h="h-2" />}
               <span className="num text-left font-black">{out ? '✓' : `${Math.round(v)}%`}</span>
             </div>
@@ -555,6 +568,7 @@ export default function WorldTab({ state, dispatch }) {
                 <button key={x.id} type="button" onClick={() => setSel(x.id)} className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-right text-xs transition ${sel === x.id ? 'border-amber-400/70 bg-slate-800/80' : 'border-slate-700/60 bg-slate-900/60 hover:bg-slate-800/60'}`}>
                   <span className="flex min-w-0 items-center gap-1.5 font-extrabold">
                     <span style={{ color: st.color }}>●</span>
+                    <span>{flagOf(x.id)}</span>
                     <span className="truncate">{x.name}</span>
                     {x.funded && <span title="نموّل جماعة">📡</span>}
                     {x.sanctionedByUs && <span title="عقوبات">⛔</span>}

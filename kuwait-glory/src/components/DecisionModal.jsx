@@ -7,7 +7,7 @@ function Intro({ state, onClose }) {
   return (
     <div className="space-y-3 text-sm leading-7 text-slate-300">
       <p>
-        سيادة الرئيس <b className="text-amber-300">{state.president.name}</b>، تقارير الطاقة الدولية مؤكدة: <b className="text-red-300">نفط الكوكب بأكمله سينضب خلال 5 سنوات</b>، ومعه الكهرباء والاقتصاد العالمي. الكويت ستنهار ما لم نجد مصدر مجد ودخل أبدي.
+        سيادة الرئيس <b className="text-amber-300">{state.president.name}</b>، تقارير الطاقة الدولية مؤكدة: <b className="text-red-300">نفط الكوكب بأكمله سينضب خلال 5 سنوات</b>، ومعه الكهرباء والاقتصاد العالمي. اللعبة لا نهائية: بعد النفط يبدأ عصر جديد، وحكمك يستمر ما دام الجيش والشعب معك.
       </p>
       <p>الخطة السرية: أنت <b className="text-emerald-300">مالك وممول {state.club.name}</b> (المدرب والمدير الرياضي يديرونه)، ومدرب منتخب الكويت. المجد الكروي العالمي سيجلب الاستثمارات والسياحة للأبد.</p>
       <div className="grid gap-2 md:grid-cols-2">
@@ -21,7 +21,6 @@ function Intro({ state, onClose }) {
         <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3">
           <div className="mb-1 font-black text-red-300">☠️ الهزيمة</div>
           <ul className="list-inside list-disc text-xs leading-6">
-            <li>نضوب النفط ونهاية السنوات الخمس</li>
             <li>انقلاب: ولاء الجيش أو رضا الشعب = 0%</li>
             <li>إفلاس الخزينة (أقل من -1.2 مليار)</li>
             <li>ثورة: قوة المعارضة تصل 100%</li>

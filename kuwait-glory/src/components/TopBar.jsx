@@ -45,7 +45,7 @@ export default function TopBar({ state, dispatch, onSave, onLoad, onQuit }) {
           <div className="text-center">
             <div className="num text-sm font-black">{d.text}</div>
             <div className="text-[10px] text-slate-400">
-              السنة {d.year} من 5 · اليوم {state.day} · متبقٍ <span className={daysLeft < 200 ? 'font-bold text-red-400' : ''}>{daysLeft}</span> يوم
+              السنة {d.year} · اليوم {state.day} · {daysLeft > 0 ? <>النفط ينفد بعد <span className={daysLeft < 200 ? 'font-bold text-red-400' : ''}>{daysLeft}</span> يوم</> : <span className="font-bold text-amber-400">عصر ما بعد النفط · ♾️ بلا نهاية</span>}
             </div>
           </div>
         </div>

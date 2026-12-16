@@ -1,5 +1,5 @@
 // السكرتيرات في كل دولة، الزيارات الرسمية، ومحادثات الرئيس مع الجميع (كل الشخصيات خيالية)
-import { chance, clamp, money, pick, randInt } from './util';
+import { uid, chance, clamp, money, pick, randInt } from './util';
 import { addNews, adj, pushModal, spend } from './helpers';
 import { nightRisks } from './palace';
 
@@ -90,6 +90,8 @@ const LINES = {
     compliment: { label: '😊 مجاملة', eff: '+1 نجمة · +متابعين', replies: ['لا تخليني أطير من الفرحة 🙈', 'إنت اللي حلو يا ريس 😳', 'خلاص صرت أسعد وحدة بالكويت 💙'] },
     vip: { label: '🎟️ دعوة للمقصورة', eff: '+2 نجمة · +5 ألف بنادي المعجبين', replies: ['جد؟؟؟ بالمقصورة الرئاسية؟! 😭🎉', 'بلبس أحلى شي عندي وبشجع لين يبح صوتي 📣', 'بقول لكل صديقاتي!!'] },
     call: { label: '📹 مكالمة فيديو', eff: '+3 نجوم · تنتشر على الحسابات', replies: ['يا ربي إنت حقيقي 😭😭', 'سجلت المكالمة وبنزلها الكل لازم يشوف 🔥', 'ما أصدق إني كلمت الرئيس!!'] },
+    photo: { label: '📸 دزي صورتج', eff: 'ترسل لك صورتها', replies: ['هذي لك بس 🙈 ليتني أم عيالك 🥺', 'تصورتها لك اليوم 📸 عجبتك؟ 😳', 'شوف... هذي أنا 🙈 بس لا تراويها أحد', 'ليتني أم عيالك يا ريس 💍🥺'] },
+    propose: { label: '💍 تبين تصيرين زوجتي؟', eff: 'تنضم لقائمة العرائس', replies: ['يمه!!! 😭😭 أكيييد موافقة!! ليتني أم عيالك وصار الحلم حقيقة 💍', 'جد تتكلم؟؟ 😳 موافقة موافقة موافقة!!'] },
   },
   ruler: {
     praise: { label: '🤝 مجاملة', eff: 'العلاقة +4', replies: ['وأنتم أهل الكرم يا فخامة الرئيس', 'نقدّر تواصلكم الطيب', 'بلدينا أخوة دائماً'] },
@@ -100,10 +102,10 @@ const LINES = {
 
 export const chatOptions = (type) => LINES[type] || {};
 
-function pushChat(s, id, from, text) {
+export function pushChat(s, id, from, text, photo) {
   s.chats = s.chats || {};
   const log = (s.chats[id] = s.chats[id] || []);
-  log.push({ from, text, day: s.day });
+  log.push(photo ? { from, text, day: s.day, photo } : { from, text, day: s.day });
   if (log.length > 12) log.splice(0, log.length - 12);
 }
 
@@ -168,6 +170,15 @@ export function chat(s, type, id, key) {
       fan.level = Math.min(5, fan.level + 3);
       Object.keys(s.social.followers).forEach((k) => (s.social.followers[k] = Math.round(s.social.followers[k] * 1.02 * 100) / 100));
       adj(s, 'popularity', 1);
+    } else if (key === 'photo') {
+      fan.level = Math.min(5, fan.level + 1);
+      fan.unread = false;
+      pushChat(s, id, 'me', L.label.replace(/^\S+\s/, ''));
+      pushChat(s, id, 'them', reply, fan.name);
+      return true;
+    } else if (key === 'propose') {
+      if (f.candidates.some((c) => c.fanId === fan.id) || f.wives.some((w) => w.fanId === fan.id)) reply = 'أنا أصلاً بقائمة العرائس! روح القصر وتمم 💍😍';
+      else f.candidates.unshift({ id: uid('w'), fanId: fan.id, name: fan.name.replace(/[_.].*$|\d+$/, '').trim(), bg: 'media', bgName: 'معجبة من نادي المعجبين', desc: '+متابعين ومعجبين · +3 رضا', kwd: 2000 });
     }
     fan.unread = false;
   } else if (type === 'ruler') {

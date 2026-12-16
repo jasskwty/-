@@ -23,7 +23,7 @@ export default function StartScreen({ onStart, onLoad }) {
           <h1 className="text-4xl font-black">مجد الكويت</h1>
           <p className="mt-1 text-lg font-bold text-emerald-300">الرئيس اللاعب · قبل أن ينضب نفط العالم</p>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-300">
-            5 سنوات فقط قبل نضوب نفط الكوكب. احكم الكويت، احتلّ وجنّد، وقُد ناديك ومنتخبك بنفسك من أرض الملعب حتى عرش أوروبا وكأس العالم.
+            5 سنوات قبل نضوب نفط الكوكب، والحكم بلا نهاية. احكم الكويت، احتلّ وجنّد، وقُد ناديك ومنتخبك بنفسك من أرض الملعب حتى عرش أوروبا وكأس العالم.
           </p>
         </div>
         <div className="space-y-4 p-6">

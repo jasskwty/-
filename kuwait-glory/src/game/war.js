@@ -152,19 +152,27 @@ function conquer(s, c, w, how) {
   if (c.id === 'yemen' && s.houthis) s.houthis.status = 'destroyed';
   addNews(s, `🎖️ ${how === 'surrender' ? 'استسلام' : 'سقوط عاصمة'} ${c.name}! العلم الكويتي يرفرف فوق ${c.provinces[c.provinces.length - 1]}`, 'war');
   s.lastAction = { ok: true, text: `تم احتلال ${c.name} بالكامل` };
+  const got = absorb(s, c, false);
   pushModal(s, {
-    type: 'conquest',
+    type: 'info',
     title: `🎖️ ${c.name} تحت السيطرة الكويتية`,
     icon: 'medal',
-    text: `بعد ${w.battles} معركة و${s.day - w.startDay} يوماً من القتال، ${how === 'surrender' ? 'وقّعت حكومة ' + c.name + ' وثيقة الاستسلام' : 'سقطت العاصمة ' + c.provinces[c.provinces.length - 1]}. عادت ${Math.round(w.force)} ألف جندي للجيش. ماذا نفعل بالبلد؟`,
-    data: { cid: c.id },
-    options: [
-      { label: 'تجنيد إجباري فوراً', hint: `+${Math.round(c.manpower * 0.5)} قوة · -6 سمعة · +20 اضطراب` },
-      { label: 'مصادرة نجوم الكرة', hint: `${c.talent >= 70 ? 4 : 3} لاعبين بتقييم ~${c.talent} للنادي والمنتخب` },
-      { label: 'الاثنين معاً', hint: 'أقصى استفادة · غضب شعبي كبير' },
-      { label: 'لاحقاً', hint: 'نقرر من غرفة العمليات' },
-    ],
+    text: `بعد ${w.battles} معركة و${s.day - w.startDay} يوماً من القتال، ${how === 'surrender' ? 'وقّعت حكومة ' + c.name + ' وثيقة الاستسلام' : 'سقطت العاصمة ' + c.provinces[c.provinces.length - 1]}. عادت ${Math.round(w.force)} ألف جندي للجيش. ${got}`,
+    options: [{ label: 'عاشت الكويت 🇰🇼', hint: '' }],
   });
+}
+
+// ضم تلقائي: تجنيد الجيش + لاعبوهم يصيرون لنا (إجباري عند كل احتلال أو اندماج)
+export function absorb(s, c, peaceful) {
+  const rep = s.nation.reputation;
+  const parts = [];
+  if (!c.conscripted && conscript(s, c.id)) parts.push(`🪖 تجنيد ${c.manpower} ألف مجند`);
+  if (!c.confiscated && confiscate(s, c.id)) parts.push(`⚽ نجومهم انضموا للنادي والمنتخب`);
+  if (peaceful) {
+    s.nation.reputation = rep; // مواطنون جدد: بدون عقوبة سمعة
+    c.unrest = Math.min(c.unrest, 12);
+  }
+  return parts.length ? `تم تلقائياً: ${parts.join(' · ')}.` : '';
 }
 
 export function resolveConquest(s, d, i) {
@@ -290,4 +298,87 @@ export function confiscate(s, cid) {
   }
   addNews(s, `⚽ ضم ${ps.length} من نجوم ${c.name} إلى ${s.club.name} والمنتخب: ${ps.map((p) => p.name).join('، ')}`, 'transfer');
   return true;
+}
+
+// ===== دول تهدد بغزو الكويت =====
+const THREAT_LINES = [
+  'حشود عسكرية على الحدود! {c} تعلن أن "الكويت تمادت" وتهدد بالغزو خلال أيام.',
+  'استخباراتنا رصدت خطة {c} لاجتياح الكويت. دباباتهم تتحرك الآن.',
+  'رئيس {c} يلقي خطاباً نارياً: "سنستعيد كرامتنا من الكويت بالقوة!"',
+];
+export function gccHelp(s) {
+  if (!s.gcc) return 0;
+  if (s.gcc.unified) return 0;
+  const m = s.countries.filter((c) => s.gcc.members.includes(c.id) && !c.occupied);
+  return Math.round(m.reduce((a, c) => a + c.defense * 0.35, 0));
+}
+export function defenseOdds(s, c, withGcc) {
+  const ours = s.nation.military * (s.nation.loyalty / 100 + 0.4) + (withGcc ? gccHelp(s) + 60 : 0) + s.countries.filter((x) => x.allied).length * 8;
+  const theirs = c.defense * 0.85;
+  return clamp(0.5 + (ours - theirs) / (ours + theirs + 1) * 1.1, 0.06, 0.96);
+}
+export function monthlyThreats(s) {
+  if (s.modals.length || s.day < 60) return;
+  const cands = s.countries.filter((c) => !c.occupied && !c.allied && !c.puppet && !s.wars.some((w) => w.cid === c.id) && c.hostility >= 35 && dist(c, KUWAIT_POS) < 50 && !(s.gcc?.members.includes(c.id) && !s.gcc.unified));
+  if (!cands.length || !chance(0.3 + s.countries.filter((c) => c.occupied).length * 0.01)) return;
+  const c = cands.sort((a, b) => b.hostility - a.hostility)[Math.floor(Math.random() * Math.min(3, cands.length))];
+  const tribute = Math.round(20 + c.defense * 0.4);
+  const pg = defenseOdds(s, c, true);
+  const p = defenseOdds(s, c, false);
+  pushModal(s, {
+    type: 'invasion',
+    title: `🚨 ${c.name} تهدد بغزو الكويت!`,
+    icon: 'siren',
+    text: THREAT_LINES[Math.floor(Math.random() * THREAT_LINES.length)].replace('{c}', c.name) + ` قوتهم ${c.defense}، وجيشنا ${Math.round(s.nation.military)}.`,
+    data: { cid: c.id, tribute },
+    options: [
+      { label: '🛡️ تفعيل اتفاقية الحماية الخليجية', hint: s.gcc?.unified ? `جيش الاتحاد كاملاً · نجاح ${Math.round(pg * 100)}%` : `جيوش الخليج معنا (+${gccHelp(s) + 60}) · نجاح ${Math.round(pg * 100)}%` },
+      { label: '⚔️ نصدهم بجيشنا وحدنا', hint: `نجاح ${Math.round(p * 100)}% · الفوز = هيبة كبيرة` },
+      { label: '💰 تسوية ودفع تعويض', hint: `${money(tribute)} · العداء -25 · -3 رضا` },
+      { label: '🔥 هجوم استباقي عليهم', hint: 'إعلان حرب فوري بنصف الجيش' },
+    ],
+  });
+}
+export function resolveInvasion(s, d, i) {
+  const c = s.countries.find((x) => x.id === d.cid);
+  if (!c) return;
+  if (i === 2) {
+    spend(s, d.tribute);
+    c.hostility = clamp(c.hostility - 25, 0, 100);
+    adj(s, 'popularity', -3);
+    addNews(s, `💰 تسوية مع ${c.name}: الكويت تدفع ${money(d.tribute)} لتجنب الحرب`, 'war');
+    return;
+  }
+  if (i === 3) {
+    if (!declareWar(s, c.id, 0.5)) {
+      i = 1;
+    } else {
+      addNews(s, `🔥 ضربة استباقية! الكويت تهاجم ${c.name} قبل أن تتحرك`, 'war');
+      return;
+    }
+  }
+  const gcc = i === 0;
+  const win = chance(defenseOdds(s, c, gcc));
+  if (win) {
+    c.defense = Math.max(15, Math.round(c.defense * 0.8));
+    c.hostility = clamp(c.hostility - 30, 0, 100);
+    adj(s, 'reputation', gcc ? 4 : 9);
+    adj(s, 'popularity', gcc ? 5 : 9);
+    adj(s, 'loyalty', 4);
+    if (gcc && s.gcc && !s.gcc.unified) s.gcc.members.forEach((m) => (s.gcc.support[m] = clamp(s.gcc.support[m] + 4, 0, 100)));
+    addNews(s, `🛡️ ${gcc ? 'درع الخليج' : 'الجيش الكويتي'} يسحق غزو ${c.name} على الحدود! ${c.name} تنسحب مهزومة`, 'war');
+  } else {
+    adj(s, 'military', -Math.round(s.nation.military * 0.15));
+    adj(s, 'popularity', -8);
+    adj(s, 'loyalty', -6);
+    spend(s, Math.round(30 + c.defense * 0.3));
+    const lost = s.countries.find((x) => x.occupied && !x.annexed && dist(x, c) < 20);
+    if (lost) {
+      lost.occupied = false;
+      lost.captured = 0;
+      lost.conscripted = false;
+      lost.confiscated = false;
+      addNews(s, `💥 ${c.name} تخترق الدفاعات وتحرر ${lost.name} من سيطرتنا!`, 'war');
+    } else addNews(s, `💥 ${c.name} تقصف الكويت وتنسحب: خسائر في الجيش والاقتصاد`, 'war');
+  }
 }

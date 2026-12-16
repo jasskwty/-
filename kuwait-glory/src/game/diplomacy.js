@@ -2,7 +2,7 @@
 import { chance, clamp, money, pick, rand, randInt } from './util';
 import { addNews, adj, posBonus, pushModal, spend } from './helpers';
 import { scandal } from './opposition';
-import { canReach, warOf } from './war';
+import { absorb, canReach, warOf } from './war';
 import { secretaryBonus } from './contacts';
 import { makePlayer } from './data';
 
@@ -31,6 +31,7 @@ export function makeGcc() {
     agenda: 'economy',
     meetings: 0,
     unified: false,
+    pact: true, // اتفاقية الحماية الخليجية الدائمة
     lastModalMonth: -1,
     last: null,
   };
@@ -223,7 +224,8 @@ export function annexPeacefully(s, c, how) {
   adj(s, 'electricity', c.power);
   adj(s, 'popularity', 4);
   addNews(s, `🇰🇼 ${c.name} تنضم رسمياً للدولة الكويتية عبر ${how}!`, 'politics');
-  s.lastAction = { ok: true, text: `${c.name} اندمجت معنا!` };
+  const got = absorb(s, c, true);
+  s.lastAction = { ok: true, text: `${c.name} اندمجت معنا! ${got}` };
 }
 
 // ===== شهرياً: العقوبات والجماعات وطلبات المساعدة =====

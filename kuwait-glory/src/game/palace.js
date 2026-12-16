@@ -19,7 +19,33 @@ export const POSITIONS = {
   foreign: { name: 'وزير الخارجية', desc: '+فرص الاندماج وتأييد الخليج' },
   interior: { name: 'وزير الداخلية', desc: '-قوة المعارضة · +رضا' },
   intel: { name: 'رئيس الاستخبارات', desc: '+نجاح الاغتيالات · -خطر الفضائح' },
+  crown: { name: 'ولي العهد', desc: '+ولاء الجيش · -المعارضة' },
+  pm: { name: 'رئيس مجلس الوزراء', desc: '+رضا ودخل' },
+  chief: { name: 'رئيس الأركان', desc: '+قوة عسكرية كبيرة' },
+  guard: { name: 'قائد الحرس الوطني', desc: '+ولاء الجيش' },
+  oil: { name: 'وزير النفط', desc: '+دخل من النفط' },
+  bank: { name: 'محافظ البنك المركزي', desc: '+دخل شهري' },
+  health: { name: 'وزير الصحة', desc: '+رضا · علاج الرئيس أرخص' },
+  edu: { name: 'وزير التربية والتعليم', desc: '+هيبة الدولة' },
+  housing: { name: 'وزير الإسكان', desc: '+رضا الشعب' },
+  media: { name: 'وزير الإعلام', desc: '+متابعين · -أثر الفضائح' },
+  tourism: { name: 'وزير السياحة', desc: '+دخل حسب الفنادق' },
+  gulf: { name: 'وزير شؤون الخليج', desc: '+تأييد الوحدة الخليجية' },
+  un: { name: 'مندوب الكويت في الأمم المتحدة', desc: '+سمعة · -عداء الدول' },
+  fa: { name: 'رئيس اتحاد الكرة', desc: '+معنويات وهيبة المنتخب' },
+  clubpres: { name: 'رئيس مجلس إدارة النادي', desc: '+ميزانية النادي' },
+  police: { name: 'مدير الأمن العام', desc: '-المعارضة' },
+  ambassador: { name: 'سفير الكويت في أوروبا', desc: '+علاقات أوروبا' },
 };
+
+// كل المناصب: الوزارات + محافظو الدول المحتلة والمندمجة
+export function allPositions(s) {
+  const out = { ...POSITIONS };
+  s.countries.forEach((c) => {
+    if (c.occupied) out[`gov_${c.id}`] = { name: `حاكم ${c.name}`, desc: `-اضطراب ${c.name} · +دخل منها`, gov: c.id };
+  });
+  return out;
+}
 
 const TRAITS = [
   { key: 'smart', name: 'ذكي', skill: [65, 95] },
@@ -90,6 +116,15 @@ export function refreshCandidates(s) {
   f.candidates = Array.from({ length: 4 }, () => {
     const bg = pick(WIFE_BG);
     const cand = { id: uid('w'), name: `${pick(WOMEN)} ${pick(FAMILY)}`, bg: bg.key, bgName: bg.name, desc: bg.desc, kwd: randInt(3, 8) * 1000 };
+    if (bg.key !== 'princess' && chance(0.4)) {
+      const ex = pick(FAMILY);
+      cand.divorcee = true;
+      cand.kwd = randInt(2, 5) * 1000;
+      cand.kids = Array.from({ length: randInt(1, 3) }, () => {
+        const boy = chance(0.5);
+        return { name: `${boy ? pick(BOYS) : pick(GIRLS)} ${ex}`, boy, age: randInt(4, 26) };
+      });
+    }
     if (bg.key === 'princess' && free.length) {
       const c = pick(free);
       cand.cid = c.id;
@@ -116,7 +151,26 @@ export function marry(s, id) {
   if (!c || f.wives.length >= MAX_WIVES || s.nation.treasury < dowryOf(c)) return false;
   spend(s, dowryOf(c));
   f.candidates = f.candidates.filter((x) => x.id !== id);
-  f.wives.push({ id: c.id, name: c.name, bg: c.bg, bgName: c.bgName, cid: c.cid || null, happiness: 75, married: s.day });
+  f.wives.push({ id: c.id, name: c.name, bg: c.bg, bgName: c.bgName, cid: c.cid || null, happiness: 75, married: s.day, divorcee: !!c.divorcee, fanId: c.fanId || null, nights: 0 });
+  (c.kids || []).forEach((sk) => {
+    const t = pick(TRAITS);
+    s.family.children.push({
+      id: uid('k'),
+      name: sk.name,
+      boy: sk.boy,
+      born: s.day - Math.round(Math.min(sk.age, ADULT_AGE - 0.1) / ADULT_AGE * GROW_DAYS) - (sk.age >= ADULT_AGE ? 1 : 0),
+      mother: c.name,
+      motherId: c.id,
+      step: true,
+      trait: t.key,
+      traitName: t.name,
+      skill: randInt(...t.skill),
+      position: null,
+      player: false,
+      secret: false,
+    });
+  });
+  if (c.kids?.length) addNews(s, `👨‍👩‍👧 ${c.kids.length} من أبناء ${c.name} ينتقلون للقصر الرئاسي`, 'politics');
   f.wives.forEach((w) => w.id !== c.id && (w.happiness = clamp(w.happiness - 12, 0, 100)));
   adj(s, 'popularity', 3);
   if (c.bg === 'princess' && c.cid) {
@@ -179,6 +233,7 @@ function newChild(s, mother, secret = false) {
     boy,
     born: s.day,
     mother: mother?.name || 'علاقة سرية',
+    motherId: mother?.id || null,
     trait: trait.key,
     traitName: trait.name,
     skill: randInt(...trait.skill),
@@ -193,12 +248,13 @@ function newChild(s, mother, secret = false) {
 export function appoint(s, kid, pos) {
   const k = s.family.children.find((x) => x.id === kid);
   if (k) graduate(s, k);
-  if (!k || childAge(s, k) < ADULT_AGE || (pos && !POSITIONS[pos])) return false;
+  const P = allPositions(s);
+  if (!k || childAge(s, k) < ADULT_AGE || (pos && !P[pos])) return false;
   s.family.children.forEach((x) => x.position === pos && (x.position = null));
   k.position = pos || null;
   if (pos) {
     adj(s, 'reputation', -1);
-    addNews(s, `👑 مرسوم: تعيين ${k.name} ${POSITIONS[pos].name}`, 'politics');
+    addNews(s, `👑 مرسوم: تعيين ${k.name} ${P[pos].name}`, 'politics');
   }
   return true;
 }
@@ -296,8 +352,9 @@ export function resolveLoveChild(s, d, i) {
 
 export function treat(s) {
   const f = s.family;
-  if (!f.illness || s.nation.treasury < 60) return false;
-  spend(s, 60);
+  const cost = Math.round(60 * (1 - 0.5 * Math.min(1, posBonus(s, 'health'))));
+  if (!f.illness || s.nation.treasury < cost) return false;
+  spend(s, cost);
   if (chance(0.35)) {
     f.illness = null;
     addNews(s, '🩺 الأطباء: حالة الرئيس الصحية مستقرة تماماً', 'politics');
@@ -408,7 +465,9 @@ export function monthlyPalace(s) {
   }
   // الولادات
   f.wives.forEach((w) => {
-    if (chance(0.09)) {
+    const nights = w.monthNights || 0;
+    w.monthNights = 0;
+    if (chance(Math.min(0.45, 0.02 + nights * 0.014))) {
       const k = newChild(s, w);
       w.happiness = clamp(w.happiness + 10, 0, 100);
       adj(s, 'popularity', 1);
@@ -456,11 +515,65 @@ export function monthlyPalace(s) {
     s.opposition.power = clamp(s.opposition.power - 1.5 * b('interior'), 0, 100);
     adj(s, 'popularity', 0.5 * b('interior'));
   }
+  const ss = s.social.followers;
+  if (b('crown')) {
+    adj(s, 'loyalty', 2 * b('crown'));
+    s.opposition.power = clamp(s.opposition.power - 1 * b('crown'), 0, 100);
+  }
+  if (b('pm')) {
+    adj(s, 'popularity', 1 * b('pm'));
+    n.treasury += Math.round(10 * b('pm'));
+  }
+  if (b('chief')) adj(s, 'military', 4 * b('chief'));
+  if (b('guard')) adj(s, 'loyalty', 2 * b('guard'));
+  if (b('oil')) n.treasury += Math.round((10 + n.kuwaitOil * 0.3) * b('oil'));
+  if (b('bank')) n.treasury += Math.round(15 * b('bank'));
+  if (b('health')) adj(s, 'popularity', 1 * b('health'));
+  if (b('edu')) adj(s, 'reputation', 1 * b('edu'));
+  if (b('housing')) adj(s, 'popularity', 1.5 * b('housing'));
+  if (b('media')) {
+    Object.keys(ss).forEach((k) => (ss[k] = Math.round(ss[k] * (1 + 0.03 * b('media')) * 100) / 100));
+    s.social.fanClub += Math.round(3 * b('media'));
+  }
+  if (b('tourism')) n.treasury += Math.round((5 + (s.projects?.hotels || 0) * 3) * b('tourism'));
+  if (b('gulf') && s.gcc && !s.gcc.unified) s.gcc.members.forEach((m) => (s.gcc.support[m] = clamp(s.gcc.support[m] + 1 * b('gulf'), 0, 100)));
+  if (b('un')) {
+    adj(s, 'reputation', 1 * b('un'));
+    s.countries.forEach((c) => !c.occupied && (c.hostility = clamp(c.hostility - 0.4 * b('un'), 0, 100)));
+  }
+  if (b('fa')) {
+    s.national.morale = Math.min(100, s.national.morale + 3 * b('fa'));
+    s.national.prestige = Math.min(100, s.national.prestige + 0.4 * b('fa'));
+  }
+  if (b('clubpres')) s.club.budget = (s.club.budget || 0) + Math.round(5 * b('clubpres'));
+  if (b('police')) s.opposition.power = clamp(s.opposition.power - 1 * b('police'), 0, 100);
+  if (b('ambassador')) s.countries.forEach((c) => !c.occupied && c.region === 'eu' && (c.hostility = clamp(c.hostility - 1 * b('ambassador'), 0, 100)));
+  // حكّام الدول المحتلة
+  f.children.forEach((k) => {
+    if (!k.position?.startsWith('gov_')) return;
+    const c = s.countries.find((x) => x.id === k.position.slice(4));
+    if (!c || !c.occupied) {
+      k.position = null;
+      return;
+    }
+    c.unrest = clamp(c.unrest - 6 * (k.skill / 70), 0, 100);
+    n.treasury += Math.round((2 + c.loot * 0.01) * (k.skill / 70));
+  });
+  // أحفاد من الأبناء المتزوجين
+  f.children.forEach((k) => {
+    if (k.spouse && !k.grand && f.children.length < 90 && chance(0.04)) {
+      const g = newChild(s, { name: k.boy ? k.spouse : k.name, id: null }, false);
+      g.grand = true;
+      g.name = `${g.boy ? pick(BOYS) : pick(GIRLS)} ${k.boy ? k.name.replace(/^د\. /, '').split(' ')[0] : k.spouse.split(' ')[0]}`;
+      g.parent = k.name;
+      addNews(s, `👶 حفيد جديد للرئيس: ${g.name} ابن ${k.name}`, 'politics');
+    }
+  });
   f.children.forEach((k) => {
     if (k.position && (k.trait === 'spoiled' || k.trait === 'greedy') && chance(0.08)) {
       adj(s, 'popularity', -4);
       if (k.trait === 'greedy') spend(s, 40);
-      addNews(s, `😬 فضيحة: ${k.name} (${POSITIONS[k.position].name}) ${k.trait === 'greedy' ? 'متهم باختلاس 40 مليون' : 'يحطم سيارة فارهة في شارع الخليج'}`, 'politics');
+      addNews(s, `😬 فضيحة: ${k.name} (${allPositions(s)[k.position]?.name || 'مسؤول'}) ${k.trait === 'greedy' ? 'متهم باختلاس 40 مليون' : 'يحطم سيارة فارهة في شارع الخليج'}`, 'politics');
     }
   });
   // المتابعون والمعجبون
@@ -472,13 +585,97 @@ export function monthlyPalace(s) {
   so.fanClub = Math.max(5, Math.round(so.fanClub * (1 + g)));
   if (chance(0.5)) addFan(s);
   // معجبة ترسل لك رسالة خاصة
-  if (so.fans.length && chance(0.7)) {
+  const dms = so.fans.length ? randInt(2, 4) : 0;
+  for (let i = 0; i < dms; i++) {
     const fan = pick(so.fans);
     s.chats = s.chats || {};
     const log = (s.chats[fan.id] = s.chats[fan.id] || []);
-    log.push({ from: 'them', text: pick(['يا ريس شفت مباراة النادي؟ تجنننن 😍', 'ممكن ترد علي مرة وحدة بس؟ 🥺', 'أنا أكبر معجبة فيك والله 💙', 'متى بتزور منطقتنا؟ 🙈', 'صورتك الأخيرة طلعت خرافية 🔥']), day: s.day });
+    if (chance(0.55)) log.push({ from: 'them', text: pick(['ليتني أم عيالك 🥺💍', 'تصورت لك 📸 ليتني أم عيالك يا ريس', 'هذي صورتي الجديدة 🙈 عجبتك؟', 'لبست لك الأزرق عشان المنتخب 💙📸', 'ليتني أم عيالك والله 😭']), day: s.day, photo: fan.name });
+    else log.push({ from: 'them', text: pick(['يا ريس شفت مباراة النادي؟ تجنننن 😍', 'ممكن ترد علي مرة وحدة بس؟ 🥺', 'أنا أكبر معجبة فيك والله 💙', 'متى بتزور منطقتنا؟ 🙈', 'صورتك الأخيرة طلعت خرافية 🔥', 'لو تبي تتزوج الخامسة... أنا موجودة 😳']), day: s.day });
     if (log.length > 12) log.splice(0, log.length - 12);
     fan.unread = true;
   }
   if (chance(0.6)) post(s, pick(Object.keys(PLATFORMS)), pick(WOMEN), pick(FAN_LINES));
+}
+
+// ===== لقاء يومي مع الزوجات: من تكون أم ولدك؟ =====
+const NIGHT_LINES = ['جهزت لك عشاك المفضل الليلة 🍽️', 'الليلة دوري، لا تنسى 😌', 'شفتك بالأخبار اليوم... كنت وسيم 😍', 'العيال يسألون عنك', 'أبي أعطيك خبر حلو قريب 🤭', 'وحشتني يا بو العيال ❤️'];
+export function wifeMessage(s, w) {
+  return NIGHT_LINES[(s.day + w.name.length) % NIGHT_LINES.length];
+}
+export function chooseNight(s, wid) {
+  const f = s.family;
+  const w = f.wives.find((x) => x.id === wid);
+  if (!w) return false;
+  f.night = wid;
+  f.nightDay = s.day;
+  return true;
+}
+export function dailyPalace(s) {
+  const f = s.family;
+  if (!f.night) return;
+  const w = f.wives.find((x) => x.id === f.night);
+  if (!w) {
+    f.night = null;
+    return;
+  }
+  w.nights = (w.nights || 0) + 1;
+  w.monthNights = (w.monthNights || 0) + 1;
+  w.happiness = clamp(w.happiness + 0.6, 0, 100);
+  f.wives.forEach((o) => o.id !== w.id && (o.happiness = clamp(o.happiness - 0.12, 0, 100)));
+}
+
+// ===== تزويج الأبناء =====
+export const KID_WEDDING_KWD = 3000;
+export const canWed = (s, k) => k && !k.spouse && childAge(s, k) >= 18;
+export function spouseOptions(s, k) {
+  if (!canWed(s, k)) return [];
+  const opts = [];
+  // أبناء الزوجات من أزواج سابقين (ليسوا إخوة بالدم) يتزوجون عيالك
+  s.family.children.forEach((o) => {
+    if (o.id === k.id || o.boy === k.boy || !canWed(s, o)) return;
+    const sameMother = o.motherId && o.motherId === k.motherId;
+    const blood = !o.step && !k.step; // كلاهما من صلب الرئيس
+    if (!sameMother && !blood && !o.grand && !k.grand) opts.push({ kind: 'family', id: o.id, label: `${o.name} (ابن/بنت ${o.mother})` });
+  });
+  s.countries
+    .filter((c) => !c.occupied && !c.marriage)
+    .sort((a, b) => b.defense - a.defense)
+    .slice(0, 12)
+    .forEach((c) => opts.push({ kind: 'country', id: c.id, label: `${k.boy ? 'أميرة' : 'أمير'} من ${c.name} (مصاهرة سياسية)` }));
+  opts.push({ kind: 'local', id: 'tribe', label: `${k.boy ? 'ابنة' : 'ابن'} قبيلة كويتية كبرى` });
+  opts.push({ kind: 'local', id: 'merchant', label: `${k.boy ? 'ابنة' : 'ابن'} أكبر تاجر بالكويت` });
+  return opts;
+}
+export function kidMarry(s, kid, kind, oid) {
+  const f = s.family;
+  const k = f.children.find((x) => x.id === kid);
+  if (!canWed(s, k) || s.nation.treasury < KID_WEDDING_KWD * KWD) return false;
+  const opt = spouseOptions(s, k).find((o) => o.kind === kind && o.id === oid);
+  if (!opt) return false;
+  spend(s, KID_WEDDING_KWD * KWD);
+  if (kind === 'family') {
+    const o = f.children.find((x) => x.id === oid);
+    k.spouse = o.name;
+    o.spouse = k.name;
+    f.wives.forEach((w) => (w.happiness = clamp(w.happiness + 8, 0, 100)));
+    addNews(s, `💍 فرحة القصر: زواج ${k.name} من ${o.name}`, 'politics');
+  } else if (kind === 'country') {
+    const c = s.countries.find((x) => x.id === oid);
+    k.spouse = `${k.boy ? pick(WOMEN) : pick(BOYS)} (${c.name})`;
+    k.spouseCid = c.id;
+    c.marriage = true;
+    c.hostility = clamp(c.hostility - 30, 0, 100);
+    adj(s, 'reputation', 2);
+    addNews(s, `💍 مصاهرة سياسية: ${k.name} يتزوج من الأسرة الحاكمة في ${c.name}`, 'politics');
+  } else {
+    k.spouse = `${k.boy ? pick(WOMEN) : pick(BOYS)} ${pick(FAMILY)}`;
+    if (oid === 'tribe') {
+      adj(s, 'loyalty', 4);
+      s.opposition.power = clamp(s.opposition.power - 3, 0, 100);
+    } else s.nation.treasury += 60;
+    addNews(s, `💍 زواج ${k.name} من ${k.spouse}`, 'politics');
+  }
+  adj(s, 'popularity', 2);
+  return true;
 }

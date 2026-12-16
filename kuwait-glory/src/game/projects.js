@@ -98,11 +98,11 @@ export function makeHosting() {
 
 export function nextAcfYear(s) {
   const y = yearOf(s.day);
-  return [2, 4].find((x) => x > y) || null;
+  return y % 2 === 0 ? y + 2 : y + 1;
 }
 export function nextWcYear(s) {
   const y = yearOf(s.day);
-  return [3, 5].find((x) => x > y) || null;
+  return Math.max(3, y % 2 === 1 ? y + 2 : y + 1);
 }
 
 export function bidChance(s, kind) {

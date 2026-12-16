@@ -3,19 +3,21 @@ import { MessageCircle, Plane, UserRound } from 'lucide-react';
 import { money } from '../game/util';
 import { charm, chatOptions, visitCost } from '../game/contacts';
 import { Bar, Btn, Panel } from './ui';
+import Portrait, { PhotoCard } from './Portrait';
+import { flagOf } from '../game/data';
 
 function contactsOf(state) {
   const f = state.family;
   const list = [];
-  f.wives.forEach((w) => list.push({ group: 'الزوجات', type: 'wife', id: w.id, name: w.name }));
-  f.children.forEach((k) => list.push({ group: 'الأبناء', type: 'kid', id: k.id, name: k.name }));
+  f.wives.forEach((w) => list.push({ group: 'الزوجات', type: 'wife', id: w.id, name: w.name, seed: w.name, kind: 'woman' }));
+  f.children.forEach((k) => list.push({ group: 'الأبناء', type: 'kid', id: k.id, name: k.name, seed: k.name, kind: k.boy ? 'man' : 'woman' }));
   const secs = Object.values(state.secretaries || {})
     .map((x) => ({ ...x, c: state.countries.find((c) => c.id === x.cid) }))
     .filter((x) => x.c)
     .sort((a, b) => b.affection - a.affection);
-  secs.forEach((x) => list.push({ group: 'السكرتيرات', type: 'secretary', id: x.cid, name: `${x.name} (${x.c.name}) ❤️${Math.round(x.affection)}%` }));
-  state.social.fans.forEach((fan) => list.push({ group: 'المعجبات', type: 'fan', id: fan.id, name: `@${fan.name}${fan.unread ? ' 🔴 رسالة جديدة' : ''}` }));
-  state.countries.filter((c) => !c.occupied).forEach((c) => list.push({ group: 'حكام الدول', type: 'ruler', id: c.id, name: `${c.ruler} · ${c.name}` }));
+  secs.forEach((x) => list.push({ group: 'السكرتيرات', type: 'secretary', id: x.cid, name: `${flagOf(x.cid)} ${x.name} (${x.c.name}) ❤️${Math.round(x.affection)}%`, seed: x.name, kind: 'woman' }));
+  state.social.fans.forEach((fan) => list.push({ group: 'المعجبات', type: 'fan', id: fan.id, name: `@${fan.name}${fan.unread ? ' 🔴 رسالة جديدة' : ''}`, seed: fan.name, kind: 'woman' }));
+  state.countries.filter((c) => !c.occupied).forEach((c) => list.push({ group: 'حكام الدول', type: 'ruler', id: c.id, name: `${flagOf(c.id)} ${c.ruler} · ${c.name}`, seed: c.ruler, kind: 'man' }));
   return list;
 }
 
@@ -35,7 +37,8 @@ export function SecretariesPanel({ state, dispatch }) {
           return (
             <div key={x.cid} className="rounded-xl border border-rose-500/25 bg-rose-950/15 p-2.5">
               <div className="flex items-center justify-between gap-2 text-sm font-extrabold">
-                <span className="truncate">
+                <Portrait seed={x.name} kind="woman" size={36} />
+                <span className="min-w-0 flex-1 truncate">{flagOf(x.cid)} 
                   {x.name} <span className="text-[11px] font-bold text-slate-400">· {x.c.name}</span>
                 </span>
                 <span className="text-[10px] text-rose-200">{x.affection >= 80 ? 'مغرمة 😍' : x.affection >= 60 ? 'معجبة 😊' : 'تبتسم 🙂'}</span>
@@ -87,11 +90,24 @@ export default function ContactsPanel({ state, dispatch, sel: selProp, onSel }) 
           </optgroup>
         ))}
       </select>
-      <div className="mt-2 h-56 space-y-1.5 overflow-y-auto rounded-xl bg-slate-950/60 p-2">
+      {cur && (
+        <div className="mt-2 flex items-center gap-2 rounded-xl bg-slate-900/70 p-2">
+          <Portrait seed={cur.seed} kind={cur.kind} size={44} />
+          <div className="min-w-0 truncate text-sm font-extrabold">{cur.name}</div>
+        </div>
+      )}
+      <div className="mt-2 h-64 space-y-1.5 overflow-y-auto rounded-xl bg-slate-950/60 p-2">
         {!log.length && <p className="pt-16 text-center text-xs text-slate-500">ابدأ المحادثة مع {cur?.name}</p>}
         {log.map((m, i) => (
           <div key={i} className={`flex ${m.from === 'me' ? 'justify-start' : 'justify-end'}`}>
-            <div className={`max-w-[80%] rounded-2xl px-3 py-1.5 text-xs leading-5 ${m.from === 'me' ? 'rounded-br-sm bg-emerald-700 text-white' : 'rounded-bl-sm bg-slate-700 text-slate-100'}`}>{m.text}</div>
+            <div className={`max-w-[80%] rounded-2xl px-3 py-1.5 text-xs leading-5 ${m.from === 'me' ? 'rounded-br-sm bg-emerald-700 text-white' : 'rounded-bl-sm bg-slate-700 text-slate-100'}`}>
+              {m.photo && (
+                <div className="mb-1">
+                  <PhotoCard seed={m.photo} caption={`@${m.photo}`} />
+                </div>
+              )}
+              {m.text}
+            </div>
           </div>
         ))}
       </div>
