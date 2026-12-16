@@ -36,7 +36,7 @@ export default function PalaceTab({ state, dispatch }) {
           {f.wives.length === 0 && <p className="text-sm text-slate-400">الرئيس أعزب حالياً. اختر من المرشحات بالأسفل.</p>}
           {f.wives.length > 0 && (
             <div className="mb-3 rounded-xl border border-violet-500/30 bg-violet-950/20 p-2.5">
-              <div className="mb-1.5 text-xs font-black text-violet-200">🌙 لقاء اليوم مع الزوجات: منو تكون أم ولدك الجاي؟</div>
+              <div className="mb-1.5 text-xs font-black text-violet-200">🌙 لقاء اليوم مع الزوجات: منو تكون أم ولدك الجاي؟ (ولد أو بنت عشوائي)</div>
               <div className="grid gap-1.5 sm:grid-cols-2">
                 {f.wives.map((w) => {
                   const on = f.night === w.id;
@@ -51,14 +51,6 @@ export default function PalaceTab({ state, dispatch }) {
                     </button>
                   );
                 })}
-              </div>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span className="font-bold text-slate-300">تبي المولود الجاي:</span>
-                {[['boy', '👦 ولد'], ['girl', '👧 بنت'], ['any', '🎲 راندوم']].map(([k, l]) => (
-                  <Btn key={k} size="sm" variant={(f.wish || 'any') === k ? 'blue' : 'ghost'} onClick={() => go('wish', { id: k })}>
-                    {l}
-                  </Btn>
-                ))}
               </div>
               <p className="mt-1 text-[10px] text-slate-500">كل ليلة عند زوجة ترفع فرصة إنجابها هذا الشهر وتسعدها، والباقيات يغارن شوي.</p>
             </div>

@@ -225,8 +225,7 @@ export function divorce(s, wid) {
 // عيال الرئيس من صلبه: أغلبهم أولاد وكفاءتهم عالية جداً
 const GOOD_TRAITS = TRAITS.filter((x) => x.key !== 'spoiled' && x.key !== 'greedy');
 function newChild(s, mother, secret = false, own = true) {
-  const wish = s.family?.wish || 'any';
-  const boy = chance(own ? (wish === 'boy' ? 0.85 : wish === 'girl' ? 0.15 : 0.5) : 0.5);
+  const boy = chance(0.5); // ولد أو بنت عشوائي
   const t = own ? pick(GOOD_TRAITS) : pick(TRAITS);
   const athleteMom = mother?.bg === 'athlete';
   const trait = athleteMom && chance(0.5) ? TRAITS[2] : t;
