@@ -84,3 +84,21 @@ export function Stat({ icon: Icon, label, value, sub, color = 'text-slate-100', 
     </div>
   );
 }
+
+export function ConfirmDialog({ title, text, onYes, onNo, yes = 'تأكيد', variant = 'danger' }) {
+  return (
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
+      <div className="panel pop w-full max-w-md p-5">
+        <h3 className="mb-2 text-lg font-black">{title}</h3>
+        <p className="mb-4 whitespace-pre-line text-sm leading-7 text-slate-300">{text}</p>
+        <div className="flex justify-end gap-2">
+          <Btn onClick={onNo}>إلغاء</Btn>
+          <Btn variant={variant} onClick={onYes}>
+            {yes}
+          </Btn>
+        </div>
+      </div>
+    </div>
+  );
+}
+

@@ -2,9 +2,11 @@ import { CalendarDays, CalendarRange, Crown, FastForward, FolderOpen, Pause, Pla
 import { dateLabel, DAYS_TOTAL } from '../game/util';
 import { userUpcoming } from '../game/engine';
 import { teamName } from '../game/helpers';
-import { Btn } from './ui';
+import { useState } from 'react';
+import { Btn, ConfirmDialog } from './ui';
 
 export default function TopBar({ state, dispatch, onSave, onLoad, onQuit }) {
+  const [ask, setAsk] = useState(false);
   const d = dateLabel(state.day);
   const next = userUpcoming(state, 1)[0];
   const blocked = state.pending.length > 0 || state.modals.length > 0 || state.status !== 'playing';
@@ -21,7 +23,8 @@ export default function TopBar({ state, dispatch, onSave, onLoad, onQuit }) {
     </button>
   );
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-700/60 bg-slate-950/90 backdrop-blur">
+    <>
+    <header className="relative z-40 md:sticky md:top-0 border-b border-slate-700/60 bg-slate-950/90 backdrop-blur">
       <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 px-3 py-2.5 md:px-5">
         <div className="flex items-center gap-2.5">
           <div className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-800 ring-2 ring-emerald-300/30">
@@ -76,9 +79,7 @@ export default function TopBar({ state, dispatch, onSave, onLoad, onQuit }) {
             size="sm"
             variant="danger"
             title="القائمة الرئيسية"
-            onClick={() => {
-              if (window.confirm('العودة للقائمة الرئيسية؟ (يتم الاحتفاظ بآخر حفظ تلقائي)')) onQuit();
-            }}
+            onClick={() => setAsk(true)}
           >
             <RotateCcw size={15} />
           </Btn>
@@ -91,5 +92,7 @@ export default function TopBar({ state, dispatch, onSave, onLoad, onQuit }) {
         </div>
       )}
     </header>
+      {ask && <ConfirmDialog title="العودة للقائمة الرئيسية؟" text="يتم الاحتفاظ بآخر حفظ تلقائي، ويمكنك متابعته من القائمة." yes="خروج" onNo={() => setAsk(false)} onYes={() => { setAsk(false); onQuit(); }} />}
+    </>
   );
 }

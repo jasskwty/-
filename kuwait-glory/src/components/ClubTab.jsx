@@ -5,7 +5,7 @@ import { FORMATIONS, POS_AR, TACTICS, valueFor } from '../game/data';
 import { clubStrength, clubXI, isEligible, presidentRating } from '../game/match';
 import { transferTerms } from '../game/engine';
 import { FACILITY_COST, FACILITY_NAMES } from '../game/reducer';
-import { Badge, Bar, Btn, Panel, RatingPill } from './ui';
+import { Badge, Bar, Btn, ConfirmDialog, Panel, RatingPill } from './ui';
 import PitchXI from './PitchXI';
 
 const SKILLS = [
@@ -33,6 +33,7 @@ const ORIGIN = {
 
 export default function ClubTab({ state, dispatch }) {
   const [sort, setSort] = useState('rating');
+  const [sell, setSell] = useState(null);
   const pr = state.president;
   const prRating = presidentRating(pr);
   const xi = clubXI(state);
@@ -241,9 +242,7 @@ export default function ClubTab({ state, dispatch }) {
                             size="sm"
                             variant="danger"
                             title={`بيع مقابل ${money(valueFor(p.rating, p.age) * 0.7)}`}
-                            onClick={() => {
-                              if (window.confirm(`بيع ${p.name} مقابل ${money(valueFor(p.rating, p.age) * 0.7)}؟`)) dispatch({ type: 'SELL', id: p.id });
-                            }}
+                            onClick={() => setSell(p)}
                           >
                             <Trash2 size={12} />
                           </Btn>
@@ -313,6 +312,18 @@ export default function ClubTab({ state, dispatch }) {
           </div>
         </Panel>
       </div>
+      {sell && (
+        <ConfirmDialog
+          title={`بيع ${sell.name}؟`}
+          text={`سيُباع اللاعب مقابل ${money(valueFor(sell.rating, sell.age) * 0.7)} ويغادر الفريق نهائياً.`}
+          yes="بيع"
+          onNo={() => setSell(null)}
+          onYes={() => {
+            dispatch({ type: 'SELL', id: sell.id });
+            setSell(null);
+          }}
+        />
+      )}
     </div>
   );
 }

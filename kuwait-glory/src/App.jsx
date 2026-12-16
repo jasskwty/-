@@ -1,7 +1,8 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { Building2, Flag, Landmark, Trophy } from 'lucide-react';
 import { reducer } from './game/reducer';
 import { readSave, writeSave, SAVE_KEYS } from './game/storage';
+import { SAVE_VERSION } from './game/engine';
 import TopBar from './components/TopBar';
 import StatusStrip from './components/StatusStrip';
 import NewsTicker from './components/NewsTicker';
@@ -28,6 +29,18 @@ export default function App() {
   const [state, dispatch] = useReducer(reducer, null);
   const [tab, setTab] = useState('state');
   const [toast, setToast] = useState(null);
+
+  // الاحتفاظ بالجلسة عند تحديث الصفحة المستضافة
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  useEffect(() => {
+    const hot = window.claude?.hot;
+    if (!hot) return;
+    hot.snapshot?.(() => (stateRef.current ? { game: { ...stateRef.current, speed: 0, autosave: false } } : {}));
+    hot.ready?.((d) => {
+      if (d?.game?.version === SAVE_VERSION) dispatch({ type: 'LOAD', payload: d.game });
+    });
+  }, []);
 
   // ساعة المحاكاة
   const busy = !state || state.status !== 'playing' || state.pending.length > 0 || state.modals.length > 0;
