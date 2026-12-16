@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Bomb, Crosshair, Factory, Flame, HandCoins, Map as MapIcon, Megaphone, Medal, PartyPopper, Plane, Receipt, Shield, Siren, Sun, Swords, Users, Zap } from 'lucide-react';
+import { Bomb, HandCoins, Megaphone, Medal, PartyPopper, Plane, Receipt, Shield, Siren, Sun, UserPlus, Zap } from 'lucide-react';
 import { money } from '../game/util';
 import { computeBudget } from '../game/engine';
-import { invasionOdds, MIN_WAR_LOYALTY, warCost } from '../game/reducer';
 import OppositionPanel from './OppositionPanel';
-import { Badge, Bar, Btn, ConfirmDialog, Panel } from './ui';
+import ProjectsPanel from './ProjectsPanel';
+import { Btn, ConfirmDialog, Panel } from './ui';
 
 function BudgetRow({ label, v, neg }) {
   return (
@@ -39,64 +39,13 @@ function ActionCard({ icon: Icon, title, desc, cost, onClick, disabled, color = 
   );
 }
 
-const KUWAIT = { x: 50, y: 40 };
-
-function InvasionMap({ countries, selected, onSelect }) {
-  return (
-    <svg viewBox="0 0 100 100" className="h-full w-full">
-      <defs>
-        <radialGradient id="kw" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#10b981" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect x="0" y="0" width="100" height="100" fill="#06101d" />
-      {Array.from({ length: 11 }).map((_, i) => (
-        <g key={i}>
-          <line x1={i * 10} y1="0" x2={i * 10} y2="100" stroke="#0f2a3d" strokeWidth="0.2" />
-          <line x1="0" y1={i * 10} x2="100" y2={i * 10} stroke="#0f2a3d" strokeWidth="0.2" />
-        </g>
-      ))}
-      <path d="M52 44 Q 62 50 70 58 T 86 74" stroke="#0b3b5c" strokeWidth="5" fill="none" strokeLinecap="round" opacity="0.7" />
-      {countries.map((c) => (
-        <line key={`l${c.id}`} x1={KUWAIT.x} y1={KUWAIT.y} x2={c.x} y2={c.y} stroke={c.occupied ? '#10b981' : '#ef4444'} strokeWidth={c.occupied ? 0.5 : 0.25} strokeDasharray={c.occupied ? '0' : '1 1'} opacity={0.6} />
-      ))}
-      <circle cx={KUWAIT.x} cy={KUWAIT.y} r="9" fill="url(#kw)" />
-      <circle cx={KUWAIT.x} cy={KUWAIT.y} r="2.6" fill="#10b981" stroke="#d1fae5" strokeWidth="0.5" />
-      <text x={KUWAIT.x} y={KUWAIT.y - 4} textAnchor="middle" fontSize="3.4" fontWeight="900" fill="#a7f3d0">
-        الكويت
-      </text>
-      {countries.map((c) => {
-        const sel = selected === c.id;
-        const col = c.occupied ? '#10b981' : c.hostility > 65 ? '#ef4444' : '#f59e0b';
-        return (
-          <g key={c.id} className="cursor-pointer" onClick={() => onSelect(c.id)}>
-            <circle cx={c.x} cy={c.y} r={sel ? 4.2 : 3.2} fill={col} fillOpacity={0.25} stroke={col} strokeWidth={sel ? 0.9 : 0.5} />
-            <circle cx={c.x} cy={c.y} r={1.2} fill={col} />
-            <text x={c.x} y={c.y + 6.5} textAnchor="middle" fontSize="3" fontWeight="800" fill="#e2e8f0">
-              {c.name}
-            </text>
-            {c.occupied && (
-              <text x={c.x} y={c.y - 4.5} textAnchor="middle" fontSize="3">
-                🇰🇼
-              </text>
-            )}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
 export default function StateTab({ state, dispatch }) {
   const [confirm, setConfirm] = useState(null);
-  const [sel, setSel] = useState('iraq');
   const n = state.nation;
   const b = computeBudget(state);
   const cd = (k) => (state.cooldowns[k] && state.day < state.cooldowns[k] ? `متاح بعد ${state.cooldowns[k] - state.day} يوم` : null);
   const act = (key) => dispatch({ type: 'STATE_ACTION', key });
   const ask = (cfg) => setConfirm(cfg);
-  const sorted = [...state.countries].sort((a, b2) => (a.id === sel ? -1 : b2.id === sel ? 1 : 0));
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1fr_1.35fr]">
@@ -111,15 +60,20 @@ export default function StateTab({ state, dispatch }) {
             <BudgetRow label="رواتب لاعبي النادي" v={b.wages} neg />
             <BudgetRow label="السياحة (تتأثر بالسمعة)" v={b.tourism} />
             <BudgetRow label="صيانة المرافق" v={b.facilities} neg />
+            <BudgetRow label="المشاريع والسياحة الجديدة" v={b.projects} />
+            <BudgetRow label="جبهات الحرب" v={b.wars} neg />
+            <BudgetRow label="تجارة الحلفاء" v={b.allies} />
+            <BudgetRow label="تمويل الجماعات (سري)" v={b.funding} neg />
           </div>
           <p className="mt-3 rounded-lg bg-slate-800/60 p-2 text-[11px] leading-5 text-slate-400">
-            💡 سعر النفط يرتفع كلما نضب نفط العالم، لكن احتياطي الكويت يتناقص 2.3% شهرياً. الاحتلال يضيف احتياطيات وغنائم، والمجد الرياضي يجلب الرعاة والسياح.
+            💡 سعر النفط يرتفع كلما نضب نفط العالم، لكن احتياطي الكويت يتناقص 2.3% شهرياً. الاحتلال يضيف احتياطيات وغنائم، والمشاريع والحفلات والاستضافات تجلب دخلاً ثابتاً.
           </p>
         </Panel>
 
         <Panel title="قرارات رئاسية" icon={Siren} accent="text-red-400">
           <div className="grid gap-2 sm:grid-cols-2">
-            <ActionCard icon={Bomb} color="text-red-400" title="صفقة أسلحة" desc="+18 قوة عسكرية" cost={money(200)} onClick={() => act('weapons')} />
+            <ActionCard icon={Bomb} color="text-red-400" title="صفقة أسلحة" desc="+20 قوة عسكرية" cost={money(120)} onClick={() => act('weapons')} />
+            <ActionCard icon={UserPlus} color="text-red-300" title="حملة تجنيد وطنية" desc="+10 قوة عسكرية" cost={money(50)} onClick={() => act('recruit')} />
             <ActionCard icon={Medal} color="text-sky-400" title="مكافآت للجيش" desc="+10 ولاء الجيش" cost={money(120)} onClick={() => act('bonus')} />
             <ActionCard icon={Megaphone} color="text-teal-300" title="حملة علاقات عامة" desc="+6 سمعة عالمية" cost={money(80)} disabled={!!cd('pr')} note={cd('pr')} onClick={() => act('pr')} />
             <ActionCard icon={Plane} color="text-teal-300" title="مساعدات إنسانية" desc="+12 سمعة · -1 رضا" cost={money(200)} disabled={!!cd('aid')} note={cd('aid')} onClick={() => act('aid')} />
@@ -160,118 +114,7 @@ export default function StateTab({ state, dispatch }) {
         <OppositionPanel state={state} dispatch={dispatch} />
       </div>
 
-      <Panel title="خريطة الغزو والتجنيد الإجباري" icon={MapIcon} accent="text-red-400" right={<span className="text-[11px] text-slate-400">القوة العسكرية: <b className="text-red-300">{Math.round(n.military)}</b></span>}>
-        <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
-          <div className="aspect-square overflow-hidden rounded-xl border border-slate-700/60">
-            <InvasionMap countries={state.countries} selected={sel} onSelect={setSel} />
-          </div>
-          <div className="max-h-[560px] space-y-2 overflow-y-auto pe-1">
-            {sorted.map((c) => {
-              const odds = invasionOdds(state, c);
-              const cost = warCost(c);
-              return (
-                <div key={c.id} onClick={() => setSel(c.id)} className={`cursor-pointer rounded-xl border p-3 transition ${sel === c.id ? 'border-amber-400/70 bg-slate-800/80' : 'border-slate-700/60 bg-slate-900/60 hover:bg-slate-800/60'}`}>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <div className="flex items-center gap-2 font-black">
-                      {c.name}
-                      {c.occupied ? <Badge color="bg-emerald-600/30 text-emerald-300">محتلة 🇰🇼</Badge> : <Badge color={c.hostility > 65 ? 'bg-red-600/30 text-red-300' : 'bg-amber-600/20 text-amber-300'}>عداء {Math.round(c.hostility)}%</Badge>}
-                      {c.conscripted && <Badge color="bg-violet-600/30 text-violet-200">مُجنَّدة</Badge>}
-                      {c.confiscated && <Badge color="bg-fuchsia-600/30 text-fuchsia-200">لاعبون مُصادرون</Badge>}
-                    </div>
-                    {!c.occupied && <span className={`num text-xs font-black ${odds > 0.6 ? 'text-emerald-400' : odds > 0.4 ? 'text-amber-400' : 'text-red-400'}`}>فرصة النجاح {Math.round(odds * 100)}%</span>}
-                  </div>
-                  <div className="grid grid-cols-4 gap-1 text-center text-[10px] text-slate-400">
-                    <div className="rounded bg-slate-800/70 py-1">
-                      🛡️ دفاع
-                      <div className="num text-xs font-black text-slate-100">{c.defense}</div>
-                    </div>
-                    <div className="rounded bg-slate-800/70 py-1">
-                      🛢️ نفط
-                      <div className="num text-xs font-black text-amber-300">+{c.oil}%</div>
-                    </div>
-                    <div className="rounded bg-slate-800/70 py-1">
-                      💰 غنائم
-                      <div className="num text-xs font-black text-emerald-300">{c.loot}M</div>
-                    </div>
-                    <div className="rounded bg-slate-800/70 py-1">
-                      ⚽ مواهب
-                      <div className="num text-xs font-black text-sky-300">{c.talent}</div>
-                    </div>
-                  </div>
-                  {c.occupied && (
-                    <div className="mt-2">
-                      <div className="mb-0.5 flex justify-between text-[10px] text-slate-400">
-                        <span>الاضطراب الشعبي</span>
-                        <span className="num">{Math.round(c.unrest)}%</span>
-                      </div>
-                      <Bar value={c.unrest} color={c.unrest > 60 ? 'bg-red-500' : c.unrest > 35 ? 'bg-amber-500' : 'bg-emerald-500'} h="h-1.5" />
-                    </div>
-                  )}
-                  {sel === c.id && (
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {!c.occupied ? (
-                        <Btn
-                          variant="danger"
-                          size="sm"
-                          disabled={n.treasury < cost || n.loyalty < MIN_WAR_LOYALTY}
-                          title={n.loyalty < MIN_WAR_LOYALTY ? `الجيش يرفض الحرب: الولاء أقل من ${MIN_WAR_LOYALTY}%` : undefined}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            ask({
-                              title: `⚔️ إعلان الحرب على ${c.name}؟`,
-                              text: `تكلفة الحملة: ${money(cost)}\nفرصة النجاح: ${Math.round(odds * 100)}%\n\nعند النجاح: +${money(c.loot)} غنائم، +${c.oil}% نفط، +${c.power}% كهرباء، +6 ولاء، -12 سمعة.\nعند الفشل: خسائر عسكرية فادحة، -12 ولاء، -8 رضا.`,
-                              yes: 'أطلقوا الهجوم',
-                              onYes: () => dispatch({ type: 'INVADE', id: c.id }),
-                            });
-                          }}
-                        >
-                          <Swords size={14} /> غزو ({money(cost)})
-                        </Btn>
-                      ) : (
-                        <>
-                          <Btn
-                            variant="warn"
-                            size="sm"
-                            disabled={c.conscripted}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              ask({ title: `🪖 تجنيد إجباري في ${c.name}`, text: `ضم ${c.manpower} ألف شاب للجيش الكويتي (+${Math.round(c.manpower * 0.5)} قوة عسكرية).\n-8 سمعة، +20 اضطراب.`, yes: 'فرض التجنيد', variant: 'warn', onYes: () => dispatch({ type: 'CONSCRIPT', id: c.id }) });
-                            }}
-                          >
-                            <Users size={14} /> تجنيد إجباري
-                          </Btn>
-                          <Btn
-                            variant="blue"
-                            size="sm"
-                            disabled={c.confiscated}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              ask({ title: `⚽ مصادرة نجوم ${c.name}`, text: `ضم ${c.talent >= 70 ? 4 : 3} من أفضل لاعبي ${c.name} (تقييم ~${c.talent}) للنادي، ومؤهلون للمنتخب الكويتي فوراً.\nمنتخب ${c.name} يضعف. -6 سمعة.`, yes: 'صادِر اللاعبين', variant: 'blue', onYes: () => dispatch({ type: 'CONFISCATE', id: c.id }) });
-                            }}
-                          >
-                            <Crosshair size={14} /> مصادرة اللاعبين
-                          </Btn>
-                          <Btn size="sm" onClick={(e) => (e.stopPropagation(), dispatch({ type: 'SUPPRESS', id: c.id }))}>
-                            <Flame size={14} /> تهدئة ({money(60)})
-                          </Btn>
-                          <Btn size="sm" onClick={(e) => (e.stopPropagation(), dispatch({ type: 'WITHDRAW', id: c.id }))}>
-                            انسحاب (+7 سمعة)
-                          </Btn>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <p className="mt-3 flex items-start gap-2 rounded-lg bg-red-950/30 p-2 text-[11px] leading-5 text-red-200/80">
-          <Factory size={14} className="mt-0.5 shrink-0" />
-          الحرب صعبة: كل غزو يدفع الجيران للتسلح (+6 دفاع لكل دولة)، وكل إقليم محتل يكلف 14 مليون شهرياً ويخفض فرص الغزو التالي، وقد يهاجمك تحالف لتحريره. الجيش يرفض الحرب إذا قل ولاؤه عن {MIN_WAR_LOYALTY}%.{' '}
-          كل احتلال وتجنيد يخفض السمعة العالمية، ما يرفع أسعار النجوم وثمن صفقة اليويفا ويغذي العقوبات. الأراضي المحتلة تدفع جزية شهرية لكن اضطرابها يتصاعد.
-        </p>
-      </Panel>
+      <ProjectsPanel state={state} dispatch={dispatch} />
       {confirm && (
         <ConfirmDialog
           {...confirm}

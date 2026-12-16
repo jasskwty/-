@@ -6,8 +6,11 @@ import { clubStrength, clubXI, nationalSquad, nationalStrength, quickSim, winner
 import { addNews, adj, pushModal, spend, teamName } from './helpers';
 import { buildUefaModal, rollRandomEvent } from './events';
 import { makeOpposition, maybeCoalition, monthlyOpposition } from './opposition';
+import { monthlyWars, processWars } from './war';
+import { makeGcc, makeHouthis, monthlyDiplomacy, weeklyGcc } from './diplomacy';
+import { HOST_BONUS, makeHosting, makeProjects, monthlyProjects, processBuilds, projectsIncome } from './projects';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 // ============ إنشاء لعبة جديدة ============
 export function createGame({ presidentName = 'جاسم', clubName = 'نادي الدولة الرياضي' } = {}) {
@@ -36,6 +39,13 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
     fear: 0,
     sanctions: [],
     countries: makeCountries(),
+    wars: [],
+    gcc: makeGcc(),
+    houthis: makeHouthis(),
+    projects: makeProjects(),
+    builds: [],
+    hosting: makeHosting(),
+    nationName: 'الكويت',
     teams,
     comps: {},
     flags: { aclNext: false, acfNext: false, wcfNext: false, acQualified: false, aclWon: false, uefaUnlocked: false, uefaPending: false, uefaRetryMonth: null, uclWon: false, wcWon: false },
@@ -150,7 +160,8 @@ export function setupYear(s, y) {
     s.comps.acq = makeComp({ id: 'acq', name: `تصفيات كأس آسيا ${2030 + y}`, short: 'تصفيات كأس آسيا', kind: 'nation', year: y, groups: [['KUW', ...opps]], double: true, groupDays: [35, 75, 115, 215, 255, 299], advance: 2, userTeam: 'KUW', prize: 5 });
   }
   // نهائيات كأس آسيا: السنوات 2 و4
-  if ((y === 2 || y === 4) && s.flags.acfNext) {
+  if ((y === 2 || y === 4) && (s.flags.acfNext || s.hosting?.acf === y)) {
+    if (s.hosting?.acf === y) s.flags.acQualified = true;
     const t = asiaN.slice(0, 15).map((x) => x.id);
     s.comps.acf = makeComp({
       id: 'acf',
@@ -173,12 +184,12 @@ export function setupYear(s, y) {
     s.flags.acfNext = false;
   }
   // تصفيات كأس العالم: السنوات 2 و4
-  if (y === 2 || y === 4) {
+  if ((y === 2 || y === 4) && s.hosting?.wc !== y + 1) {
     const opps = shuffle(asiaN.slice(3, 13)).slice(0, 3).map((t) => t.id);
     s.comps.wcq = makeComp({ id: 'wcq', name: `التصفيات الآسيوية لكأس العالم ${2030 + y}`, short: 'تصفيات المونديال', kind: 'nation', year: y, groups: [['KUW', ...opps]], double: true, groupDays: [105, 135, 195, 225, 265, 315], advance: 2, userTeam: 'KUW', prize: 10 });
   }
   // نهائيات كأس العالم: السنوات 3 و5
-  if ((y === 3 || y === 5) && s.flags.wcfNext) {
+  if ((y === 3 || y === 5) && (s.flags.wcfNext || s.hosting?.wc === y)) {
     const asia = asiaN.slice(0, 7).map((t) => t.id);
     const world = idsBy(s, 'wn').sort((a, b) => b.rating - a.rating).slice(0, 24).map((t) => t.id);
     s.comps.wcf = makeComp({
@@ -234,6 +245,9 @@ export function advanceDay(s) {
   // تعافي الإصابات
   s.squad.forEach((p) => p.injured > 0 && p.injured--);
   s.natPool.forEach((p) => p.injured > 0 && p.injured--);
+  processWars(s);
+  processBuilds(s);
+  if (s.day % 7 === 0) weeklyGcc(s);
   if (s.day % 30 === 0) monthly(s);
   if (s.status !== 'playing') return;
   Object.values(s.comps).forEach((c) => processCompDay(s, c, doy));
@@ -339,6 +353,12 @@ function onCompDone(s, comp) {
     comp.winner = table[0].id;
   }
   const won = comp.winner === user;
+  if ((comp.id === 'acf' && s.hosting?.acf === comp.year) || (comp.id === 'wcf' && s.hosting?.wc === comp.year)) {
+    const rev = comp.id === 'wcf' ? 650 : 260;
+    s.nation.treasury += rev;
+    adj(s, 'popularity', 8);
+    addNews(s, `🏟️ ختام ${comp.short} على أرض الكويت: إيرادات الاستضافة ${money(rev)}`, 'econ');
+  }
   if (won) {
     s.nation.treasury += comp.prize;
     if (comp.id !== 'acq' && comp.id !== 'wcq') addTrophy(s, comp);
@@ -447,7 +467,8 @@ export function matchSetup(s, pend) {
   const userId = comp.userTeam;
   const userSide = fx.h === userId ? 'h' : 'a';
   const oppId = userSide === 'h' ? fx.a : fx.h;
-  const userStr = isClub ? clubStrength(s) : nationalStrength(s);
+  const hosting = !isClub && ((comp.id === 'acf' && s.hosting?.acf === comp.year) || (comp.id === 'wcf' && s.hosting?.wc === comp.year));
+  const userStr = (isClub ? clubStrength(s) : nationalStrength(s)) + (hosting ? HOST_BONUS : 0);
   const oppStr = ratingOf(s, oppId);
   const userXI = isClub ? clubXI(s) : nationalSquad(s).xi;
   return {
@@ -455,7 +476,7 @@ export function matchSetup(s, pend) {
     compName: comp.name,
     stage,
     knockout,
-    neutral: knockout,
+    neutral: knockout && !hosting,
     isClub,
     homeName: teamName(s, fx.h),
     awayName: teamName(s, fx.a),
@@ -582,16 +603,20 @@ export function computeBudget(s) {
   const priceMult = 1 + 2.2 * (1 - s.worldOil / 100);
   const sanctionPct = Math.min(0.6, s.sanctions.reduce((a, x) => a + x.pct, 0));
   const oil = 240 * (n.kuwaitOil / 100) * priceMult * (1 - sanctionPct);
-  const tribute = s.countries.filter((c) => c.occupied).reduce((a, c) => a + c.loot * 0.025, 0);
+  const tribute = s.countries.reduce((a, c) => a + (c.occupied ? c.loot * 0.025 : c.captured ? (c.loot * 0.02 * c.captured) / c.provinces.length : 0), 0);
+  const projects = projectsIncome(s);
+  const allies = s.countries.filter((c) => c.allied && !c.occupied).reduce((a, c) => a + c.loot * 0.012, 0);
   const sport = s.club.prestige * 0.9 + s.club.facilities.stadium * 6 + s.national.prestige * 0.4;
   const tourism = n.reputation * 0.55 * (0.4 + n.electricity / 170);
-  const income = oil + tribute + sport + tourism;
+  const income = oil + tribute + sport + tourism + projects + allies;
   const state = 85;
-  const army = n.military * 0.42 + n.armyPay * 22 + s.countries.filter((c) => c.occupied).length * 14;
+  const army = n.military * 0.42 + n.armyPay * 22 + s.countries.filter((c) => c.occupied && !c.annexed).length * 7 + s.countries.filter((c) => c.annexed).length * 3;
+  const wars = s.wars.reduce((a, w) => a + w.force * 0.25, 0);
+  const funding = s.countries.filter((c) => c.funded).reduce((a, c) => a + Math.round(8 + c.defense * 0.04), 0) + (s.houthis?.status === 'funded' ? 15 : 0);
   const wages = s.squad.reduce((a, p) => a + p.wage, 0);
   const facilities = Object.values(s.club.facilities).reduce((a, l) => a + l * 1.5, 0);
-  const expense = state + army + wages + facilities;
-  return { oil, tribute, sport, tourism, income, state, army, wages, facilities, expense, net: income - expense, priceMult, sanctionPct };
+  const expense = state + army + wages + facilities + wars + funding;
+  return { oil, tribute, sport, tourism, projects, allies, income, state, army, wars, funding, wages, facilities, expense, net: income - expense, priceMult, sanctionPct };
 }
 
 function monthly(s) {
@@ -623,7 +648,7 @@ function monthly(s) {
   s.sanctions = s.sanctions.filter((x) => x.months > 0);
   // الأراضي المحتلة
   s.countries.forEach((c) => {
-    if (c.occupied) c.unrest = clamp(c.unrest + 4 - s.fear / 40 + (c.conscripted ? 3 : 0) + (c.confiscated ? 1 : 0), 0, 100);
+    if (c.occupied) c.unrest = clamp(c.unrest + (c.annexed ? 0.5 : 3) - s.fear / 40 + (c.conscripted ? 3 : 0) + (c.confiscated ? 1 : 0), 0, 100);
     else c.hostility = clamp(c.hostility + rand(-2, 3), 0, 100);
   });
   // تطور اللاعبين
@@ -659,6 +684,9 @@ function monthly(s) {
   if (n.loyalty <= 0) return endGame(s, 'lost', 'army');
   if (n.popularity <= 0) return endGame(s, 'lost', 'people');
   if (n.treasury < -1200) return endGame(s, 'lost', 'bankrupt');
+  monthlyWars(s);
+  monthlyDiplomacy(s);
+  monthlyProjects(s);
   monthlyOpposition(s);
   if (s.opposition.power >= 100) return endGame(s, 'lost', 'revolution');
   if (n.popularity <= 0) return endGame(s, 'lost', 'people');
@@ -702,6 +730,21 @@ export function migrate(s) {
   const m = { ...s };
   if (!m.opposition) m.opposition = makeOpposition();
   if (m.fear === undefined) m.fear = 0;
+  if ((m.version || 0) < 5) {
+    const old = Object.fromEntries((m.countries || []).map((c) => [c.id, c]));
+    m.countries = makeCountries().map((c) => {
+      const o = old[c.id];
+      if (!o) return c;
+      return { ...c, hostility: o.hostility, occupied: o.occupied, conscripted: o.conscripted, confiscated: o.confiscated, unrest: o.unrest, defense: Math.max(c.defense, o.defense), captured: o.occupied ? c.provinces.length : 0 };
+    });
+  }
+  if (!m.wars) m.wars = [];
+  if (!m.gcc) m.gcc = makeGcc();
+  if (!m.houthis) m.houthis = makeHouthis();
+  if (!m.projects) m.projects = makeProjects();
+  if (!m.builds) m.builds = [];
+  if (!m.hosting) m.hosting = makeHosting();
+  if (!m.nationName) m.nationName = 'الكويت';
   m.version = SAVE_VERSION;
   return m;
 }

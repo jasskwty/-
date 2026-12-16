@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { Building2, Flag, Landmark, Trophy } from 'lucide-react';
+import { Building2, Earth, Flag, Landmark, Trophy } from 'lucide-react';
 import { reducer } from './game/reducer';
 import { readSave, writeSave, SAVE_KEYS } from './game/storage';
 import { SAVE_VERSION } from './game/engine';
@@ -8,6 +8,7 @@ import StatusStrip from './components/StatusStrip';
 import NewsTicker from './components/NewsTicker';
 import Objectives from './components/Objectives';
 import StateTab from './components/StateTab';
+import WorldTab from './components/WorldTab';
 import ClubTab from './components/ClubTab';
 import NationalTab from './components/NationalTab';
 import CompetitionsTab from './components/CompetitionsTab';
@@ -20,6 +21,7 @@ const { AUTO_KEY, SLOT_KEY } = SAVE_KEYS;
 
 const TABS = [
   { id: 'state', label: 'غرفة العمليات', icon: Landmark },
+  { id: 'world', label: 'الحرب والعالم', icon: Earth },
   { id: 'club', label: 'النادي والرئيس', icon: Building2 },
   { id: 'national', label: 'المنتخب الوطني', icon: Flag },
   { id: 'comps', label: 'البطولات والمباريات', icon: Trophy },
@@ -103,6 +105,7 @@ export default function App() {
         </nav>
         <div className="fadein" key={tab}>
           {tab === 'state' && <StateTab state={state} dispatch={dispatch} />}
+          {tab === 'world' && <WorldTab state={state} dispatch={dispatch} />}
           {tab === 'club' && <ClubTab state={state} dispatch={dispatch} />}
           {tab === 'national' && <NationalTab state={state} dispatch={dispatch} />}
           {tab === 'comps' && <CompetitionsTab state={state} />}

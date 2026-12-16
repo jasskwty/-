@@ -150,6 +150,8 @@ export const EVENTS = {
         addNews(s, `صفقة سرية مع زعماء ${c.name} تهدئ الأوضاع`, 'war');
       } else {
         c.occupied = false;
+        c.captured = 0;
+        c.annexed = false;
         c.unrest = 0;
         c.hostility = 90;
         adj(s, 'reputation', 6);

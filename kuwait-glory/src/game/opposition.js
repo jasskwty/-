@@ -30,7 +30,7 @@ export function exposureChance(s) {
   return clamp(0.3 + s.opposition.assassinations * 0.1 - s.fear / 400, 0.2, 0.85);
 }
 
-function scandal(s, what) {
+export function scandal(s, what) {
   adj(s, 'reputation', -15);
   adj(s, 'popularity', -10);
   s.opposition.power = clamp(s.opposition.power + 18, 0, 100);
@@ -77,9 +77,9 @@ export function monthlyOpposition(s) {
   const o = s.opposition;
   const n = s.nation;
   const active = activeLeaders(s);
-  const occupied = s.countries.filter((c) => c.occupied).length;
+  const occupied = s.countries.filter((c) => c.occupied && !c.annexed).length;
   const conscripted = s.countries.filter((c) => c.conscripted).length;
-  let d = 0.4 + (55 - n.popularity) / 14 + occupied * 0.6 + conscripted * 0.6 + active.reduce((a, l) => a + l.influence, 0) / 60 - s.fear / 22;
+  let d = 0.4 + (55 - n.popularity) / 14 + Math.min(5, occupied * 0.4) + Math.min(4, conscripted * 0.35) + active.reduce((a, l) => a + l.influence, 0) / 60 - s.fear / 22;
   if (n.treasury < 0) d += 3;
   if (n.electricity < 30) d += 1.5;
   o.power = clamp(Math.round((o.power + d) * 10) / 10, 0, 100);
@@ -100,7 +100,7 @@ export function monthlyOpposition(s) {
 
 // ====== رفض التجنيس ======
 export function naturalizeChance(s, p) {
-  return clamp(0.92 - Math.max(0, p.rating - 62) * 0.028 + (s.nation.reputation - 50) / 150 + s.club.prestige / 300 + s.fear / 180, 0.08, 0.95);
+  return clamp(0.97 - Math.max(0, p.rating - 68) * 0.018 + (s.nation.reputation - 50) / 200 + s.club.prestige / 250 + s.fear / 150 + (s.gcc?.unified ? 0.06 : 0), 0.25, 0.97);
 }
 
 export function buildRefusalModal(s, p) {
@@ -150,14 +150,19 @@ export function resolveRefusal(s, d, i) {
 
 // ====== هجوم مضاد من تحالف الجيران ======
 export function coalitionStrength(s) {
-  const free = s.countries.filter((c) => !c.occupied).sort((a, b) => b.defense - a.defense);
-  return Math.round((free[0]?.defense || 0) * 0.6 + (free[1]?.defense || 0) * 0.5);
+  return coalitionAround(s, null).str;
+}
+
+function coalitionAround(s, target) {
+  const occ = s.countries.filter((c) => c.occupied && !c.annexed);
+  const t = target || occ[randInt(0, Math.max(0, occ.length - 1))];
+  if (!t) return { str: 0, t: null };
+  const near = s.countries.filter((c) => !c.occupied && !c.allied && Math.hypot(c.lon - t.lon, c.lat - t.lat) <= 28).sort((a, b) => b.defense - a.defense);
+  return { str: Math.round((near[0]?.defense || 0) * 0.5 + (near[1]?.defense || 0) * 0.35), t };
 }
 
 export function buildCoalitionModal(s) {
-  const str = coalitionStrength(s);
-  const occ = s.countries.filter((c) => c.occupied);
-  const target = pick(occ);
+  const { str, t: target } = coalitionAround(s, null);
   return {
     type: 'coalition',
     title: '⚔️ تحالف عسكري يهاجم الكويت',
@@ -176,6 +181,8 @@ export function resolveCoalition(s, d, i) {
   const c = s.countries.find((x) => x.id === d.cid);
   const free = () => {
     c.occupied = false;
+    c.captured = 0;
+    c.annexed = false;
     c.unrest = 0;
     c.hostility = 100;
   };
@@ -206,7 +213,10 @@ export function resolveCoalition(s, d, i) {
 }
 
 export function maybeCoalition(s) {
-  const occ = s.countries.filter((c) => c.occupied).length;
+  const occ = s.countries.filter((c) => c.occupied && !c.annexed).length;
   if (!occ) return;
-  if (chance(0.06 + occ * 0.05)) pushModal(s, buildCoalitionModal(s));
+  if (chance(Math.min(0.22, 0.04 + occ * 0.025))) {
+    const m = buildCoalitionModal(s);
+    if (m.data.str > 15) pushModal(s, m);
+  }
 }

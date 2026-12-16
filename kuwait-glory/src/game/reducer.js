@@ -4,18 +4,15 @@ import { addNews, adj, spend } from './helpers';
 import { advanceDay, applyUserResult, checkUefa, createGame, endGame, migrate, transferTerms } from './engine';
 import { buildRefusalModal, naturalizeChance, oppositionAction, resolveCoalition, resolveRefusal } from './opposition';
 import { EVENTS, resolveUefa } from './events';
-import { confiscatedPlayers, makeMarket, valueFor } from './data';
+import { makeMarket, valueFor } from './data';
+import { confiscate, conscript, declareWar, resolveConquest, warAction, FORCE_OPTIONS } from './war';
+import { diploAction, houthiAction, resolveCollapse, resolveGcc, resolveHelp, resolveHouthi, setAgenda } from './diplomacy';
+import { holdConcert, hostAction, startBuild } from './projects';
 
 export const FACILITY_COST = [0, 45, 100, 190, 320, 520];
 export const FACILITY_NAMES = { training: 'مركز التدريب', stadium: 'الملعب', academy: 'أكاديمية الناشئين', medical: 'المركز الطبي' };
 
-export function invasionOdds(s, c) {
-  const mil = s.nation.military;
-  const occ = s.countries.filter((x) => x.occupied).length;
-  return clamp(0.5 + ((mil - c.defense) / (mil + c.defense)) * 1.3 - occ * 0.06, 0.05, 0.9);
-}
-export const warCost = (c) => Math.round(c.defense * 3.5);
-export const MIN_WAR_LOYALTY = 35;
+export { MIN_WAR_LOYALTY } from './war';
 
 function blocked(s) {
   return s.status !== 'playing' || s.pending.length > 0 || s.modals.length > 0;
@@ -64,76 +61,54 @@ export function reducer(state, action) {
       if (m.type === 'uefa') resolveUefa(s, m.data, action.option);
       if (m.type === 'refusal') resolveRefusal(s, m.data, action.option);
       if (m.type === 'coalition') resolveCoalition(s, m.data, action.option);
+      if (m.type === 'conquest') resolveConquest(s, m.data, action.option);
+      if (m.type === 'help') resolveHelp(s, m.data, action.option);
+      if (m.type === 'collapse') resolveCollapse(s, m.data, action.option);
+      if (m.type === 'houthi') resolveHouthi(s, m.data, action.option);
+      if (m.type === 'gcc') resolveGcc(s, m.data, action.option);
       checkEnd(s);
       return s;
     }
 
     // ====== الدولة ======
-    case 'INVADE': {
-      const c = s.countries.find((x) => x.id === action.id);
-      if (!c || c.occupied || n.loyalty < MIN_WAR_LOYALTY) return state;
-      const cost = warCost(c);
-      spend(s, cost);
-      s.stats.invasions++;
-      const p = invasionOdds(s, c);
-      if (chance(p)) {
-        c.occupied = true;
-        c.unrest = 20;
-        adj(s, 'military', -c.defense * 0.2);
-        n.treasury += c.loot;
-        adj(s, 'kuwaitOil', c.oil);
-        adj(s, 'electricity', c.power);
-        adj(s, 'loyalty', 6);
-        adj(s, 'popularity', 3);
-        adj(s, 'reputation', -12);
-        s.countries.forEach((o) => {
-          if (o.occupied) return;
-          o.hostility = Math.min(100, o.hostility + 12);
-          o.defense += 6;
-        });
-        s.opposition.power = Math.min(100, s.opposition.power + 4);
-        addNews(s, `🎖️ عاجل: القوات الكويتية تسيطر على ${c.name}! غنائم ${money(c.loot)} و+${c.oil}% نفط`, 'war');
-        s.lastAction = { ok: true, text: `تم احتلال ${c.name} بنجاح` };
-      } else {
-        adj(s, 'military', -c.defense * 0.35);
-        adj(s, 'loyalty', -12);
-        adj(s, 'popularity', -8);
-        adj(s, 'reputation', -6);
-        c.hostility = 100;
-        addNews(s, `💥 فشل الهجوم الكويتي على ${c.name}! خسائر فادحة في المعدات`, 'war');
-        s.lastAction = { ok: false, text: `فشل غزو ${c.name}` };
-      }
+    case 'WAR_DECLARE': {
+      const frac = FORCE_OPTIONS.find((f) => f.key === action.frac)?.key || 0.5;
+      if (!declareWar(s, action.id, frac)) return state;
       checkEnd(s);
       return s;
     }
-    case 'CONSCRIPT': {
-      const c = s.countries.find((x) => x.id === action.id);
-      if (!c || !c.occupied || c.conscripted) return state;
-      c.conscripted = true;
-      c.unrest = Math.min(100, c.unrest + 20);
-      adj(s, 'military', c.manpower * 0.5);
-      n.manpower += c.manpower;
-      adj(s, 'reputation', -8);
-      adj(s, 'popularity', -1);
-      addNews(s, `🪖 فرض التجنيد الإجباري في ${c.name}: انضمام ${c.manpower} ألف مجند للجيش الكويتي`, 'war');
+    case 'WAR_ACTION': {
+      if (!warAction(s, action.id, action.kind)) return state;
+      checkEnd(s);
       return s;
     }
-    case 'CONFISCATE': {
-      const c = s.countries.find((x) => x.id === action.id);
-      if (!c || !c.occupied || c.confiscated) return state;
-      c.confiscated = true;
-      c.unrest = Math.min(100, c.unrest + 10);
-      const ps = confiscatedPlayers(c).map((p) => ({ ...p, eligible: true, wage: Math.round(p.wage * 0.5 * 100) / 100 }));
-      s.squad.push(...ps);
-      adj(s, 'reputation', -6);
-      const nt = Object.values(s.teams).find((t) => t.country === c.id);
-      if (nt) {
-        nt.penalty = (nt.penalty || 0) + 7;
-        nt.rating = Math.max(35, nt.rating - 7);
-      }
-      addNews(s, `⚽ ضم ${ps.length} من نجوم ${c.name} إلى ${s.club.name} والمنتخب: ${ps.map((p) => p.name).join('، ')}`, 'transfer');
+    case 'DIPLO': {
+      if (!diploAction(s, action.id, action.kind)) return state;
+      checkEnd(s);
       return s;
     }
+    case 'HOUTHI':
+      if (!houthiAction(s, action.kind)) return state;
+      return s;
+    case 'GCC_AGENDA':
+      if (!setAgenda(s, action.key)) return state;
+      return s;
+    case 'BUILD':
+      if (!startBuild(s, action.key)) return state;
+      return s;
+    case 'CONCERT':
+      if (!holdConcert(s, action.key)) return state;
+      checkEnd(s);
+      return s;
+    case 'HOST':
+      if (!hostAction(s, action.kind)) return state;
+      return s;
+    case 'CONSCRIPT':
+      if (!conscript(s, action.id)) return state;
+      return s;
+    case 'CONFISCATE':
+      if (!confiscate(s, action.id)) return state;
+      return s;
     case 'SUPPRESS': {
       const c = s.countries.find((x) => x.id === action.id);
       if (!c || !c.occupied) return state;
@@ -146,6 +121,8 @@ export function reducer(state, action) {
       const c = s.countries.find((x) => x.id === action.id);
       if (!c || !c.occupied) return state;
       c.occupied = false;
+      c.annexed = false;
+      c.captured = 0;
       c.unrest = 0;
       c.hostility = 80;
       adj(s, 'reputation', 7);
@@ -156,9 +133,13 @@ export function reducer(state, action) {
     case 'STATE_ACTION': {
       const a = action.key;
       if (a === 'weapons') {
-        spend(s, 200);
-        adj(s, 'military', 18);
+        spend(s, 120);
+        adj(s, 'military', 20);
         addNews(s, 'صفقة أسلحة ضخمة تعزز الجيش الكويتي', 'war');
+      } else if (a === 'recruit') {
+        spend(s, 50);
+        adj(s, 'military', 10);
+        addNews(s, 'حملة تجنيد وطنية: آلاف المتطوعين ينضمون للجيش', 'war');
       } else if (a === 'bonus') {
         spend(s, 120);
         adj(s, 'loyalty', 10);
@@ -233,8 +214,8 @@ export function reducer(state, action) {
     case 'NATURALIZE': {
       const p = s.squad.find((x) => x.id === action.id);
       if (!p || p.kuwaiti || p.eligible || (p.refusedUntil && s.day < p.refusedUntil)) return state;
-      spend(s, 25);
-      adj(s, 'reputation', -2);
+      spend(s, 15);
+      adj(s, 'reputation', -1);
       if (chance(naturalizeChance(s, p))) {
         p.eligible = true;
         addNews(s, `📜 مرسوم رئاسي بتجنيس ${p.name} ليلعب لمنتخب الكويت`, 'national');
