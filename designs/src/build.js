@@ -466,7 +466,7 @@ T['07-poll'] = frame(`
     <div class="x">VS</div>
     <div class="side">${badge('kazma', 170)}كاظمة</div>
   </div>
-  <div class="q">مين ياخذ الثلاث نقاط يوم الجمعة؟</div>
+  <div class="q">منو ياخذ الثلاث نقاط يوم الجمعة؟</div>
   <div class="cmp">
     ${cmp.map(([l, a, b]) => `<div class="cr"><div class="v num">${a}</div><div class="mid"><div class="lab">${l}</div>
       <div class="split"><div style="flex:${a};background:${team('kuwait').bg}"></div><div style="flex:${b};background:${team('kazma').bg}"></div></div></div>
@@ -474,7 +474,7 @@ T['07-poll'] = frame(`
   </div>
 `, { tag: 'الديوانية', foot: 'صوّت بالتغريدة' });
 
-// 10) الديوانية: مين بطل السوبر؟
+// 10) الديوانية: منو بطل السوبر؟
 T['10-super-poll'] = frame(`
   <style>
     .sp-q{margin-top:50px;text-align:center}
@@ -485,7 +485,7 @@ T['10-super-poll'] = frame(`
     .cell b{font-weight:900;font-size:46px}
     .cell span{font-size:26px;color:${C.muted};font-weight:700}
   </style>
-  <div class="sp-q"><div class="title">مين بطل السوبر؟</div><div class="sub">كأس السوبر السعودي • استاد جابر الأحمد</div></div>
+  <div class="sp-q"><div class="title">منو بطل السوبر؟</div><div class="sub">كأس السوبر السعودي • استاد جابر الأحمد</div></div>
   <div class="grid4">
     ${[['alahli','السبت 19 ديسمبر'],['alqadsiah','السبت 19 ديسمبر'],['alnassr','الأحد 20 ديسمبر'],['kholood','الأحد 20 ديسمبر']]
       .map(([t, d]) => `<div class="cell">${badge(t, 128)}<b>${team(t).ar}</b><span>${d}</span></div>`).join('')}
@@ -512,7 +512,7 @@ T['11-news-jaber'] = frame(`
   <div class="nj-dates">السبت والأحد: نصف النهائي<br>الأربعاء 23 ديسمبر: النهائي</div>
 `, { tag: 'النشرة', foot: 'استاد جابر الأحمد الدولي' });
 
-// 12) تصويت: مين بطل الدوري؟
+// 12) تصويت: منو بطل الدوري؟
 T['12-league-poll'] = frame(`
   <style>
     .lp-q{margin-top:60px;text-align:center}
@@ -525,7 +525,7 @@ T['12-league-poll'] = frame(`
     .lp-c span i{font-style:normal;color:${C.gold}}
     .lp-other{margin-top:26px;text-align:center;font-weight:800;font-size:36px;padding:26px;border-radius:24px;border:2px dashed ${C.line};color:${C.muted}}
   </style>
-  <div class="lp-q"><div class="title">مين بطل دوري زين؟</div><div class="sub">بعد 11 جولة • رد بفريقك 👇</div></div>
+  <div class="lp-q"><div class="title">منو بطل دوري زين؟</div><div class="sub">بعد 11 جولة • رد بفريقك 👇</div></div>
   <div class="lp-row">
     ${[['kuwait', 28, true], ['qadsia', 22], ['kazma', 20]].map(([t, p, l]) => `<div class="lp-c ${l ? 'lead' : ''}">${badge(t, 140)}<b>${team(t).ar}</b><span><i class="num">${p}</i> نقطة</span></div>`).join('')}
   </div>
