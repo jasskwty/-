@@ -222,9 +222,11 @@ export function divorce(s, wid) {
   return true;
 }
 
-function newChild(s, mother, secret = false) {
-  const boy = chance(0.5);
-  const t = pick(TRAITS);
+// عيال الرئيس من صلبه: أغلبهم أولاد وكفاءتهم عالية جداً
+const GOOD_TRAITS = TRAITS.filter((x) => x.key !== 'spoiled' && x.key !== 'greedy');
+function newChild(s, mother, secret = false, own = true) {
+  const boy = chance(own ? 0.75 : 0.5);
+  const t = own ? pick(GOOD_TRAITS) : pick(TRAITS);
   const athleteMom = mother?.bg === 'athlete';
   const trait = athleteMom && chance(0.5) ? TRAITS[2] : t;
   const k = {
@@ -236,7 +238,8 @@ function newChild(s, mother, secret = false) {
     motherId: mother?.id || null,
     trait: trait.key,
     traitName: trait.name,
-    skill: randInt(...trait.skill),
+    skill: own ? randInt(85, 99) : randInt(...trait.skill),
+    own,
     position: null,
     player: false,
     secret,
@@ -562,7 +565,7 @@ export function monthlyPalace(s) {
   // أحفاد من الأبناء المتزوجين
   f.children.forEach((k) => {
     if (k.spouse && !k.grand && f.children.length < 90 && chance(0.04)) {
-      const g = newChild(s, { name: k.boy ? k.spouse : k.name, id: null }, false);
+      const g = newChild(s, { name: k.boy ? k.spouse : k.name, id: null }, false, false);
       g.grand = true;
       g.name = `${g.boy ? pick(BOYS) : pick(GIRLS)} ${k.boy ? k.name.replace(/^د\. /, '').split(' ')[0] : k.spouse.split(' ')[0]}`;
       g.parent = k.name;

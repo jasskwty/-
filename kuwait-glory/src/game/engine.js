@@ -815,6 +815,19 @@ export function migrate(s) {
   m.version = SAVE_VERSION;
   if (m.autoNational === undefined) m.autoNational = true;
   if (m.gcc && m.gcc.pact === undefined) m.gcc = { ...m.gcc, pact: true };
+  // ترقية عيال الرئيس من صلبه في الحفظ القديم: كفاءة عالية
+  if (m.family && !m.family.ownBoost) {
+    m.family = { ...m.family, ownBoost: true };
+    m.family.children.forEach((k) => {
+      if (k.step || k.grand) return;
+      k.own = true;
+      k.skill = Math.max(k.skill, 85 + Math.floor(Math.random() * 15));
+      if (k.trait === 'spoiled' || k.trait === 'greedy') {
+        k.trait = 'smart';
+        k.traitName = 'ذكي';
+      }
+    });
+  }
   // اللعبة صارت لا نهائية: الحفظ المنتهي بنفاد الوقت أو بالفوز يكمل
   if ((m.status === 'lost' && m.endReason === 'time') || m.status === 'won') {
     m.status = 'playing';

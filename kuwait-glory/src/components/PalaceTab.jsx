@@ -23,7 +23,11 @@ export default function PalaceTab({ state, dispatch }) {
   const n = state.nation;
   const go = (kind, extra = {}) => dispatch({ type: 'PALACE', kind, ...extra });
   const cd = (k) => (state.cooldowns[k] && state.day < state.cooldowns[k] ? state.cooldowns[k] - state.day : 0);
-  const kids = [...f.children].sort((a, b) => a.born - b.born);
+  const [kidFilter, setKidFilter] = useState('own');
+  const isOwn = (k) => !k.step && !k.grand;
+  const kids = [...f.children]
+    .filter((k) => (kidFilter === 'own' ? isOwn(k) : kidFilter === 'boys' ? isOwn(k) && k.boy : true))
+    .sort((a, b) => (b.boy - a.boy) || b.skill - a.skill || a.born - b.born);
 
   return (
     <div className="grid gap-4 xl:grid-cols-2">
@@ -112,7 +116,14 @@ export default function PalaceTab({ state, dispatch }) {
           )}
         </Panel>
 
-        <Panel title={`الأبناء (${kids.length})`} icon={Baby} accent="text-sky-400" right={<span className="text-[10px] text-slate-400">من الولادة للدكتوراه في 3 أشهر</span>}>
+        <Panel title={`الأبناء (${f.children.filter(isOwn).length})`} icon={Baby} accent="text-sky-400" right={<span className="text-[10px] text-slate-400">من الولادة للدكتوراه في 3 أشهر</span>}>
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {[['own', `عيالي (${f.children.filter(isOwn).length})`], ['boys', `أولادي الذكور (${f.children.filter((k) => isOwn(k) && k.boy).length})`], ['all', `الكل مع الربايب والأحفاد (${f.children.length})`]].map(([k, l]) => (
+              <Btn key={k} size="sm" variant={kidFilter === k ? 'blue' : 'ghost'} onClick={() => setKidFilter(k)}>
+                {l}
+              </Btn>
+            ))}
+          </div>
           {!kids.length && <p className="text-sm text-slate-400">لا أبناء بعد. الزوجات ينجبن مع مرور الأشهر.</p>}
           <div className="space-y-2">
             {(allKids ? kids : kids.slice(0, 10)).map((k) => {
