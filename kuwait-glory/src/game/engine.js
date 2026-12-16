@@ -8,6 +8,7 @@ import { buildUefaModal, rollRandomEvent } from './events';
 import { makeOpposition, maybeCoalition, monthlyOpposition } from './opposition';
 import { monthlyWars, processWars } from './war';
 import { makeGcc, makeHouthis, monthlyDiplomacy, weeklyGcc } from './diplomacy';
+import { makeSecretaries } from './contacts';
 import { graduateDaily, makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
 import { HOST_BONUS, makeHosting, makeProjects, monthlyProjects, processBuilds, projectsIncome } from './projects';
 
@@ -28,7 +29,7 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
     speed: 0,
     status: 'playing',
     endReason: null,
-    president: { name: presidentName, pos: 'FW', skills: { shooting: 52, passing: 48, stamina: 46, leadership: 68, prestige: 74 }, xp: 0, level: 1, points: 2, apps: 0, goals: 0, trainReady: 0 },
+    president: { name: presidentName, charm: 92, pos: 'FW', skills: { shooting: 52, passing: 48, stamina: 46, leadership: 68, prestige: 74 }, xp: 0, level: 1, points: 2, apps: 0, goals: 0, trainReady: 0 },
     club: { name: clubName, morale: 55, formation: '4-3-3', tactic: 'balanced', prestige: 8, facilities: { training: 1, stadium: 1, academy: 1, medical: 1 } },
     national: { morale: 55, formation: '4-4-2', tactic: 'balanced', prestige: 10 },
     squad: makeStartingSquad(),
@@ -66,6 +67,8 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
   };
   setupYear(s, 1);
   refreshCandidates(s);
+  s.secretaries = makeSecretaries(s.countries);
+  s.chats = {};
   addNews(s, `الرئيس ${presidentName} يتولى تدريب ${clubName} ويعلن: "سنحكم العالم بالكرة قبل أن ينضب النفط"`, 'politics');
   addNews(s, 'خبراء الطاقة: نفط الكوكب سينضب تماماً خلال 5 سنوات فقط', 'econ');
   pushModal(s, {
@@ -754,6 +757,9 @@ export function migrate(s) {
   if (!m.nationName) m.nationName = 'الكويت';
   if (!m.family) m.family = makeFamily();
   if (!m.social) m.social = makeSocial();
+  if (!m.secretaries) m.secretaries = makeSecretaries(m.countries);
+  if (!m.chats) m.chats = {};
+  if (m.president && m.president.charm === undefined) m.president = { ...m.president, charm: 92 };
   m.countries.forEach((c) => {
     if (!c.ruler) c.ruler = 'الحاكم الحالي';
     if (c.puppet === undefined) c.puppet = false;

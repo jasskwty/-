@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Ban, Skull, Crosshair, Earth, Flame, Gift, Handshake, Landmark, Plane, Radio, Rocket, Shield, Swords, Truck, Users, Vote } from 'lucide-react';
 import { money } from '../game/util';
 import { BATTLE_EVERY, FORCE_OPTIONS, KUWAIT_POS, MIN_WAR_LOYALTY, battleOdds, canReach, declareCost, dist, enemyField, previewOdds, warOf } from '../game/war';
+import { secOf, visitCost } from '../game/contacts';
 import { GCC_AGENDAS, MERGE_OFFERS, coupChance, coupCost, UNION_NAME, allianceCost, annexChance, annexCost, integrateCost, cdLeft, fundCost, gccActive, gccAvg, giftCost, groupName, inciteCost } from '../game/diplomacy';
 import { Badge, Bar, Btn, ConfirmDialog, Panel } from './ui';
 
@@ -300,6 +301,9 @@ function CountryDetail({ state, c, dispatch, ask }) {
               }
             >
               <Skull size={14} /> {c.puppet ? `${c.ruler} موالٍ لنا` : cdLeft(state, c, 'coup') ? `اغتيال (${cdLeft(state, c, 'coup')} يوم)` : `اغتيال الحاكم ${c.ruler} · ${money(coupCost(c))} · ${Math.round(coupChance(state, c) * 100)}%`}
+            </Btn>
+            <Btn size="sm" variant="ghost" disabled={!!(state.cooldowns[`visit_${c.id}`] > state.day) || n.treasury < visitCost} onClick={() => dispatch({ type: 'VISIT', id: c.id })}>
+              <Plane size={14} /> زيارة رسمية ({secOf(state, c.id)?.name} ❤️{Math.round(secOf(state, c.id)?.affection || 0)}%)
             </Btn>
             <Btn size="sm" disabled={giftCd > 0 || n.treasury < giftCost(c)} onClick={() => go('gift')}>
               <Gift size={14} /> {giftCd ? `هدايا (${giftCd} يوم)` : `هدايا واستثمارات ${money(giftCost(c))}`}

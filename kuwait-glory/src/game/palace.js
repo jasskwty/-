@@ -214,8 +214,8 @@ export function joinClub(s, kid) {
 
 // ===== العلاقات خارج الزواج =====
 export const AFFAIRS = {
-  secret: { name: 'علاقة سرية', cost: 8, cd: 20, scandal: 0.16, ill: 0.07, kid: 0.13 },
-  paid: { name: 'بائعة هوى', cost: 3, cd: 10, scandal: 0.1, ill: 0.16, kid: 0.05 },
+  secret: { name: 'علاقة سرية', cost: 0.01, cd: 7, scandal: 0.12, ill: 0.05, kid: 0.1 },
+  paid: { name: 'بائعة هوى', cost: 0.001, cd: 3, scandal: 0.07, ill: 0.12, kid: 0.04 },
 };
 
 export function affair(s, kind = 'secret') {
@@ -227,9 +227,16 @@ export function affair(s, kind = 'secret') {
   spend(s, A.cost);
   f.affairs++;
   s.club.morale = Math.min(100, s.club.morale + 3);
+  const who = kind === 'paid' ? `بائعة هوى (${pick(['لارا', 'ميلا', 'جيسي', 'روزا', 'نانسي'])})` : pick(WOMEN);
+  nightRisks(s, who, A);
+  return true;
+}
+
+// مخاطر أي ليلة خارج الزواج (بلا تفاصيل)
+export function nightRisks(s, who, A) {
+  const f = s.family;
   const protect = f.wives.some((w) => w.bg === 'doctor') ? 0.5 : 1;
   const intel = 1 - posBonus(s, 'intel') * 0.3;
-  const who = kind === 'paid' ? `بائعة هوى (${pick(['لارا', 'ميلا', 'جيسي', 'روزا', 'نانسي'])})` : pick(WOMEN);
   let text = `ليلة سرية مع ${who}... `;
   let ok = true;
   if (chance(A.scandal * intel)) {
@@ -262,7 +269,6 @@ export function affair(s, kind = 'secret') {
     });
   }
   s.lastAction = { ok, text };
-  return true;
 }
 
 export function resolveLoveChild(s, d, i) {

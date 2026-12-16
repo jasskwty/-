@@ -7,6 +7,7 @@ import { EVENTS, resolveUefa } from './events';
 import { makeMarket, valueFor } from './data';
 import { confiscate, conscript, declareWar, resolveConquest, warAction, FORCE_OPTIONS } from './war';
 import { diploAction, houthiAction, resolveMerge, resolveCollapse, resolveGcc, resolveHelp, resolveHouthi, setAgenda } from './diplomacy';
+import { chat, resolveVisit, visit } from './contacts';
 import { affair, appoint, divorce, joinClub, marry, pamper, resolveLoveChild, socialPost, treat } from './palace';
 import { holdConcert, hostAction, startBuild } from './projects';
 
@@ -68,6 +69,7 @@ export function reducer(state, action) {
       if (m.type === 'houthi') resolveHouthi(s, m.data, action.option);
       if (m.type === 'gcc') resolveGcc(s, m.data, action.option);
       if (m.type === 'merge') resolveMerge(s, m.data, action.option);
+      if (m.type === 'visit') resolveVisit(s, m.data, action.option);
       if (m.type === 'lovechild') resolveLoveChild(s, m.data, action.option);
       checkEnd(s);
       return s;
@@ -97,6 +99,12 @@ export function reducer(state, action) {
       checkEnd(s);
       return s;
     }
+    case 'VISIT':
+      if (!visit(s, action.id)) return state;
+      return s;
+    case 'CHAT':
+      if (!chat(s, action.ctype, action.id, action.key)) return state;
+      return s;
     case 'HOUTHI':
       if (!houthiAction(s, action.kind)) return state;
       return s;

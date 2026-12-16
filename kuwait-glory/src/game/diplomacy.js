@@ -3,6 +3,7 @@ import { chance, clamp, money, pick, rand, randInt } from './util';
 import { addNews, adj, posBonus, pushModal, spend } from './helpers';
 import { scandal } from './opposition';
 import { canReach, warOf } from './war';
+import { secretaryBonus } from './contacts';
 import { makePlayer } from './data';
 
 export const GCC_MEMBERS = ['ksa', 'qatar', 'uae', 'bahrain', 'oman'];
@@ -54,7 +55,7 @@ export function annexChance(s, c, tier = 'normal') {
   const ins = (c.insurgency || 0) / 300;
   // الدول الضعيفة والصغيرة تقبل أسهل، والحاكم الموالي والمصاهرة تفتح الباب
   const weak = clamp((160 - c.defense) / 260, 0, 0.45);
-  const extra = (c.puppet ? 0.35 : 0) + (c.marriage ? 0.15 : 0) + posBonus(s, 'foreign') * 0.08;
+  const extra = (c.puppet ? 0.35 : 0) + (c.marriage ? 0.15 : 0) + posBonus(s, 'foreign') * 0.08 + secretaryBonus(s, c.id);
   if (tier === 'pressure') return clamp(0.04 + (power - 0.5) * 1.2 + rel / 400 + ins + weak * 0.6 + extra + (c.sanctionedByUs ? 0.08 : 0), 0.03, 0.92);
   const base = 0.02 + rel / 250 + (s.nation.reputation - 50) / 150 + (c.allied ? 0.15 : 0) + ins + (power - 0.5) * 0.5 + weak + extra + (s.gcc?.unified ? 0.05 : 0);
   return clamp(base + (tier === 'generous' ? 0.2 : 0), 0.03, 0.95);

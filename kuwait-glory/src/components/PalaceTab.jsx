@@ -3,6 +3,7 @@ import { Baby, Crown, Gem, Heart, HeartPulse, Megaphone, Smartphone, Sparkles, U
 import { money } from '../game/util';
 import { AFFAIRS, ADULT_AGE, MAX_WIVES, daysToPhd, stageOf, PLATFORMS, POSITIONS, POSTS, childAge, sponsorIncome, totalFollowers } from '../game/palace';
 import { Badge, Bar, Btn, ConfirmDialog, Panel } from './ui';
+import ContactsPanel, { SecretariesPanel } from './ContactsPanel';
 
 function Avatar({ name, hue = 300, size = 'size-9' }) {
   return (
@@ -164,9 +165,11 @@ export default function PalaceTab({ state, dispatch }) {
           )}
           <p className="mt-2 text-[10px] text-slate-500">الزوجة الطبيبة تقلل خطر المرض، ورئيس الاستخبارات من أبنائك يقلل خطر التسريب.</p>
         </Panel>
+        <SecretariesPanel state={state} dispatch={dispatch} />
       </div>
 
       <div className="space-y-4">
+        <ContactsPanel state={state} dispatch={dispatch} />
         <Panel title="حسابات الرئيس على التواصل" icon={Smartphone} accent="text-violet-400" right={<span className="text-[11px] text-slate-400">رعايات +{money(sponsorIncome(state))}/شهر</span>}>
           <div className="grid grid-cols-3 gap-2 text-center">
             {Object.entries(PLATFORMS).map(([k, p]) => (
