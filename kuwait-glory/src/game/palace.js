@@ -277,8 +277,8 @@ export function joinClub(s, kid) {
 
 // ===== العلاقات خارج الزواج =====
 export const AFFAIRS = {
-  secret: { name: 'علاقة سرية', cost: 0.01, cd: 7, scandal: 0.12, ill: 0.05, kid: 0.1 },
-  paid: { name: 'بائعة هوى', cost: 0.001, cd: 3, scandal: 0.07, ill: 0.12, kid: 0.04 },
+  secret: { name: 'علاقة سرية', cost: 0.01, cd: 7, scandal: 0.12, ill: 0.05, kid: 0.3 },
+  paid: { name: 'بائعة هوى', cost: 0.001, cd: 3, scandal: 0.07, ill: 0.12, kid: 0.15 },
 };
 
 export function affair(s, kind = 'secret') {

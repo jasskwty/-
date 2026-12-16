@@ -57,7 +57,7 @@ export function resolveVisit(s, d, i) {
     sec.affection = clamp(sec.affection + 15, 0, 100);
     s.family.affairs++;
     s.club.morale = Math.min(100, s.club.morale + 3);
-    nightRisks(s, `السكرتيرة ${sec.name} (${c.name})`, { scandal: 0.08, ill: 0.03, kid: 0.08 });
+    nightRisks(s, `السكرتيرة ${sec.name} (${c.name})`, { scandal: 0.08, ill: 0.03, kid: 0.25 });
   } else if (i === 1) {
     sec.affection = clamp(sec.affection + 8, 0, 100);
     if (!c.occupied) c.hostility = clamp(c.hostility - 4, 0, 100);
