@@ -52,6 +52,13 @@ export function SecretariesPanel({ state, dispatch }) {
                 زيارات {x.visits} · سهرات {x.nights}
                 {x.affection >= 80 && ' · تساعدك من الداخل (+10% اندماج)'}
               </div>
+              {state.family.wives.some((w) => w.secCid === x.cid) ? (
+                <div className="mt-1.5 rounded-md bg-pink-600/20 px-2 py-1 text-center text-[11px] font-bold text-pink-200">💍 زوجتك</div>
+              ) : (
+                <Btn size="sm" variant="warn" className="mt-1.5 w-full" disabled={x.affection < 50} title={x.affection < 50 ? 'تحتاج إعجاب 50%+' : undefined} onClick={() => dispatch({ type: 'CHAT', ctype: 'secretary', id: x.cid, key: 'propose' })}>
+                  💍 تزوجها (4,000 د.ك){x.affection < 50 ? ' · إعجاب 50%+' : ''}
+                </Btn>
+              )}
               <Btn size="sm" variant="ghost" className="mt-1.5 w-full" disabled={!!left || atWar || state.nation.treasury < visitCost} onClick={() => dispatch({ type: 'VISIT', id: x.cid })}>
                 <Plane size={13} /> {atWar ? 'حرب: الزيارة مستحيلة' : left ? `زيارة بعد ${left} يوم` : `زيارة رسمية ${money(visitCost)}`}
               </Btn>

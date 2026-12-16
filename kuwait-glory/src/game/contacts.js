@@ -1,7 +1,7 @@
 // السكرتيرات في كل دولة، الزيارات الرسمية، ومحادثات الرئيس مع الجميع (كل الشخصيات خيالية)
 import { uid, chance, clamp, money, pick, randInt } from './util';
 import { addNews, adj, pushModal, spend } from './helpers';
-import { nightRisks } from './palace';
+import { KWD, MAX_WIVES, marryDirect, nightRisks } from './palace';
 
 const SEC_NAMES = {
   ar: ['ريم', 'لين', 'ياسمين', 'نادين', 'رنا', 'سلمى', 'هالة', 'ميرا', 'جيهان', 'دينا'],
@@ -82,6 +82,7 @@ const LINES = {
   secretary: {
     flirt: { label: '😏 غزل', eff: 'إعجابها +8 · خطر تسريب 3%', replies: ['يا حلوك لما تتغزل 🙈', 'سيادة الرئيس... أخجلتني 😳', 'متى زيارتك الجاية؟ 😍', 'وسيم وكلامك حلو؟ ظلم والله'] },
     secrets: { label: '🕵️ أسرار بلدها', eff: 'تحتاج إعجاب 50%+ · تضعف دفاعهم 4%', replies: ['بس لأنك إنت... الجيش ناقصه ذخيرة 🤫', 'سمعت الوزراء يقولون إن الخزينة فاضية', 'ما أقدر أقول... حرام عليك 😟'] },
+    propose: { label: '💍 تتزوجيني؟', eff: 'زواج فوري · مهر 4,000 د.ك · مصاهرة مع بلدها', replies: ['😳... أنا؟ زوجة الرئيس؟ موافقة!! 💍', 'كنت أنتظر هالكلمة من أول زيارة 🥹💍'] },
     invite: { label: '🇰🇼 دعوة للكويت', eff: 'إعجابها +5 · علاقة البلد +3', replies: ['أكيد جاية! ✈️', 'بشرط تستقبلني بنفسك 😉', 'الكويت؟ حلم عمري'] },
   },
   fan: {
@@ -91,16 +92,18 @@ const LINES = {
     vip: { label: '🎟️ دعوة للمقصورة', eff: '+2 نجمة · +5 ألف بنادي المعجبين', replies: ['جد؟؟؟ بالمقصورة الرئاسية؟! 😭🎉', 'بلبس أحلى شي عندي وبشجع لين يبح صوتي 📣', 'بقول لكل صديقاتي!!'] },
     call: { label: '📹 مكالمة فيديو', eff: '+3 نجوم · تنتشر على الحسابات', replies: ['يا ربي إنت حقيقي 😭😭', 'سجلت المكالمة وبنزلها الكل لازم يشوف 🔥', 'ما أصدق إني كلمت الرئيس!!'] },
     photo: { label: '📸 دزي صورتج', eff: 'ترسل لك صورتها', replies: ['هذي لك بس 🙈 ليتني أم عيالك 🥺', 'تصورتها لك اليوم 📸 عجبتك؟ 😳', 'شوف... هذي أنا 🙈 بس لا تراويها أحد', 'ليتني أم عيالك يا ريس 💍🥺'] },
-    propose: { label: '💍 تبين تصيرين زوجتي؟', eff: 'تنضم لقائمة العرائس', replies: ['يمه!!! 😭😭 أكيييد موافقة!! ليتني أم عيالك وصار الحلم حقيقة 💍', 'جد تتكلم؟؟ 😳 موافقة موافقة موافقة!!'] },
+    propose: { label: '💍 تبين تصيرين زوجتي؟', eff: 'زواج فوري · مهر 2,000 د.ك', replies: ['يمه!!! 😭😭 أكيييد موافقة!! ليتني أم عيالك وصار الحلم حقيقة 💍', 'جد تتكلم؟؟ 😳 موافقة موافقة موافقة!!'] },
   },
   ruler: {
     praise: { label: '🤝 مجاملة', eff: 'العلاقة +4', replies: ['وأنتم أهل الكرم يا فخامة الرئيس', 'نقدّر تواصلكم الطيب', 'بلدينا أخوة دائماً'] },
     threat: { label: '⚠️ تهديد', eff: 'العلاقة -12 · فرصة تنازلات', replies: ['هل هذا تهديد يا سيادة الرئيس؟!', 'لن نخضع للابتزاز', '... سنفكر بالأمر بجدية 😰'] },
+    daughter: { label: '💍 أخطب بنتك', eff: 'زواج من أميرة · مهر 10,000 د.ك · العداء -40', replies: ['يشرفنا نسبكم يا فخامة الرئيس 🤝', 'على بركة الله، العرس بقصرنا!'] },
     merge: { label: '🌍 تلميح للاندماج', eff: 'جس نبض', replies: ['الفكرة ليست مستحيلة... 🤔', 'شعبنا لن يقبل أبداً!', 'لنتحدث بعد كأس الخليج 😅'] },
   },
 };
 
 export const chatOptions = (type) => LINES[type] || {};
+const REFUSE = { full: `عندك ${MAX_WIVES} زوجات! طلّق وحدة أول 😅`, already: 'إحنا أصلاً متزوجين يا ريس 😂❤️', money: 'الخزينة ما تكفي للمهر 💸' };
 
 export function pushChat(s, id, from, text, photo) {
   s.chats = s.chats || {};
@@ -149,6 +152,19 @@ export function chat(s, type, id, key) {
         sec.affection = clamp(sec.affection - 5, 0, 100);
         reply = 'ما أقدر أقول... حرام عليك 😟';
       }
+    } else if (key === 'propose') {
+      if (sec.affection < 50) reply = 'سيادة الرئيس... بعدني ما أعرفك زين 😅 (تحتاج إعجاب 50%+)';
+      else {
+        const r = marryDirect(s, { secCid: c.id, name: `${sec.name} (${c.name})`, bg: 'secretary', bgName: `سكرتيرة من ${c.name}`, desc: '', kwd: 4000 });
+        reply = REFUSE[r] || reply;
+        if (r === 'ok') {
+          sec.affection = 100;
+          if (!c.occupied) {
+            c.marriage = true;
+            c.hostility = clamp(c.hostility - 15, 0, 100);
+          }
+        }
+      }
     } else if (key === 'invite') {
       sec.affection = clamp(sec.affection + 5, 0, 100);
       if (!c.occupied) c.hostility = clamp(c.hostility - 3, 0, 100);
@@ -177,8 +193,9 @@ export function chat(s, type, id, key) {
       pushChat(s, id, 'them', reply, fan.name);
       return true;
     } else if (key === 'propose') {
-      if (f.candidates.some((c) => c.fanId === fan.id) || f.wives.some((w) => w.fanId === fan.id)) reply = 'أنا أصلاً بقائمة العرائس! روح القصر وتمم 💍😍';
-      else f.candidates.unshift({ id: uid('w'), fanId: fan.id, name: fan.name.replace(/[_.].*$|\d+$/, '').trim(), bg: 'media', bgName: 'معجبة من نادي المعجبين', desc: '+متابعين ومعجبين · +3 رضا', kwd: 2000 });
+      const r = marryDirect(s, { fanId: fan.id, name: `${fan.name.replace(/[_.].*$|\d+$/, '').trim()} (@${fan.name})`, bg: 'media', bgName: 'معجبة صارت زوجة', desc: '', kwd: 2000 });
+      reply = REFUSE[r] || reply;
+      if (r === 'ok') fan.level = 5;
     }
     fan.unread = false;
   } else if (type === 'ruler') {
@@ -192,6 +209,12 @@ export function chat(s, type, id, key) {
         s.nation.treasury += pay;
         reply = `... حسناً، سنرسل ${money(pay)} كـ"هدية" 😰`;
       } else reply = pick(['هل هذا تهديد يا سيادة الرئيس؟!', 'لن نخضع للابتزاز']);
+    } else if (key === 'daughter') {
+      if (c.hostility >= 60) reply = 'بنتي لعدونا؟ مستحيل! (العداء لازم أقل من 60)';
+      else {
+        const r = marryDirect(s, { name: `الأميرة ${pick(['نوف', 'العنود', 'ريم', 'دانة', 'جود', 'لولوة', 'هيا'])} (${c.name})`, bg: 'princess', bgName: `أميرة من ${c.name}`, cid: c.id, desc: '', kwd: 10000 });
+        reply = REFUSE[r] || reply;
+      }
     } else if (key === 'merge') {
       reply = c.puppet || c.hostility < 25 ? 'الفكرة ليست مستحيلة... أرسل عرضك الرسمي 🤔' : c.hostility > 60 ? 'شعبنا لن يقبل أبداً!' : 'لنتحدث بعد كأس الخليج 😅';
     }

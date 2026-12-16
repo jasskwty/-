@@ -687,3 +687,23 @@ export function kidMarry(s, kid, kind, oid) {
   adj(s, 'popularity', 2);
   return true;
 }
+
+// زواج مباشر من أي بنت باللعبة (معجبة، سكرتيرة، بنت حاكم...)
+export function marryDirect(s, cand) {
+  const f = s.family;
+  if (f.wives.length >= MAX_WIVES) return 'full';
+  if (f.wives.some((w) => (cand.fanId && w.fanId === cand.fanId) || (cand.secCid && w.secCid === cand.secCid))) return 'already';
+  if (s.nation.treasury < dowryOf(cand)) return 'money';
+  const c = { id: uid('w'), ...cand };
+  f.candidates.unshift(c);
+  if (!marry(s, c.id)) {
+    f.candidates = f.candidates.filter((x) => x.id !== c.id);
+    return 'money';
+  }
+  const w = f.wives.find((x) => x.id === c.id);
+  if (w) {
+    w.fanId = cand.fanId || null;
+    w.secCid = cand.secCid || null;
+  }
+  return 'ok';
+}

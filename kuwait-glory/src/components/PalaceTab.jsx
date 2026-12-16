@@ -324,6 +324,13 @@ export default function PalaceTab({ state, dispatch }) {
                 >
                   💬 {fan.unread ? 'رسالة!' : 'كلّمها'}
                 </Btn>
+                {f.wives.some((w) => w.fanId === fan.id) ? (
+                  <span className="text-[10px] font-bold text-pink-300">💍 زوجتك</span>
+                ) : (
+                  <Btn size="sm" variant="warn" className="w-full !px-1" disabled={f.wives.length >= MAX_WIVES} onClick={() => dispatch({ type: 'CHAT', ctype: 'fan', id: fan.id, key: 'propose' })}>
+                    💍 تزوجها
+                  </Btn>
+                )}
               </div>
             ))}
           </div>
