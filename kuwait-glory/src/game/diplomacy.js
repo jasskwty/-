@@ -40,10 +40,23 @@ export const giftCost = (c) => Math.round(15 + c.defense * 0.12);
 export const allianceCost = (c) => Math.round(30 + c.defense * 0.25);
 export const fundCost = (c) => Math.round(8 + c.defense * 0.04);
 export const inciteCost = (c) => Math.round(30 + c.defense * 0.12);
-export const annexCost = (c) => Math.round(c.loot * 0.55);
-export function annexChance(s, c) {
-  return clamp(0.35 + (s.nation.reputation - 50) / 120 + (20 - c.hostility) / 60 + (c.insurgency || 0) / 300, 0.05, 0.85);
+// عروض الاندماج: أي دولة في العالم ممكن تندمج معنا
+export const MERGE_OFFERS = {
+  normal: { label: 'عرض اندماج', icon: '🤝', cost: (c) => Math.round(30 + c.loot * 0.35) },
+  generous: { label: 'عرض سخي', icon: '💰', cost: (c) => Math.round(60 + c.loot * 0.8) },
+  pressure: { label: 'اندماج بالضغط', icon: '🪖', cost: () => 30 },
+};
+export const annexCost = (c, tier = 'normal') => MERGE_OFFERS[tier].cost(c);
+export function annexChance(s, c, tier = 'normal') {
+  const rel = 100 - c.hostility;
+  const mil = s.nation.military;
+  const power = mil / (mil + c.defense);
+  const ins = (c.insurgency || 0) / 300;
+  if (tier === 'pressure') return clamp(0.04 + (power - 0.5) * 1.2 + rel / 400 + ins + (c.sanctionedByUs ? 0.08 : 0), 0.03, 0.85);
+  const base = 0.02 + rel / 250 + (s.nation.reputation - 50) / 150 + (c.allied ? 0.15 : 0) + ins + (power - 0.5) * 0.5 + (s.gcc?.unified ? 0.05 : 0);
+  return clamp(base + (tier === 'generous' ? 0.2 : 0), 0.03, 0.9);
 }
+export const integrateCost = (c) => Math.round(20 + c.loot * 0.25);
 
 const cdOk = (s, c, k) => !c.cd?.[k] || s.day >= c.cd[k];
 const setCd = (s, c, k, days) => {
@@ -60,10 +73,20 @@ function exposeFunding(s, c) {
   scandal(s, `تمويل جماعات مسلحة في ${c.name}`);
 }
 
-export function diploAction(s, cid, kind) {
+export function diploAction(s, cid, kind, tierOf) {
   const c = s.countries.find((x) => x.id === cid);
-  if (!c || c.occupied) return false;
   const n = s.nation;
+  if (c && kind === 'integrate') {
+    if (!c.occupied || c.annexed || c.unrest > 45 || n.treasury < integrateCost(c)) return false;
+    spend(s, integrateCost(c));
+    c.annexed = true;
+    c.unrest = Math.max(0, c.unrest - 20);
+    adj(s, 'reputation', 2);
+    adj(s, 'popularity', 2);
+    addNews(s, `🇰🇼 دمج رسمي: ${c.name} تصبح جزءاً من الدولة بحقوق مواطنة كاملة`, 'politics');
+    return true;
+  }
+  if (!c || c.occupied) return false;
   const atWar = !!warOf(s, cid);
   switch (kind) {
     case 'gift': {
@@ -122,16 +145,24 @@ export function diploAction(s, cid, kind) {
       return true;
     }
     case 'annex': {
-      if (atWar || !c.allied || c.hostility > 20 || !cdOk(s, c, 'annex')) return false;
-      const cost = annexCost(c);
+      const tier = MERGE_OFFERS[tierOf] ? tierOf : 'normal';
+      if (atWar || !cdOk(s, c, 'annex')) return false;
+      const cost = annexCost(c, tier);
       if (n.treasury < cost) return false;
       spend(s, cost);
-      setCd(s, c, 'annex', 120);
-      if (chance(annexChance(s, c))) {
-        annexPeacefully(s, c, 'استفتاء شعبي');
+      setCd(s, c, 'annex', 90);
+      if (chance(annexChance(s, c, tier))) {
+        annexPeacefully(s, c, tier === 'pressure' ? 'اتفاقية اندماج تحت الضغط' : 'استفتاء شعبي');
+        if (tier === 'pressure') {
+          c.unrest = 30;
+          adj(s, 'reputation', -6);
+        }
       } else {
-        c.hostility = clamp(c.hostility + 18, 0, 100);
-        addNews(s, `🗳️ شعب ${c.name} يرفض الانضمام للكويت في الاستفتاء`, 'politics');
+        c.hostility = clamp(c.hostility + (tier === 'pressure' ? 25 : tier === 'generous' ? 5 : 10), 0, 100);
+        if (tier === 'generous') s.nation.treasury += Math.round(cost / 2);
+        if (tier === 'pressure') adj(s, 'reputation', -4);
+        addNews(s, `🗳️ ${c.name} ترفض الاندماج مع الكويت${tier === 'pressure' ? ' وتندد بالتهديد' : ''}`, 'politics');
+        s.lastAction = { ok: false, text: `${c.name} رفضت الاندماج` };
       }
       return true;
     }
@@ -154,6 +185,7 @@ export function annexPeacefully(s, c, how) {
   adj(s, 'electricity', c.power);
   adj(s, 'popularity', 4);
   addNews(s, `🇰🇼 ${c.name} تنضم رسمياً للدولة الكويتية عبر ${how}!`, 'politics');
+  s.lastAction = { ok: true, text: `${c.name} اندمجت معنا!` };
 }
 
 // ===== شهرياً: العقوبات والجماعات وطلبات المساعدة =====

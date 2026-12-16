@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Ban, Crosshair, Earth, Flame, Gift, Handshake, Landmark, Plane, Radio, Rocket, Shield, Swords, Truck, Users, Vote } from 'lucide-react';
 import { money } from '../game/util';
 import { BATTLE_EVERY, FORCE_OPTIONS, KUWAIT_POS, MIN_WAR_LOYALTY, battleOdds, canReach, declareCost, dist, enemyField, previewOdds, warOf } from '../game/war';
-import { GCC_AGENDAS, UNION_NAME, allianceCost, annexChance, annexCost, cdLeft, fundCost, gccActive, gccAvg, giftCost, groupName, inciteCost } from '../game/diplomacy';
+import { GCC_AGENDAS, MERGE_OFFERS, UNION_NAME, allianceCost, annexChance, annexCost, integrateCost, cdLeft, fundCost, gccActive, gccAvg, giftCost, groupName, inciteCost } from '../game/diplomacy';
 import { Badge, Bar, Btn, ConfirmDialog, Panel } from './ui';
 
 // مضلعات تقريبية للقارات (خط طول، خط عرض)
@@ -230,6 +230,11 @@ function CountryDetail({ state, c, dispatch, ask }) {
             <Btn size="sm" disabled={n.treasury < 60} onClick={() => dispatch({ type: 'SUPPRESS', id: c.id })}>
               <Flame size={14} /> تهدئة ({money(60)})
             </Btn>
+            {!c.annexed && (
+              <Btn size="sm" variant="gold" disabled={c.unrest > 45 || n.treasury < integrateCost(c)} title={c.unrest > 45 ? 'خفّض الاضطراب تحت 45% أولاً' : undefined} onClick={() => ask({ title: `🇰🇼 دمج ${c.name} رسمياً؟`, text: `التكلفة ${money(integrateCost(c))}.\nتصبح جزءاً من الدولة: اضطراب -20 ويزيد ببطء شديد، لا تثير المعارضة ولا تحالفات التحرير. +2 سمعة، +2 رضا.`, yes: 'ادمجها', variant: 'blue', onYes: () => dispatch({ type: 'DIPLO', id: c.id, kind: 'integrate' }) })}>
+                <Vote size={14} /> دمج رسمي {c.unrest > 45 ? '(اضطراب ≤45%)' : money(integrateCost(c))}
+              </Btn>
+            )}
             <Btn size="sm" onClick={() => ask({ title: `الانسحاب من ${c.name}؟`, text: 'نخسر البلد بالكامل. +7 سمعة، -5 ولاء.', yes: 'انسحاب', variant: 'blue', onYes: () => dispatch({ type: 'WITHDRAW', id: c.id }) })}>
               انسحاب
             </Btn>
@@ -299,15 +304,46 @@ function CountryDetail({ state, c, dispatch, ask }) {
             <Btn size="sm" disabled={c.allied || incCd > 0 || n.treasury < inciteCost(c)} onClick={() => go('incite')}>
               <Flame size={14} /> {incCd ? `انتفاضة (${incCd} يوم)` : `إشعال انتفاضة ${money(inciteCost(c))}`}
             </Btn>
-            <Btn
-              size="sm"
-              variant="gold"
-              disabled={!c.allied || c.hostility > 20 || annCd > 0 || n.treasury < annexCost(c)}
-              title="للحلفاء فقط بعلاقة 80% فأكثر"
-              onClick={() => ask({ title: `🗳️ استفتاء لضم ${c.name}؟`, text: `التكلفة ${money(annexCost(c))} (حملات واستثمارات).\nفرصة الموافقة ${Math.round(annexChance(state, c) * 100)}%.\nالنجاح: البلد يصبح جزءاً من الدولة بلا اضطراب ولا تمرد.`, yes: 'نظّم الاستفتاء', variant: 'blue', onYes: () => go('annex') })}
-            >
-              <Vote size={14} /> {annCd ? `ضم (${annCd} يوم)` : `ضم سلمي ${money(annexCost(c))}`}
-            </Btn>
+          </div>
+          <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-2.5">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-xs font-black text-amber-200">
+              <span>
+                <Vote size={14} className="inline" /> دمج {c.name} مع الكويت
+              </span>
+              {annCd > 0 && <span className="text-slate-300">محاولة جديدة بعد {annCd} يوم</span>}
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {Object.entries(MERGE_OFFERS).map(([t, o]) => {
+                const cost = annexCost(c, t);
+                const p = annexChance(state, c, t);
+                return (
+                  <Btn
+                    key={t}
+                    size="sm"
+                    variant={t === 'pressure' ? 'danger' : 'gold'}
+                    className="flex-col !gap-0"
+                    disabled={annCd > 0 || n.treasury < cost}
+                    onClick={() =>
+                      ask({
+                        title: `${o.icon} ${o.label}: ${c.name}`,
+                        text: `التكلفة ${money(cost)} · فرصة القبول ${Math.round(p * 100)}%\n\n${t === 'pressure' ? 'تهديد عسكري: تعتمد على قوة جيشك مقابل دفاعهم. النجاح: -6 سمعة واضطراب 30%. الفشل: عداء +25.' : t === 'generous' ? 'استثمارات ضخمة وامتيازات لشعبهم. إذا رفضوا يرجع لك نصف المبلغ.' : 'استفتاء شعبي. العلاقة الجيدة والتحالف والسمعة ترفع الفرصة.'}\n\nعند النجاح: البلد كله يصبح جزءاً من الدولة: نفطه وكهرباؤه وثروته، بلا حرب.`,
+                        yes: 'قدّم العرض',
+                        variant: t === 'pressure' ? 'danger' : 'blue',
+                        onYes: () => dispatch({ type: 'DIPLO', id: c.id, kind: 'annex', tier: t }),
+                      })
+                    }
+                  >
+                    <span>
+                      {o.icon} {o.label}
+                    </span>
+                    <span className="num text-[10px] opacity-80">
+                      {money(cost)} · {Math.round(p * 100)}%
+                    </span>
+                  </Btn>
+                );
+              })}
+            </div>
+            <p className="mt-1.5 text-[10px] leading-4 text-slate-400">ارفع الفرصة بالهدايا والتحالف والسمعة، أو أضعفهم بالعقوبات والانتفاضات قبل الضغط.</p>
           </div>
         </>
       )}

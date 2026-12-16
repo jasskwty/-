@@ -83,7 +83,7 @@ export function reducer(state, action) {
       return s;
     }
     case 'DIPLO': {
-      if (!diploAction(s, action.id, action.kind)) return state;
+      if (!diploAction(s, action.id, action.kind, action.tier)) return state;
       checkEnd(s);
       return s;
     }
