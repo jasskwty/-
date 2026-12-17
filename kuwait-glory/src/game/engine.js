@@ -10,6 +10,8 @@ import { monthlyThreats, monthlyWars, processWars } from './war';
 import { makeGcc, makeHouthis, monthlyDiplomacy, weeklyGcc } from './diplomacy';
 import { makeSecretaries } from './contacts';
 import { monthlyDirector } from './director';
+import { dailyCity, makeCity, monthlyCity } from './city';
+import { monthlyEvents2, rearmArcs } from './events2';
 import { pickXI } from './match';
 import { dailyPalace, seedFans, graduateDaily, makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
 import { HOST_BONUS, makeHosting, makeProjects, monthlyProjects, processBuilds, projectsIncome } from './projects';
@@ -72,6 +74,7 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
   setupYear(s, 1);
   refreshCandidates(s);
   s.secretaries = makeSecretaries(s.countries);
+  s.city = makeCity();
   seedFans(s);
   s.chats = {};
   addNews(s, `الرئيس ${presidentName} يتولى تدريب ${clubName} ويعلن: "سنحكم العالم بالكرة قبل أن ينضب النفط"`, 'politics');
@@ -260,6 +263,7 @@ export function advanceDay(s) {
     s.family.children.forEach((k) => graduateDaily(s, k));
     dailyPalace(s);
   }
+  dailyCity(s);
   if (s.day % 30 === 0) monthly(s);
   if (s.status !== 'playing') return;
   Object.values(s.comps).forEach((c) => processCompDay(s, c, doy));
@@ -749,6 +753,10 @@ function monthly(s) {
     s.flags.uefaRetryMonth = null;
     pushModal(s, buildUefaModal(s));
   }
+  // طبقة المدينة والقصص الإضافية
+  monthlyCity(s);
+  rearmArcs(s);
+  monthlyEvents2(s);
   // حدث عشوائي
   const ev = rollRandomEvent(s);
   if (ev) pushModal(s, ev);
@@ -801,6 +809,7 @@ export function migrate(s) {
   if (!m.social) m.social = makeSocial();
   if (!m.secretaries) m.secretaries = makeSecretaries(m.countries);
   if (!m.chats) m.chats = {};
+  if (!m.city) m.city = makeCity();
   if (m.social && !m.social.fans.length) seedFans(m);
   if (m.ownerMode === undefined) {
     m.ownerMode = true;

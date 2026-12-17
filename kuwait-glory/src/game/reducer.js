@@ -4,6 +4,8 @@ import { addNews, adj, spend } from './helpers';
 import { advanceDay, applyUserResult, autoClubMatches, checkUefa, createGame, endGame, migrate, transferTerms } from './engine';
 import { buildRefusalModal, naturalizeChance, oppositionAction, resolveCoalition, resolveRefusal } from './opposition';
 import { EVENTS, resolveUefa } from './events';
+import { resolveEvent2 } from './events2';
+import { cityBuild, netAction, promoteProspect, youthInvest } from './city';
 import { makeMarket, valueFor } from './data';
 import { confiscate, conscript, declareWar, resolveConquest, resolveInvasion, warAction, FORCE_OPTIONS } from './war';
 import { diploAction, houthiAction, resolveMerge, resolveCollapse, resolveGcc, resolveHelp, resolveHouthi, setAgenda } from './diplomacy';
@@ -67,6 +69,7 @@ export function reducer(state, action) {
       if (m.type === 'coalition') resolveCoalition(s, m.data, action.option);
       if (m.type === 'conquest') resolveConquest(s, m.data, action.option);
       if (m.type === 'invasion') resolveInvasion(s, m.data, action.option);
+      if (m.type === 'x') resolveEvent2(s, m.data, action.option, m);
       if (m.type === 'help') resolveHelp(s, m.data, action.option);
       if (m.type === 'collapse') resolveCollapse(s, m.data, action.option);
       if (m.type === 'houthi') resolveHouthi(s, m.data, action.option);
@@ -108,6 +111,13 @@ export function reducer(state, action) {
     case 'CHAT':
       if (!chat(s, action.ctype, action.id, action.key)) return state;
       return s;
+    case 'CITY': {
+      const a = action;
+      const ok = { build: () => cityBuild(s, a.id), net: () => netAction(s, a.op, a.id), youth: () => youthInvest(s, a.id), promote: () => promoteProspect(s, a.id, a.to) }[a.kind]?.();
+      if (!ok) return state;
+      checkEnd(s);
+      return s;
+    }
     case 'AUTO_NATIONAL':
       s.autoNational = !s.autoNational;
       if (s.autoNational) autoClubMatches(s);
