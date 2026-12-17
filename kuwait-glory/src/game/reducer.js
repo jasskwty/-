@@ -5,6 +5,7 @@ import { advanceDay, applyUserResult, autoClubMatches, checkUefa, createGame, en
 import { buildRefusalModal, naturalizeChance, oppositionAction, resolveCoalition, resolveRefusal } from './opposition';
 import { EVENTS, resolveUefa } from './events';
 import { resolveEvent2 } from './events2';
+import { parlAction, resolveGov, setSystem, setVassal, toggleLaw } from './gov';
 import { cityBuild, netAction, promoteProspect, youthInvest } from './city';
 import { makeMarket, valueFor } from './data';
 import { confiscate, conscript, declareWar, resolveConquest, resolveInvasion, warAction, FORCE_OPTIONS } from './war';
@@ -70,6 +71,7 @@ export function reducer(state, action) {
       if (m.type === 'conquest') resolveConquest(s, m.data, action.option);
       if (m.type === 'invasion') resolveInvasion(s, m.data, action.option);
       if (m.type === 'x') resolveEvent2(s, m.data, action.option, m);
+      if (m.type === 'gov') resolveGov(s, m.data, action.option);
       if (m.type === 'help') resolveHelp(s, m.data, action.option);
       if (m.type === 'collapse') resolveCollapse(s, m.data, action.option);
       if (m.type === 'houthi') resolveHouthi(s, m.data, action.option);
@@ -114,6 +116,13 @@ export function reducer(state, action) {
     case 'CITY': {
       const a = action;
       const ok = { build: () => cityBuild(s, a.id), net: () => netAction(s, a.op, a.id), youth: () => youthInvest(s, a.id), promote: () => promoteProspect(s, a.id, a.to) }[a.kind]?.();
+      if (!ok) return state;
+      checkEnd(s);
+      return s;
+    }
+    case 'GOV': {
+      const a = action;
+      const ok = { system: () => setSystem(s, a.id), law: () => toggleLaw(s, a.id), parl: () => parlAction(s, a.id), vassal: () => setVassal(s, a.cid, a.id) }[a.kind]?.();
       if (!ok) return state;
       checkEnd(s);
       return s;

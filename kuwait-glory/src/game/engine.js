@@ -12,6 +12,7 @@ import { makeSecretaries } from './contacts';
 import { monthlyDirector } from './director';
 import { dailyCity, makeCity, monthlyCity } from './city';
 import { monthlyEvents2, rearmArcs } from './events2';
+import { makeGov, monthlyGov } from './gov';
 import { pickXI } from './match';
 import { dailyPalace, seedFans, graduateDaily, makeFamily, makeSocial, monthlyPalace, refreshCandidates, sponsorIncome } from './palace';
 import { HOST_BONUS, makeHosting, makeProjects, monthlyProjects, processBuilds, projectsIncome } from './projects';
@@ -75,6 +76,7 @@ export function createGame({ presidentName = 'جاسم', clubName = 'نادي ا
   refreshCandidates(s);
   s.secretaries = makeSecretaries(s.countries);
   s.city = makeCity();
+  s.gov = makeGov();
   seedFans(s);
   s.chats = {};
   addNews(s, `الرئيس ${presidentName} يتولى تدريب ${clubName} ويعلن: "سنحكم العالم بالكرة قبل أن ينضب النفط"`, 'politics');
@@ -755,6 +757,7 @@ function monthly(s) {
   }
   // طبقة المدينة والقصص الإضافية
   monthlyCity(s);
+  monthlyGov(s);
   rearmArcs(s);
   monthlyEvents2(s);
   // حدث عشوائي
@@ -810,6 +813,7 @@ export function migrate(s) {
   if (!m.secretaries) m.secretaries = makeSecretaries(m.countries);
   if (!m.chats) m.chats = {};
   if (!m.city) m.city = makeCity();
+  if (!m.gov) m.gov = makeGov();
   if (m.social && !m.social.fans.length) seedFans(m);
   if (m.ownerMode === undefined) {
     m.ownerMode = true;

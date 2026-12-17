@@ -100,6 +100,7 @@ export function monthlyOpposition(s) {
 
 // ====== رفض التجنيس ======
 export function naturalizeChance(s, p) {
+  if (s.gov?.laws?.dualcit) return 0.97;
   return clamp(0.97 - Math.max(0, p.rating - 68) * 0.018 + (s.nation.reputation - 50) / 200 + s.club.prestige / 250 + s.fear / 150 + (s.gcc?.unified ? 0.06 : 0), 0.25, 0.97);
 }
 

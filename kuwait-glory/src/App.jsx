@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { BookOpen, Building, Building2, Castle, Earth, Flag, Landmark, Trophy } from 'lucide-react';
+import { BookOpen, Building, Crown, Building2, Castle, Earth, Flag, Landmark, Trophy } from 'lucide-react';
 import { reducer } from './game/reducer';
 import { readSave, writeSave, SAVE_KEYS } from './game/storage';
 import { SAVE_VERSION } from './game/engine';
@@ -15,6 +15,7 @@ import NationalTab from './components/NationalTab';
 import CompetitionsTab from './components/CompetitionsTab';
 import GuideTab from './components/GuideTab';
 import CityTab from './components/CityTab';
+import GovTab from './components/GovTab';
 import MatchModal from './components/MatchModal';
 import DecisionModal from './components/DecisionModal';
 import EndScreen from './components/EndScreen';
@@ -30,6 +31,7 @@ const TABS = [
   { id: 'national', label: 'المنتخب الوطني', icon: Flag },
   { id: 'comps', label: 'البطولات والمباريات', icon: Trophy },
   { id: 'city', label: 'المدينة والظل', icon: Building },
+  { id: 'gov', label: 'الحكم والدستور', icon: Crown },
   { id: 'guide', label: 'دليل اللعبة', icon: BookOpen },
 ];
 
@@ -117,6 +119,7 @@ export default function App() {
           {tab === 'national' && <NationalTab state={state} dispatch={dispatch} />}
           {tab === 'comps' && <CompetitionsTab state={state} />}
           {tab === 'city' && <CityTab state={state} dispatch={dispatch} />}
+          {tab === 'gov' && <GovTab state={state} dispatch={dispatch} />}
           {tab === 'guide' && <GuideTab />}
         </div>
       </main>
