@@ -12,7 +12,7 @@ function Intro({ state, onClose }) {
       <p>الخطة السرية: أنت <b className="text-emerald-300">مالك وممول {state.club.name}</b> (المدرب والمدير الرياضي يديرونه)، ومدرب منتخب الكويت. المجد الكروي العالمي سيجلب الاستثمارات والسياحة للأبد.</p>
       <div className="grid gap-2 md:grid-cols-2">
         <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3">
-          <div className="mb-1 font-black text-emerald-300">🏆 شروط النصر (قبل نهاية 2034)</div>
+          <div className="mb-1 font-black text-emerald-300">🏆 المجد الكامل (واللعبة تكمل بعده)</div>
           <ul className="list-inside list-disc text-xs leading-6">
             <li>الفوز بدوري أبطال أوروبا مع النادي</li>
             <li>الفوز بكأس العالم مع المنتخب</li>
