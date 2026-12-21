@@ -325,3 +325,16 @@ html { scroll-behavior: smooth; }
 .plan-cta:active { transform: scale(.97); }
 @keyframes floaty { 50% { translate: 0 -5px; } }
 @media (prefers-reduced-motion: reduce) { .plan-cta { animation: none; } }
+
+/* إعلان قروب الفاينل */
+.ad-open { overflow: hidden; }
+.ad { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(42, 23, 71, .6); backdrop-filter: blur(4px); animation: adIn .3s ease; }
+.ad-box { position: relative; width: min(420px, 100%); padding: 34px 22px 26px; border-radius: 26px; text-align: center; color: #fff; background: var(--purple); border: 3px solid var(--salmon); box-shadow: 0 24px 60px rgba(0,0,0,.35); animation: adPop .45s cubic-bezier(.2,1.4,.4,1); }
+.ad-box h2 { font-family: var(--title); font-size: 1.9rem; margin: 4px 0 8px; color: var(--salmon-2); }
+.ad-box p { margin: 0 0 16px; font-weight: 700; }
+.ad-box .btn { display: inline-block; animation: pulse 2.2s ease-in-out infinite; }
+.ad-skip, .ad-count { position: absolute; top: 12px; left: 12px; border: 0; border-radius: 999px; font: inherit; font-weight: 800; font-size: .85rem; padding: 6px 12px; background: rgba(255,255,255,.15); color: #fff; }
+.ad-skip { cursor: pointer; animation: adIn .3s ease; }
+.ad-out { animation: adIn .3s ease reverse forwards; }
+@keyframes adIn { from { opacity: 0; } }
+@keyframes adPop { from { opacity: 0; transform: scale(.85) translateY(20px); } }
