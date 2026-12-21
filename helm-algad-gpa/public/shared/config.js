@@ -4,9 +4,10 @@
 
 export const LINKS = {
   group10: 'https://chat.whatsapp.com/L0zRqg9OikLKBxJuSug43D',
-  group11: 'https://chat.whatsapp.com/HqCvVpWPVLo8KlxOCQXlQt',
-  group12: 'https://chat.whatsapp.com/FQCiJxot5U9HxINhjgpmJS', // علمي وأدبي
-  qudurat: 'https://chat.whatsapp.com/KkZxPOnRIPYD4yo3EZySzg',
+  group11: 'https://chat.whatsapp.com/GTcKndC3CZeEg5l43JwhEc',
+  group12: 'https://chat.whatsapp.com/FIDhvcQZpDS5RdXLUPjuhD',
+  group12a: 'https://chat.whatsapp.com/GUyPNF0ddNBAcSqyWrHaHk', // الثاني عشر أدبي
+  qudurat: 'https://chat.whatsapp.com/DpDwCJUN1edDo09YSpET6o',
   channel: 'https://whatsapp.com/channel/0029Vb94Rnb8fewtDaCu692R',
   // المرحلة المتوسطة
   midGroup6: 'https://chat.whatsapp.com/I3HAsCUWngq9DHao6SoPLD',
