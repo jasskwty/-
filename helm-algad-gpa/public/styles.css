@@ -318,3 +318,10 @@ main { position: relative; z-index: 1; width: min(1100px, 100%); margin: 0 auto;
 .why-note { text-align: center; font-weight: 800; color: var(--salmon); margin: 14px 0 0; }
 .motivate { text-align: center; font-weight: 800; color: var(--purple); margin: 18px 0 0; font-size: 1.05rem; }
 html { scroll-behavior: smooth; }
+
+.plan-cta { display: grid; gap: 4px; max-width: 460px; margin: 16px auto 0; padding: 14px 18px; border-radius: 20px; background: var(--purple); color: #fff; text-decoration: none; box-shadow: 0 10px 26px rgba(53,24,95,.25); transition: transform .2s; animation: floaty 3s ease-in-out infinite; }
+.plan-cta b { font-size: 1.1rem; }
+.plan-cta small { color: var(--salmon-2); font-weight: 700; }
+.plan-cta:active { transform: scale(.97); }
+@keyframes floaty { 50% { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) { .plan-cta { animation: none; } }
