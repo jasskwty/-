@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin-panel/
+Disallow: /owner/
+
+Sitemap: https://helmalgad.vercel.app/sitemap.xml
