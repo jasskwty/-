@@ -66,13 +66,16 @@ export async function trackHandler(req, res, kind) {
   try { body = await readJson(req); } catch { return json(res, 400, { ok: false }); }
   if (!validVisitor(body.visitor)) return json(res, 400, { ok: false });
 
+  // الأحداث اللي انحفظت بجهاز الطالب وقت ما كانت القاعدة واقفة تنرسل بوقتها الأصلي (آخر 40 يوم بس)
+  const now = Date.now();
+  const ts = Number.isFinite(body.ts) && body.ts <= now && body.ts > now - 40 * 86400_000 ? Math.floor(body.ts) : now;
   try {
     await db.ready();
     if (kind === 'visit') {
-      await db.recordVisit(body.visitor, Date.now(), deviceType(req.headers['user-agent']));
+      await db.recordVisit(body.visitor, ts, deviceType(req.headers['user-agent']));
     } else if (kind === 'click') {
       if (!Object.hasOwn(db.CLICK_LABELS, body.target)) return json(res, 400, { ok: false });
-      await db.recordClick(body.visitor, body.target);
+      await db.recordClick(body.visitor, body.target, ts);
     } else if (kind === 'calc') {
       const { track, study, scores } = body;
       if (!Object.hasOwn(TRACKS, track) || !['morning', 'evening'].includes(study) || typeof scores !== 'object' || !scores) {
@@ -90,7 +93,7 @@ export async function trackHandler(req, res, kind) {
       await db.recordCalc(body.visitor, {
         track, study, percent: r.percent, gpa: r.gpa, letter: r.letter,
         scores: subjects.map((s) => ({ key: s.key, name: s.name, score: clean[s.key] })),
-      });
+      }, ts);
     } else {
       return json(res, 404, { ok: false });
     }
