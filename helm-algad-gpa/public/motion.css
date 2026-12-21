@@ -1,0 +1,89 @@
+/* ================= حركات إضافية (نفس ألوان الموقع) ================= */
+
+/* خلفية ناعمة تتحرك */
+.aura { position: fixed; z-index: 0; border-radius: 50%; filter: blur(70px); pointer-events: none; opacity: .35; will-change: transform; }
+.aura.a1 { width: 420px; height: 420px; background: var(--violet); top: -120px; left: -140px; animation: auraA 22s ease-in-out infinite; opacity: .18; }
+.aura.a2 { width: 380px; height: 380px; background: var(--salmon-2); bottom: -140px; right: -120px; animation: auraB 26s ease-in-out infinite; opacity: .28; }
+.aura.a3 { width: 300px; height: 300px; background: var(--purple-2); top: 45%; left: 55%; animation: auraC 30s ease-in-out infinite; opacity: .10; }
+@keyframes auraA { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(120px, 160px) scale(1.2); } }
+@keyframes auraB { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-140px, -120px) scale(1.15); } }
+@keyframes auraC { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 33% { transform: translate(-80%, -20%) scale(1.25); } 66% { transform: translate(-20%, -70%) scale(.9); } }
+
+/* شريط التقدم فوق */
+.scroll-bar { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 80; transform-origin: right; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--salmon), var(--violet)); border-radius: 0 0 4px 4px; pointer-events: none; }
+
+/* الهيرو */
+.hero h1 { animation: blurIn 1s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes blurIn { from { opacity: 0; filter: blur(14px); transform: translateY(18px) scale(.96); } to { opacity: 1; filter: none; transform: none; } }
+.accent { position: relative; }
+.accent::after { content: ''; position: absolute; right: 0; left: 0; bottom: .08em; height: .14em; border-radius: 99px; background: var(--salmon-2);
+  opacity: .55; transform: scaleX(0); transform-origin: right; animation: drawLine .8s 1s cubic-bezier(.6, 0, .2, 1) forwards; z-index: -1; }
+@keyframes drawLine { to { transform: scaleX(1); } }
+.brand { background: linear-gradient(90deg, var(--purple-2) 0%, var(--purple-2) 40%, var(--salmon) 50%, var(--purple-2) 60%, var(--purple-2) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: textShine 4s linear infinite; }
+@keyframes textShine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.spark { position: absolute; pointer-events: none; color: var(--violet); font-size: var(--s, 14px); opacity: 0; animation: sparkFloat var(--t, 6s) var(--dl, 0s) ease-in-out infinite; }
+.spark.s2 { color: var(--salmon); }
+@keyframes sparkFloat { 0% { opacity: 0; transform: translateY(20px) rotate(0) scale(.6); } 20%, 70% { opacity: .8; }
+  100% { opacity: 0; transform: translateY(-70px) rotate(180deg) scale(1.1); } }
+
+/* ظهور الأقسام بنعومة أكثر */
+.reveal { filter: blur(6px); transform: translateY(36px) scale(.98);
+  transition: opacity .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s), transform .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s), filter .8s ease var(--d, 0s); }
+.reveal.in { filter: none; }
+
+/* ضوء يتبع الماوس على الكروت */
+.card:not(.result), .group { position: relative; }
+.card::before, .group::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(106, 63, 181, .09), transparent 70%); }
+.card:hover::before, .group:hover::before { opacity: 1; }
+
+/* زر الاختيار ينزلق بين الخيارات */
+.seg.has-ind { position: relative; }
+.seg.has-ind button { position: relative; z-index: 1; transition: color .3s; }
+.seg.has-ind button[aria-checked="true"] { background: transparent; box-shadow: none; }
+.seg-ind { position: absolute; z-index: 0; border-radius: 999px; background: var(--purple); box-shadow: 0 4px 14px rgba(53, 24, 95, .3);
+  transition: left .45s cubic-bezier(.3, 1.35, .45, 1), top .45s cubic-bezier(.3, 1.35, .45, 1), width .45s cubic-bezier(.3, 1.35, .45, 1), height .45s cubic-bezier(.3, 1.35, .45, 1); }
+.seg-ind.no-anim { transition: none; }
+
+/* موجة الضغطة */
+.btn, .seg button, .link-btn { overflow: hidden; }
+.seg button { position: relative; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); background: currentColor; opacity: .25; animation: ripple .6s ease-out forwards; }
+@keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
+
+/* الأزرار تنضغط */
+.btn, .seg button, .group, .channel { -webkit-tap-highlight-color: transparent; }
+.btn:active:not(:disabled), .seg button:active { scale: .96; }
+.btn, .seg button { transition: scale .15s ease, translate .25s cubic-bezier(.3, 1.5, .5, 1); }
+
+/* خانات الدرجات */
+.subject input:focus { animation: focusGlow .6s ease; }
+@keyframes focusGlow { 0% { box-shadow: 0 0 0 0 rgba(106, 63, 181, .45); } 100% { box-shadow: 0 0 0 8px rgba(106, 63, 181, 0); } }
+.badge.pop { animation: flipIn .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes flipIn { 0% { transform: rotateY(90deg) scale(.7); } 100% { transform: none; } }
+
+/* دائرة النتيجة تنبض لما تتغير */
+.ring-wrap.bump { animation: ringBump .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ringBump { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.ring-wrap { position: relative; }
+.ring-wrap::after { content: ''; position: absolute; inset: 6%; border-radius: 50%; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 0 rgba(106, 63, 181, .35); }
+.ring-wrap.bump::after { animation: ringWave .8s ease-out; }
+@keyframes ringWave { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(106, 63, 181, .35); } 100% { opacity: 0; box-shadow: 0 0 0 22px rgba(106, 63, 181, 0); } }
+
+/* كروت القروبات: لمعة تمر كل شوي */
+.group { overflow: hidden; }
+.group::after { content: ''; position: absolute; top: 0; bottom: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent); transform: translateX(260%) skewX(-18deg);
+  animation: groupShine 5s var(--gd, 0s) ease-in-out infinite; }
+@keyframes groupShine { 0%, 70% { transform: translateX(260%) skewX(-18deg); } 100% { transform: translateX(-260%) skewX(-18deg); } }
+.group .emoji { animation: bob 3s var(--gd, 0s) ease-in-out infinite; }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aura, .spark, .scroll-bar { display: none; }
+  .reveal { filter: none; }
+  .brand { color: var(--purple-2); background: none; }
+}
