@@ -178,13 +178,26 @@ async function logout(req, res, role) {
   return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, ROLES[role].cookie, '', 0) });
 }
 
+// سبب مختصر للخطأ بدون أي تفاصيل سرية (يساعد نعرف وين المشكلة)
+function dbReason(e) {
+  const m = `${e.code || ''} ${e.message || ''}`.toLowerCase();
+  if (m.includes('not set')) return 'no_url';
+  if (m.includes('quota') || m.includes('compute time') || m.includes('exceeded')) return 'quota_exceeded';
+  if (m.includes('disabled') || m.includes('suspend')) return 'endpoint_disabled';
+  if (m.includes('password') || m.includes('28p01') || m.includes('auth')) return 'bad_password';
+  if (m.includes('does not exist') || m.includes('not found') || m.includes('enotfound')) return 'db_not_found';
+  if (m.includes('timeout') || m.includes('timed out') || m.includes('econnrefused') || m.includes('connect')) return 'cannot_connect';
+  if (m.includes('size') || m.includes('disk') || m.includes('53100')) return 'storage_full';
+  return 'other:' + (e.code || 'unknown');
+}
+
 async function dbReady(res) {
   try {
     await db.ready();
     return true;
   } catch (e) {
     console.error('db error:', e.message);
-    json(res, 503, { ok: false, error: 'ما قدرت أتصل بقاعدة البيانات. تأكد من DATABASE_URL' });
+    json(res, 503, { ok: false, error: 'ما قدرت أتصل بقاعدة البيانات. تأكد من DATABASE_URL', reason: dbReason(e) });
     return false;
   }
 }
