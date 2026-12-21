@@ -137,6 +137,7 @@ export const CLICK_LABELS = {
   group10: 'قروب العاشر',
   group11: 'قروب الحادي عشر',
   group12: 'قروب الثاني عشر',
+  group12a: 'قروب الثاني عشر أدبي',
   qudurat: 'قروب القدرات',
   channel: 'قناة الواتساب',
   midGroup6: 'قروب السادس',
@@ -149,7 +150,7 @@ export const CLICK_LABELS = {
   tiktok: 'تيك توك',
   card: 'تحميل بطاقة النتيجة',
 };
-const HIGH_CONTACT = ['channel', 'group10', 'group11', 'group12', 'qudurat', 'finalReview'];
+const HIGH_CONTACT = ['channel', 'group10', 'group11', 'group12', 'group12a', 'qudurat', 'finalReview'];
 const MID_CONTACT = ['midChannel', 'midGroup6', 'midGroup7', 'midGroup8', 'midGroup9'];
 const CONTACT_TARGETS = [...HIGH_CONTACT, ...MID_CONTACT];
 // مفاتيح الضغطات لكل مرحلة (الحسابات والروابط). إنستقرام/تيك توك/البطاقة مشتركة.

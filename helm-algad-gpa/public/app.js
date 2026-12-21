@@ -426,6 +426,7 @@ const GROUPS = [
   { key: 'group10', label: 'العاشر', emoji: '📘' },
   { key: 'group11', label: 'الحادي عشر', emoji: '📗' },
   { key: 'group12', label: 'الثاني عشر', emoji: '🎓' },
+  { key: 'group12a', label: 'الثاني عشر أدبي', emoji: '📜' },
   { key: 'qudurat', label: 'القدرات', emoji: '🧠' },
 ];
 // الأجزاء هذي ممكن ما تكون موجودة في نسخة عميل ثاني، فكل سطر يتأكد قبل
