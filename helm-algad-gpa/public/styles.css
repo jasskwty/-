@@ -301,3 +301,20 @@ main { position: relative; z-index: 1; width: min(1100px, 100%); margin: 0 auto;
 .plan-lv button:active { transform: scale(.93); }
 .plan-need { text-align: center; font-size: 1.15rem; color: var(--purple); direction: ltr; }
 @media (max-width: 480px) { .plan-row { grid-template-columns: 1fr 52px; } .plan-lv { grid-column: 1 / -1; grid-row: 2; } .plan-need { grid-row: 1; grid-column: 2; } }
+
+/* تسويق وتحفيز */
+.tagline { margin: 6px 0 0; font-family: var(--title); font-size: 1.35rem; color: var(--salmon); }
+.hero-cta { display: inline-block; margin-top: 14px; animation: pulse 2.2s ease-in-out infinite; }
+.quote { margin: 14px auto 0; max-width: 520px; font-weight: 800; color: var(--purple-2); min-height: 1.6em; transition: opacity .5s, transform .5s; }
+.quote.out { opacity: 0; transform: translateY(8px); }
+.why { margin-bottom: 22px; }
+.why-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 720px) { .why-list { grid-template-columns: repeat(2, 1fr); } }
+.why-list li { background: var(--card); border-radius: 18px; padding: 14px 10px; text-align: center; box-shadow: var(--shadow); display: grid; gap: 4px; transition: transform .25s; }
+.why-list li:hover { transform: translateY(-4px); }
+.why-list span { font-size: 1.7rem; }
+.why-list b { color: var(--purple); }
+.why-list small { color: var(--muted); font-weight: 700; }
+.why-note { text-align: center; font-weight: 800; color: var(--salmon); margin: 14px 0 0; }
+.motivate { text-align: center; font-weight: 800; color: var(--purple); margin: 18px 0 0; font-size: 1.05rem; }
+html { scroll-behavior: smooth; }

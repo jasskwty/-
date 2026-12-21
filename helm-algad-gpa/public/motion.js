@@ -122,3 +122,22 @@ const stagger = () => document.querySelectorAll('.group').forEach((g, i) => g.st
 stagger();
 const grid = document.querySelector('#groupGrid, .group-grid');
 if (grid) new MutationObserver(stagger).observe(grid, { childList: true });
+
+// جمل تحفيزية تتبدل
+const QUOTES = [
+  'النجاح ما يجي صدفة، يجي بالتعب والمذاكرة 💪',
+  'كل ساعة مذاكرة اليوم، ترفع نسبتك باچر 📈',
+  'لا تقارن نفسك بغيرك، قارن نفسك بأمس 🌱',
+  'الـ A+ مو حلم، هو قرار تاخذه اليوم ✨',
+  'تعبك ما راح يضيع، كمّل وانت قدها 🔥',
+  'خطوة صغيرة كل يوم توصلك لحلمك 🎯',
+  'ذاكر مع ربعك بقروبات حلم الغد، أسهل وأحلى 🤝',
+];
+const q = document.getElementById('quote');
+if (q && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let i = 0;
+  setInterval(() => {
+    q.classList.add('out');
+    setTimeout(() => { i = (i + 1) % QUOTES.length; q.textContent = QUOTES[i]; q.classList.remove('out'); }, 500);
+  }, 4000);
+}
