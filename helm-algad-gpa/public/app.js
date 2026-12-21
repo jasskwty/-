@@ -9,7 +9,7 @@ const STORE = 'helm-state-v1';
 const GRADES_STORE = 'helm-grades-v1';
 
 // ===== الحالة =====
-const defaults = { grade: '12', section: 's', study: 'morning', mode: 'quick', scores: {}, cum: {}, target: {} };
+const defaults = { grade: '12', section: 's', study: 'morning', mode: 'quick', scores: {}, cum: {}, target: {}, plan: {} };
 let state = load(STORE, defaults);
 let gradeResults = load(GRADES_STORE, {}); // { '10': {percent,gpa}, '11': …, '12': … }
 
@@ -250,6 +250,7 @@ function update() {
   const scores = currentScores();
   const r = computeResult(subs, scores, scaleFor(tk()));
   current = r && { ...r, scores, subs };
+  if ($('#planList') && $('#planList').childElementCount !== subs.length) renderPlanner();
   const ring = $('#ringFg');
   countTo($('#mPercent'), r ? r.percent : null);
   countTo($('#mGpa'), r ? r.gpa : null, gpaFmt);
@@ -381,6 +382,79 @@ function updateCumulative() {
   $('#cumGpa').textContent = gpa.toFixed(2);
   $('#cumLetter').textContent = gradeFor(p).letter;
 }
+
+// ===== كم أحتاج بكل مادة =====
+const LEVELS = [['good', 'زين', 1], ['mid', 'عادي', 2.5], ['weak', 'ضعيف', 5]];
+function renderPlanner() {
+  const list = $('#planList');
+  if (!list) return;
+  const plan = (state.plan ||= {});
+  const lv = (plan.lv ||= {});
+  const subs = subjects();
+  list.replaceChildren(...subs.map((s) => {
+    const li = document.createElement('li');
+    li.className = 'plan-row';
+    const name = document.createElement('span');
+    name.className = 'plan-name';
+    name.textContent = s.name;
+    const seg = document.createElement('div');
+    seg.className = 'plan-lv';
+    for (const [k, label] of LEVELS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.className = `lv-${k}`;
+      b.setAttribute('aria-pressed', String((lv[s.key] || 'mid') === k));
+      b.addEventListener('click', () => { lv[s.key] = k; save(); renderPlanner(); });
+      seg.append(b);
+    }
+    const out = document.createElement('b');
+    out.className = 'plan-need';
+    out.dataset.key = s.key;
+    out.textContent = '—';
+    li.append(name, seg, out);
+    return li;
+  }));
+  updatePlanner();
+}
+function updatePlanner() {
+  const out = $('#planOut');
+  if (!out) return;
+  const T = parseNum($('#planTarget').value);
+  const lv = state.plan?.lv || {};
+  const subs = subjects();
+  const cells = Object.fromEntries([...document.querySelectorAll('.plan-need')].map((e) => [e.dataset.key, e]));
+  if (!valid(T) || T < 50) {
+    Object.values(cells).forEach((e) => { e.textContent = '—'; });
+    out.textContent = 'اكتب النسبة اللي تبيها (من 50 إلى 100)';
+    return;
+  }
+  // نوزّع الدرجات الناقصة على المواد حسب مستواك: الضعيفة تاخذ النصيب الأكبر
+  const W = subs.reduce((a, s) => a + s.weight, 0);
+  let budget = (100 - T) * W; // مجموع (الوزن × الدرجات الناقصة)
+  const loss = {};
+  let open = subs.slice();
+  while (open.length && budget > 1e-9) {
+    const f = (s) => (LEVELS.find((l) => l[0] === (lv[s.key] || 'mid'))[2]);
+    const denom = open.reduce((a, s) => a + s.weight * f(s), 0);
+    const k = budget / denom;
+    const capped = open.filter((s) => (loss[s.key] || 0) + k * f(s) > 50);
+    if (!capped.length) { for (const s of open) loss[s.key] = (loss[s.key] || 0) + k * f(s); budget = 0; break; }
+    for (const s of capped) { budget -= (50 - (loss[s.key] || 0)) * s.weight; loss[s.key] = 50; }
+    open = open.filter((s) => !capped.includes(s));
+  }
+  for (const s of subs) {
+    const need = 100 - (loss[s.key] || 0);
+    const e = cells[s.key];
+    if (e) e.textContent = fmt(Math.ceil(need * 2) / 2, 1);
+  }
+  const g = gradeFor(T, scaleFor(tk()));
+  out.innerHTML = T >= 100
+    ? 'تبي 100%؟ لازم فل بكل المواد 💯'
+    : `إذا جبت هالدرجات أو أكثر توصل <b>${pct(T)}</b> (${g.letter})<br>كل ما زدت بمادة زينة، تقدر تنقص بالضعيفة 💪`;
+}
+$('#planTarget')?.addEventListener('input', () => { (state.plan ||= {}).target = $('#planTarget').value; save(); updatePlanner(); });
+if ($('#planTarget') && state.plan?.target) $('#planTarget').value = state.plan.target;
 
 function updateTarget() {
   const v = Object.fromEntries(Object.entries(tInputs).map(([k, i]) => [k, parseNum(i.value)]));
