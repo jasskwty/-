@@ -338,3 +338,8 @@ html { scroll-behavior: smooth; }
 .ad-out { animation: adIn .3s ease reverse forwards; }
 @keyframes adIn { from { opacity: 0; } }
 @keyframes adPop { from { opacity: 0; transform: scale(.85) translateY(20px); } }
+
+.faq h2 { margin-top: 0; }
+.faq details { border-bottom: 1px solid var(--line); padding: 12px 4px; }
+.faq summary { cursor: pointer; font-weight: 800; color: var(--purple); }
+.faq details p { margin: 8px 0 0; color: var(--ink); line-height: 1.8; }
