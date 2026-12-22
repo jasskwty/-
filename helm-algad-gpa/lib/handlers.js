@@ -152,11 +152,7 @@ function sessionCookie(req, name, token, maxAge) {
 async function hasRole(req, role) {
   const t = cookies(req)[ROLES[role].cookie];
   if (!t) return false;
-  const signed = verifyToken(t) === role;
-  // القاعدة هي المرجع (عشان الطرد يشتغل)، بس إذا تأخرت نعتمد على التوقيع
-  const r = await soon(db.sessionRole(t), 3000, 'timeout');
-  if (r === 'timeout') return signed;
-  return r === role || (r == null && signed);
+  return verifyToken(t) === role;
 }
 
 function sendCsv(res, name, body) {
@@ -181,20 +177,19 @@ async function login(req, res, role) {
   const passOk = typeof body.pass === 'string' && timingSafeEqual(sha256(body.pass.trim()), Buffer.from(cfg.sha256, 'hex'));
   if (!userOk || !passOk) {
     await db.addFailedLogin(ip);
-    await db.logAdminEvent({ role, action: 'login', ok: false, ip, device, detail: `اسم المستخدم: ${user || '—'}` });
+    db.logAdminEventDetached({ role, action: 'login', ok: false, ip, device, detail: `اسم المستخدم: ${user || '—'}` });
     return json(res, 401, { ok: false, error: 'اسم المستخدم أو كلمة المرور غلط' });
   }
-  await soon(db.clearFailedLogins(ip), 2000);
+  db.clearFailedLoginsDetached(ip);
   const token = makeToken(role, Date.now() + SESSION_MS);
-  await soon(db.createSession(token, Date.now() + SESSION_MS, { role, ip, device }), 4000);
-  await soon(db.logAdminEvent({ role, action: 'login', ip, device }), 2000);
+  db.logAdminEventDetached({ role, action: 'login', ip, device });
   return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, cfg.cookie, token, SESSION_MS / 1000) });
 }
 
 async function logout(req, res, role) {
   const t = cookies(req)[ROLES[role].cookie];
   if (t) {
-    if ((await db.sessionRole(t)) === role) await db.logAdminEvent({ role, action: 'logout', ip: clientIp(req), device: deviceOf(req.headers['user-agent']) });
+    if ((await db.sessionRole(t)) === role) db.logAdminEventDetached({ role, action: 'logout', ip: clientIp(req), device: deviceOf(req.headers['user-agent']) });
     await db.deleteSession(t);
   }
   return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, ROLES[role].cookie, '', 0) });
@@ -236,11 +231,11 @@ export async function adminHandler(req, res, action) {
     const s = await db.stats({ stage });
     const ev = { role: 'admin', ip: clientIp(req), device: deviceOf(req.headers['user-agent']) };
     if (action === 'export') {
-      await db.logAdminEvent({ ...ev, action: 'export' });
+      db.logAdminEventDetached({ ...ev, action: 'export' });
       return sendCsv(res, 'helm-algad-report', db.csvFromStats(s));
     }
     // التحديث التلقائي كل دقيقة ما ينسجل، بس الفتح والتحديث باليد
-    if (req.headers['x-auto-refresh'] !== '1') await db.logAdminEvent({ ...ev, action: 'view' });
+    if (req.headers['x-auto-refresh'] !== '1') db.logAdminEventDetached({ ...ev, action: 'view' });
     return json(res, 200, { ok: true, stats: s });
   }
   json(res, 404, { ok: false });
@@ -257,7 +252,7 @@ export async function ownerHandler(req, res, action) {
   if (action === 'export' && req.method === 'GET') return sendCsv(res, 'helm-algad-owner', db.ownerCsv(await db.ownerStats({ stage: stageOf(req) })));
   if (action === 'kick-team' && req.method === 'POST') {
     const n = await db.revokeSessions('admin');
-    await db.logAdminEvent({ role: 'owner', action: 'kick-team', ip: clientIp(req), device: deviceOf(req.headers['user-agent']), detail: `${n} جهاز` });
+    db.logAdminEventDetached({ role: 'owner', action: 'kick-team', ip: clientIp(req), device: deviceOf(req.headers['user-agent']), detail: `${n} جهاز` });
     return json(res, 200, { ok: true, removed: n });
   }
   json(res, 404, { ok: false });
