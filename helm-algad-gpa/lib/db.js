@@ -60,7 +60,11 @@ const SCHEMA = `
 // الجداول تنسوى لحالها أول مرة
 export function ready() {
   if (!globalThis.__helmReady) {
-    globalThis.__helmReady = getSql().unsafe(SCHEMA).catch((e) => {
+    // إذا الجداول موجودة ما نعيد ALTER (يمسك أقفال ويعلّق الطلبات مع أكثر من نسخة)
+    const sql = getSql();
+    globalThis.__helmReady = sql`SELECT to_regclass('public.latest_calcs') AS v`
+      .then(([r]) => (r && r.v ? null : sql.unsafe(SCHEMA)))
+      .catch((e) => {
       globalThis.__helmReady = null;
       throw e;
     });
