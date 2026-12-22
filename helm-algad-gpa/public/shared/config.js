@@ -10,10 +10,12 @@ export const LINKS = {
   qudurat: 'https://chat.whatsapp.com/DpDwCJUN1edDo09YSpET6o',
   channel: 'https://whatsapp.com/channel/0029Vb94Rnb8fewtDaCu692R',
   // المرحلة المتوسطة
+  // قروب السادس مسكّر: الزر يودي للتواصل على رقم المراجعات
+  midGroup6Closed: true,
   midGroup6: 'https://chat.whatsapp.com/I3HAsCUWngq9DHao6SoPLD',
-  midGroup7: 'https://chat.whatsapp.com/EXl4PiV2rv4GCozNxwEdCx',
-  midGroup8: 'https://chat.whatsapp.com/JHH13speyYN2HlI4cHOgFG',
-  midGroup9: 'https://chat.whatsapp.com/CGjPEpTgvim5hhmkn4OV3u',
+  midGroup7: 'https://chat.whatsapp.com/EV2TJlKXVVvKdKEtpFEQSW',
+  midGroup8: 'https://chat.whatsapp.com/J1UIWZApFvgFdLuyvBaaDx',
+  midGroup9: 'https://chat.whatsapp.com/J0UWfakH8Ds1SjLwM19pg1',
   midChannel: 'https://whatsapp.com/channel/0029VbDqhgjIXnloaxMkkm0v',
   finalReview: 'https://wa.me/96555846498',
   instagram: 'https://www.instagram.com/r6rd',

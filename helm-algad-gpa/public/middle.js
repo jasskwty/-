@@ -180,6 +180,14 @@ for (const g of grid ? GROUPS : []) {
   const a = div.querySelector('a');
   a.href = LINKS[g.key];
   a.dataset.track = g.key;
+  if (LINKS[g.key + 'Closed']) {
+    a.href = LINKS.finalReview;
+    a.textContent = `🔒 القروب مسكّر، تواصل معنا: ${CONTACT.phone}`;
+    const note = document.createElement('small');
+    note.className = 'group-note';
+    note.textContent = 'عشان تنضم لازم تتواصل معنا على الواتساب';
+    div.append(note);
+  }
   a.setAttribute('aria-label', `ادخل قروب ${g.label}`);
   grid.append(div);
 }

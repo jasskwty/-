@@ -347,3 +347,4 @@ html { scroll-behavior: smooth; }
 .about p { line-height: 1.9; margin: 0 0 10px; }
 .about strong { color: var(--purple); }
 .about a { color: var(--pink); font-weight: 800; }
+.group-note { display: block; margin-top: 6px; font-size: .78rem; font-weight: 700; color: var(--muted); }
