@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/admin-panel/api/:action",
-      "destination": "/api/admin/:action"
+      "destination": "/api/team/:action"
     },
     {
       "source": "/owner/api/:action",
