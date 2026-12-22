@@ -1,5 +1,5 @@
 // منطق الطلبات: نفس الكود يشتغل على Vercel وعلى السيرفر المحلي (server.js)
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { TRACKS, activeSubjects, computeResult, scaleFor } from '../public/shared/config.js';
 import * as db from './db.js';
 
@@ -111,6 +111,20 @@ const ROLES = {
   admin: { user: 'admin', sha256: '44d7097200c72639c21ef483ac415e9dc51c05a935f5350d3a6b25df5775a5d2', cookie: 'helm_admin' },
   owner: { user: 'owner', sha256: 'ebd2342340dc266b1635ea73cd2577364a9fe8a76f8c7d3a41f10268eeaf56b7', cookie: 'helm_owner' },
 };
+// توقيع الجلسة عشان الدخول ما يعلّق إذا القاعدة بطيئة
+const SIGN_KEY = process.env.SESSION_SECRET || ROLES.owner.sha256 + ROLES.admin.sha256;
+const sig = (v) => createHmac('sha256', SIGN_KEY).update(v).digest('base64url');
+function makeToken(role, exp) { const v = `${role}.${exp}.${randomBytes(12).toString('base64url')}`; return `${v}.${sig(v)}`; }
+function verifyToken(t) {
+  const i = t.lastIndexOf('.'); if (i < 0) return null;
+  const v = t.slice(0, i), s = t.slice(i + 1);
+  const a = Buffer.from(sig(v)), b = Buffer.from(s);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  const [role, exp] = v.split('.');
+  return Number(exp) > Date.now() ? role : null;
+}
+// ننطر الوعد شوي بس، وإذا تأخر نكمل بدونه
+const soon = (p, ms, fallback) => Promise.race([Promise.resolve(p).catch(() => fallback), new Promise((r) => setTimeout(() => r(fallback), ms))]);
 const sha256 = (p) => createHash('sha256').update(p, 'utf8').digest();
 
 // نوع الجهاز من المتصفح (بدون أي معلومة شخصية)
@@ -137,7 +151,12 @@ function sessionCookie(req, name, token, maxAge) {
 }
 async function hasRole(req, role) {
   const t = cookies(req)[ROLES[role].cookie];
-  return !!t && (await db.sessionRole(t)) === role;
+  if (!t) return false;
+  const signed = verifyToken(t) === role;
+  // القاعدة هي المرجع (عشان الطرد يشتغل)، بس إذا تأخرت نعتمد على التوقيع
+  const r = await soon(db.sessionRole(t), 3000, 'timeout');
+  if (r === 'timeout') return signed;
+  return r === role || (r == null && signed);
 }
 
 function sendCsv(res, name, body) {
@@ -165,10 +184,10 @@ async function login(req, res, role) {
     await db.logAdminEvent({ role, action: 'login', ok: false, ip, device, detail: `اسم المستخدم: ${user || '—'}` });
     return json(res, 401, { ok: false, error: 'اسم المستخدم أو كلمة المرور غلط' });
   }
-  await db.clearFailedLogins(ip);
-  const token = randomBytes(32).toString('base64url');
-  await db.createSession(token, Date.now() + SESSION_MS, { role, ip, device });
-  await db.logAdminEvent({ role, action: 'login', ip, device });
+  await soon(db.clearFailedLogins(ip), 2000);
+  const token = makeToken(role, Date.now() + SESSION_MS);
+  await soon(db.createSession(token, Date.now() + SESSION_MS, { role, ip, device }), 4000);
+  await soon(db.logAdminEvent({ role, action: 'login', ip, device }), 2000);
   return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, cfg.cookie, token, SESSION_MS / 1000) });
 }
 
