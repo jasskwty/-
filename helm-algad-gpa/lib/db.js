@@ -77,7 +77,16 @@ export function ready() {
       throw e;
     });
   }
-  return globalThis.__helmReady;
+  // إذا علّق التجهيز (اتصال ميت) نرميه ونبدأ اتصال جديد بالطلب الجاي، بدل ما تعلّق كل الطلبات
+  const p = globalThis.__helmReady;
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('db ready timeout')), 8000))]).catch((e) => {
+    if (globalThis.__helmReady === p) {
+      globalThis.__helmReady = null;
+      const old = globalThis.__helmSql; globalThis.__helmSql = null;
+      old?.end({ timeout: 1 }).catch(() => {});
+    }
+    throw e;
+  });
 }
 
 export async function recordVisit(visitor, ts = Date.now(), device = null) {
