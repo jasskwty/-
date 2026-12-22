@@ -15,8 +15,10 @@ export function getSql() {
     globalThis.__helmSql = postgres(url, {
       prepare: false, // ضروري مع Pooler حق Supabase و Neon
       max: 1,
-      idle_timeout: 20,
-      connect_timeout: 10,
+      idle_timeout: 2, // نسكّر الاتصال بسرعة عشان ما يبقى اتصال ميت بين الطلبات (يعلّق)
+      max_lifetime: 30,
+      connection: { statement_timeout: 15000 },
+      connect_timeout: 6,
       ssl: local ? false : 'require',
       onnotice: () => {},
     });
