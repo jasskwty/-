@@ -27,15 +27,17 @@ $('#loginForm').addEventListener('submit', async (e) => {
   load();
 });
 // رابط دخول مباشر بدون كتابة باسوورد: /admin-panel/#k=المفتاح
+const MAGIC_K = new URLSearchParams(location.hash.slice(1)).get('k');
 (async () => {
-  const k = new URLSearchParams(location.hash.slice(1)).get('k');
+  const k = MAGIC_K;
   if (!k) return;
   history.replaceState(null, '', location.pathname);
   const r = await fetch('/admin-panel/api/login', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user: 'admin', pass: k }),
   });
-  if ((await r.json().catch(() => ({}))).ok) load();
+  await r.json().catch(() => ({}));
+  load();
 })();
 $('#logoutBtn')?.addEventListener('click', async () => {
   await fetch('/admin-panel/api/logout', { method: 'POST' });
@@ -100,4 +102,5 @@ async function load(auto = false) {
   } catch { /* صفحة الدخول ظاهرة */ }
 }
 setInterval(() => { if (!$('#dashView').hidden && !document.hidden) load(true); }, 60_000);
-load();
+// إذا فيه رابط دخول مباشر، الدخول هو اللي يحمّل اللوحة (ما نرسل طلبين بنفس الوقت)
+if (!MAGIC_K) load();
