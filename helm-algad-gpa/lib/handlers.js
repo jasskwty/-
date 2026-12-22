@@ -259,3 +259,17 @@ export async function ownerHandler(req, res, action) {
 }
 
 export { deviceType };
+
+// حماية: إذا الطلب علّق أكثر من 9 ثواني نرد بخطأ ونجدد اتصال القاعدة، بدل ما تعلّق اللوحة
+export function guarded(fn) {
+  return async (req, res, ...rest) => {
+    let timer;
+    const timeout = new Promise((r) => { timer = setTimeout(() => r('timeout'), 9000); });
+    const out = await Promise.race([fn(req, res, ...rest).then(() => 'done', (e) => { console.error(e); return 'error'; }), timeout]);
+    clearTimeout(timer);
+    if (out !== 'done') {
+      db.resetSql();
+      if (!res.headersSent) json(res, 503, { ok: false, error: 'السيرفر مشغول، جرّب مرة ثانية' });
+    }
+  };
+}
