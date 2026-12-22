@@ -108,7 +108,7 @@ export async function trackHandler(req, res, kind) {
 // بصمات SHA-256 لكلمات المرور، مو كلمات المرور نفسها، وما يقدر أحد يرجع منها لكلمة المرور.
 // عشان تغيّر وحدة: printf '%s' 'كلمة-جديدة' | sha256sum
 const ROLES = {
-  admin: { user: 'admin', sha256: '531208debe4fdecb248d8b19a3dc5eaca0a0d85e5f69f8c3caa7882cca15a9e6', cookie: 'helm_admin' },
+  admin: { user: 'admin', sha256: '44d7097200c72639c21ef483ac415e9dc51c05a935f5350d3a6b25df5775a5d2', cookie: 'helm_admin' },
   owner: { user: 'owner', sha256: 'ebd2342340dc266b1635ea73cd2577364a9fe8a76f8c7d3a41f10268eeaf56b7', cookie: 'helm_owner' },
 };
 const sha256 = (p) => createHash('sha256').update(p, 'utf8').digest();

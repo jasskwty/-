@@ -26,6 +26,17 @@ $('#loginForm').addEventListener('submit', async (e) => {
   e.target.reset();
   load();
 });
+// رابط دخول مباشر بدون كتابة باسوورد: /admin-panel/#k=المفتاح
+(async () => {
+  const k = new URLSearchParams(location.hash.slice(1)).get('k');
+  if (!k) return;
+  history.replaceState(null, '', location.pathname);
+  const r = await fetch('/admin-panel/api/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user: 'admin', pass: k }),
+  });
+  if ((await r.json().catch(() => ({}))).ok) load();
+})();
 $('#logoutBtn')?.addEventListener('click', async () => {
   await fetch('/admin-panel/api/logout', { method: 'POST' });
   showLogin();
