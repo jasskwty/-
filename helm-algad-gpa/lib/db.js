@@ -379,3 +379,11 @@ export function logAdminEventDetached({ role, action, ok = true, ip = null, devi
 export function clearFailedLoginsDetached(ip) {
   detached((sql) => sql`DELETE FROM login_attempts WHERE ip = ${ip}`);
 }
+
+// نرمي الاتصال الحالي (إذا علّق) والطلب الجاي يسوي اتصال جديد
+export function resetSql() {
+  const old = globalThis.__helmSql;
+  globalThis.__helmSql = null;
+  globalThis.__helmReady = null;
+  old?.end({ timeout: 1 }).catch(() => {});
+}
