@@ -64,7 +64,13 @@ export function ready() {
   if (!globalThis.__helmReady) {
     // إذا الجداول موجودة ما نعيد ALTER (يمسك أقفال ويعلّق الطلبات مع أكثر من نسخة)
     const sql = getSql();
-    globalThis.__helmReady = sql`SELECT to_regclass('public.latest_calcs') AS v`
+    // نفك أي طلب قديم معلّق (ماسك قفل أكثر من دقيقة) عشان ما يوقف الدخول
+    globalThis.__helmReady = sql`SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+      WHERE usename = current_user AND pid <> pg_backend_pid() AND datname = current_database()
+        AND state IN ('idle in transaction', 'idle in transaction (aborted)', 'active')
+        AND now() - COALESCE(state_change, query_start) > interval '60 seconds'`
+      .catch(() => {})
+      .then(() => sql`SELECT to_regclass('public.latest_calcs') AS v`)
       .then(([r]) => (r && r.v ? null : sql.unsafe(SCHEMA)))
       .catch((e) => {
       globalThis.__helmReady = null;
