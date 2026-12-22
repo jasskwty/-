@@ -363,3 +363,19 @@ export function ownerCsv(s) {
   const esc = (v) => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
   return '\uFEFF' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
 }
+
+// كتابة جانبية باتصال مستقل قصير، عشان لو علّقت ما توقف طلبات اللوحة
+function detached(fn) {
+  const url = process.env.SUPABASE_DB_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!url) return;
+  const sql = postgres(url, { prepare: false, max: 1, idle_timeout: 1, connect_timeout: 5, ssl: 'require', onnotice: () => {} });
+  const done = () => sql.end({ timeout: 1 }).catch(() => {});
+  const t = setTimeout(done, 5000);
+  Promise.resolve().then(() => fn(sql)).catch(() => {}).finally(() => { clearTimeout(t); done(); });
+}
+export function logAdminEventDetached({ role, action, ok = true, ip = null, device = null, detail = null }) {
+  detached((sql) => sql`INSERT INTO admin_events (ts, role, action, ok, ip, device, detail) VALUES (${Date.now()}, ${role}, ${action}, ${ok}, ${ip}, ${device}, ${detail})`);
+}
+export function clearFailedLoginsDetached(ip) {
+  detached((sql) => sql`DELETE FROM login_attempts WHERE ip = ${ip}`);
+}
