@@ -15,12 +15,13 @@ print(v[0]['url'] if v else '')")
 [ -n "$vurl" ] || { echo "no video" >&2; exit 1; }
 curl -sS -m 120 -o "$tmp/v.mp4" "$vurl"
 dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$tmp/v.mp4")
-# إعلان ثمانية: خلفية شبه سودا آخر المقطع (سطوع ~30 بدل ~110). نقص من أول لقطة غامقة بعد 40% من المدة.
+# إعلان ثمانية: آخر المقطع يصير شبه أسود (سطوع ~30 بدل ~110) لين النهاية.
+# نقص من بداية آخر فترة غامقة متصلة بالنهاية (3 ثواني أو أكثر)، علشان اللقطات الغامقة بالنص ما تنقص بالغلط.
 cut=$(ffmpeg -hide_banner -i "$tmp/v.mp4" -vf "fps=4,signalstats,metadata=print:key=lavfi.signalstats.YAVG" -an -f null - 2>&1 \
   | grep -oE "pts_time:[0-9.]+|YAVG=[0-9.]+" | paste - - | sed -E 's/pts_time:|YAVG=//g' \
-  | awk -v d="$dur" '$1>d*0.4 && $2<45{print $1; exit}' || true)
+  | awk -v d="$dur" '{t[NR]=$1;y[NR]=$2} END{i=NR; while(i>0 && y[i]<42) i--; if(i>0 && i<NR && d-t[i+1]>=3) print t[i+1]}' || true)
 if [ -n "${cut:-}" ]; then
-  ffmpeg -v error -y -i "$tmp/v.mp4" -t "$cut" -c:v libx264 -preset veryfast -crf 20 -c:a aac -b:a 128k -movflags +faststart "$out"
+  ffmpeg -v error -y -i "$tmp/v.mp4" -t "$cut" -vf "scale=-2:720" -c:v libx264 -preset veryfast -crf 23 -c:a aac -b:a 128k -movflags +faststart "$out"
 else
   cp "$tmp/v.mp4" "$out"
 fi
