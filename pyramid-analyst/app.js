@@ -287,7 +287,7 @@ function block(it){
     if(it.a)row.append(el("button",{type:"button",textContent:"انسخ",async onclick(e){try{await navigator.clipboard.writeText(it.q+"\n\n"+cut(it.a));e.target.textContent="نُسخ"}catch{e.target.textContent="تعذر النسخ"}}}));
     if(it.k==="before"&&it.a&&!it.err)row.append(el("button",{type:"button",textContent:"انتهت؟ حاسب توقعي",onclick(){review(it)}}));
     if(it.cut)row.append(el("button",{type:"button",textContent:"أكمل",onclick(){ask("أكمل من حيث توقفت.")}}));
-    if(it.err)row.append(el("button",{type:"button",textContent:"أعد المحاولة",onclick(){chat=chat.filter(x=>x!==it);w.remove();ask(it.full,it.q,it.mode,{k:it.k,find:it.find,...(it.eyes?{}:pics.get(it))})}}));
+    if(it.err&&!it.lost)row.append(el("button",{type:"button",textContent:"أعد المحاولة",onclick(){chat=chat.filter(x=>x!==it);w.remove();ask(it.full,it.q,it.mode,{k:it.k,find:it.find,...(it.eyes?{}:pics.get(it))})}}));
   };
   return{w,paint,done};
 }
@@ -300,6 +300,7 @@ const EYES=`هذه لقطات شاشة من مباراة كرة قدم أرسل�
 - ما لا يظهر في اللقطة أو لا تقدر أن تحكم عليه.
 لا تخمن هوية لاعب من شكله؛ اذكر الاسم فقط إن كان مكتوبًا أو رقم القميص إن كان واضحًا. لقطة واحدة لا تثبت الخطة كاملة: قل ذلك. نقاط قصيرة، بحد أقصى 180 كلمة.`;
 // A clip reaches Claude as timed still frames, so movement is read from one frame to the next.
+const DARK="المقطع طلع أسود: بعض التطبيقات تمنع تسجيل الشاشة. صوّر التلفزيون أو الشاشة بكاميرا جوال ثاني وأضف المقطع.";
 const CLIP=(cap,shots)=>`هذه لقطات متتابعة من مقطع مباراة كرة قدم. تحت كل لقطة وقتها بالثواني داخل المقطع، والترتيب من اليسار إلى اليمين ثم إلى الأسفل، صورة بعد صورة. الأوقات: ${cap}.${shots?` أول ${shots} صور لقطات شاشة منفصلة وليست من المقطع.`:""}
 اقرأ الحركة بمقارنة كل لقطة بما بعدها، واكتب بالعربية فقط ما يظهر فعلًا:
 - الشاشة: الفريقان والنتيجة والدقيقة إن كُتبت، ولون كل فريق واتجاه هجومه.
@@ -319,6 +320,10 @@ async function ask(full,title=full,mode="",x={}){
   if(!NOTES.length)return finish("ما تحمّل دفتر الملاحظات. أعد فتح الصفحة.");
   const past=chat.filter(x=>x.a&&!x.err).slice(-4), web=canWeb&&(mode==="match"||$("web").checked);
   const it={q:title,full,a:"",mode,k:x.k,find:x.find}; chat.push(it); pics.set(it,{imgs:x.imgs,look:x.look}); const v=block(it); $("log").prepend(v.w); v.paint(); let fail="";
+  if(x.film){
+    try{it.eyes=await x.film(ctl.signal,m=>{$("state").textContent=m},it);it.full=full+="\n\nما يظهر في لقطات السائل من المباراة:\n"+it.eyes}
+    catch(e){it.err=1;it.lost=1;it.st=ctl.signal.aborted?"أوقفته قبل أن يكمل.":e?.code==="dark"?DARK:e?.code==="nopitch"?"ما لقيت في التسجيل لقطات واضحة للملعب.":ERR[e?.code]||"ما اكتملت مشاهدة المباراة. أعد المحاولة، أو جرّب جزءًا أقصر.";v.done();return finish()}
+  }
   if(x.imgs?.length){
     $("state").textContent=x.look?"يشوف المقطع…":"يقرأ اللقطات…";
     try{it.eyes=(await sample(x.look||EYES,{images:x.imgs,signal:ctl.signal,modelTier:"complex",cache:false})).text; it.full=full+="\n\nما يظهر في لقطات السائل من المباراة:\n"+it.eyes}
@@ -342,7 +347,7 @@ async function ask(full,title=full,mode="",x={}){
 }
 
 /* ---------- today's match ---------- */
-let stage="before", shots=[], clip=null, whole=true;
+let stage="before", shots=[], clip=null, part="1";                       // part: "1" the whole clip, "0" ten seconds from here, "2" a full match
 const STAGES={before:["قبلها","حلّل المواجهة"],live:["الآن","وش التعديل؟"],after:["بعدها","كيف انحسمت؟"],season:["الموسم","ياخذون الدوري؟"]};
 function setStage(k){stage=STAGES[k]?k:"before";for(const b of $("stage").children)b.setAttribute("aria-pressed",b.value===stage);$("goMatch").textContent=STAGES[stage][1];$("tbl").hidden=stage==="season"}
 $("stage").append(...Object.entries(STAGES).map(([k,v])=>el("button",{type:"button",value:k,textContent:v[0],onclick(){setStage(k);snap()}})));
@@ -353,37 +358,43 @@ function thumbs(){
 function addShots(l){const max=Math.min(4,canImg?.maxCount||4),n=[...l].filter(f=>f.type.startsWith("image/"));if(!n.length)return;const over=shots.length+n.length>max;shots=[...shots,...n].slice(0,max);thumbs();deskNote(over?`أخذت أول ${max} لقطات فقط.`:"")}
 $("shots").onchange=e=>{const l=[...e.target.files],v=l.find(f=>f.type.startsWith("video/"));addShots(l);if(v)setClip(v);e.target.value=""};
 function setClip(f){
-  const v=$("clip"); if(clip)URL.revokeObjectURL(clip); clip=f?URL.createObjectURL(f):null; $("clipbox").hidden=!f; setWhole(true);
+  if(cutting)return;
+  const v=$("clip"); if(clip)URL.revokeObjectURL(clip); clip=f?URL.createObjectURL(f):null; $("clipbox").hidden=!f; $("full").hidden=true; setPart("1");
   if(!f){v.removeAttribute("src");v.load();return}
   v.src=clip; deskNote("يفتح المقطع…");
 }
-function setWhole(k){whole=k;for(const b of $("span").children)b.setAttribute("aria-pressed",(b.value==="1")===k)}
-$("span").onclick=e=>{const b=e.target.closest("button");if(b)setWhole(b.value==="1")};
-$("noclip").onclick=()=>{setClip(null);deskNote()};
-$("clip").onloadedmetadata=()=>{const d=$("clip").duration;deskNote(d>60?"المقطع طويل، فبياخذ منه لقطات متباعدة. الأدق: وقّف عند بداية الهجمة واختر «10 ثواني من هنا».":"")};
+function setPart(k){part=k;for(const b of $("span").children)b.setAttribute("aria-pressed",b.value===k)}
+const parts=()=>Math.min(10,Math.max(2,Math.ceil($("clip").duration/600)));
+$("span").onclick=e=>{const b=e.target.closest("button");if(!b||cutting)return;setPart(b.value);deskNote(part==="2"?`يمشي على المباراة كلها ثم يرجع لأهم اللحظات: لين ${parts()+5} طلب من حد استخدامك وعدة دقائق. خل الصفحة مفتوحة قدامك.`:"")};
+$("noclip").onclick=()=>{if(!cutting){setClip(null);deskNote()}};
+$("clip").onloadedmetadata=()=>{const d=$("clip").duration, long=d>180&&Number.isFinite(d);$("full").hidden=!long;deskNote(long?"مقطع طويل. اختر «المباراة كاملة» ليمشي عليها كلها، أو وقّف عند هجمة واختر «10 ثواني من هنا».":d>60?"المقطع طويل، فبياخذ منه لقطات متباعدة. الأدق: وقّف عند بداية الهجمة واختر «10 ثواني من هنا».":"")};
 $("clip").onerror=()=>{if(clip){setClip(null);deskNote("المتصفح ما قدر يفتح صيغة هذا المقطع. جرّب تسجيل شاشة عادي من الجوال أو ملف MP4.")}};
 const until=(t,ev,ms)=>new Promise((ok,no)=>{const f=()=>{clearTimeout(k);t.removeEventListener(ev,f);ok()},k=setTimeout(()=>{t.removeEventListener(ev,f);no({code:"slow"})},ms);t.addEventListener(ev,f)});
-async function frames(room){
+async function frames(room,o={}){
   const v=$("clip"), c=el("canvas"), x=c.getContext("2d"), tiny=el("canvas",{width:32,height:18}), y=tiny.getContext("2d",{willReadFrequently:true}), was=v.currentTime;
   if(v.readyState<2){try{v.muted=true;await v.play()}catch{}}           // iPhone decodes nothing before the first play
   v.pause();
   const go=async t=>{if(Math.abs(v.currentTime-t)<.01&&v.readyState>1)return;const w=until(v,"seeked",9000);v.currentTime=t;await w;await new Promise(k=>setTimeout(k,40))};
   if(!Number.isFinite(v.duration))await go(1e7);                         // some recorders leave the length out
-  const D=v.duration, from=whole?0:Math.min(was,Math.max(0,D-1)), to=Math.min(D-.05,whole?D:from+10), N=12;
-  const per=room>=N?1:room*2>=N?2:4, n=Math.min(N,room*per,Math.max(2,Math.ceil((to-from)*2))), tries=(to-from)/n>1.5?3:1;
-  const W=per>1?800:1280, h=Math.round(W*v.videoHeight/v.videoWidth), bar=34, cols=per>1?2:1, out=[], at=[]; let dark=0;
+  const D=v.duration, from=o.from??(part==="1"?0:Math.min(was,Math.max(0,D-1))), to=Math.min(D-.05,o.to??(part==="1"?D:from+10)), N=o.max||12;
+  const per=o.max?4:room>=N?1:room*2>=N?2:4, n=Math.min(N,room*per,Math.max(2,Math.ceil((to-from)*2))), tries=(to-from)/n>1.5?o.max?2:3:1;
+  const W=per>1?800:1280, h=Math.round(W*v.videoHeight/v.videoWidth), bar=34, cols=per>1?2:1, out=[], at=[]; let dark=0, k=0;
+  const flush=async()=>{if(k){out.push(await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86)));k=0}};
   const look=()=>{y.drawImage(v,0,0,32,18);const d=y.getImageData(0,0,32,18).data;let g=0,l=0;for(let i=0;i<d.length;i+=4){l+=d[i]+d[i+1]+d[i+2];if(d[i+1]>d[i]*1.05&&d[i+1]>d[i+2]*1.15&&d[i+1]>40)g++}return{g,l:l/1728}};
   for(let i=0;i<n;i++){
-    $("dnote").textContent=`يقطّع المقطع: ${i+1} من ${n}`;
+    if(o.signal?.aborted)throw{code:"aborted"};
+    (o.say||deskNote)(`${o.name||"يقطّع المقطع"}: ${i+1} من ${n}`);
     const step=(to-from)/n; let best=null;
     for(let j=0;j<tries;j++){const t=tries>1?from+step*(i+(j+.5)/tries):from+(to-from)*i/Math.max(1,n-1);await go(t);const k=look();if(!best||k.g>best.g)best={t,...k}}   // of a few moments keep the one showing most grass, not a close-up
-    if(tries>1)await go(best.t); if(best.l<7)dark++;
-    const k=i%per, rows=Math.ceil(Math.min(per,n-i+k)/cols);
-    if(!k){c.width=W*cols;c.height=(h+bar)*rows;x.fillStyle="#000";x.fillRect(0,0,c.width,c.height)}
-    const X=k%cols*W, Y=(k/cols|0)*(h+bar), s=best.t.toFixed(1);
+    if(best.l<7)dark++;
+    if(o.max&&best.g<140)continue;                                       // full match: leave out close-ups, studio, crowd
+    if(tries>1)await go(best.t);
+    if(!k){c.width=W*cols;c.height=(h+bar)*(per/cols);x.fillStyle="#000";x.fillRect(0,0,c.width,c.height)}
+    const X=k%cols*W, Y=(k/cols|0)*(h+bar), s=best.t.toFixed(o.max?0:1);
     x.drawImage(v,X,Y,W,h);x.fillStyle="#fff";x.font="26px sans-serif";x.fillText(s+" s",X+12,Y+h+26);at.push(s);
-    if(k===per-1||i===n-1)out.push(await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86)));
+    if(++k===per)await flush();
   }
+  await flush();
   await go(was).catch(()=>{});
   if(dark>n*.7)throw{code:"dark"};
   return{out,at};
@@ -412,6 +423,13 @@ season:`ابحث أولًا، وخذ الأحدث تاريخًا إذا تعار
 ### ماذا يضيف المدرب (المؤكد من سجله، ثم ما لا نعرفه بعد)
 ### ماذا يجب أن يتغير في الملعب (شيئان على الأكثر، بآلية واضحة وثمن كل واحد)
 ### راقب في المباريات الثلاث القادمة (علامات تقول إن الفريق في الطريق، أو إن الموضوع انتهى)`,
+film:`شاهدت لقطات موزعة على المباراة كلها ولحظات منها عن قرب. حللها منها هي:
+### الحكم (ما الذي حسمها أو ميّزها)
+### شكل الفريقين (بالكرة وبدونها، وما تغيّر بين الأجزاء، مع وقت التسجيل)
+### ما تكرر (نمطان على الأكثر، وكم مرة ظهر كل واحد)
+### اللحظات القريبة (كيف حدثت ومن تأخر)
+### التعديل (واحد فقط، وثمنه)
+### ما لم أره (ما لا تسمح اللقطات بالحكم عليه)`,
 clip:`حلل هذا المقطع نفسه، ولا تتكلم عن باقي المباراة:
 ### الحكم (ما الذي صنع اللقطة أو أفسدها، في جملتين)
 ### كيف حدثت (خطوة خطوة، مع الثانية)
@@ -419,23 +437,62 @@ clip:`حلل هذا المقطع نفسه، ولا تتكلم عن باقي ال
 ### الحل الأفضل (قرار واحد كان سيغيّر النهاية، وثمنه)
 ### كيف تدربه (تمرين قصير يعالج السبب)`};
 let cutting=false;
+// A full match: wide shots spread over every part, one reading per part, then a close look at the moments those readings point to.
+const PART=(i,n,at)=>`هذه لقطات متفرقة من الجزء ${i} من ${n} من تسجيل مباراة كرة قدم. تحت كل لقطة وقتها بالثواني في التسجيل، والترتيب من اليسار إلى اليمين ثم إلى الأسفل. الأوقات: ${at.join("، ")}.
+بين اللقطة والتي بعدها ثوانٍ كثيرة، فلا تصف حركة بينهما. اقرأ الشكل المتكرر، واكتب فقط ما يظهر:
+- الشاشة: النتيجة ودقيقة المباراة في أول الجزء وآخره، ولون كل فريق. إذا تغيرت النتيجة فاذكر بين أي وقتين.
+- شكل كل فريق بالكرة وبدونها، وكم لقطة تؤيد ذلك.
+- ارتفاع آخر خط لكل فريق، وعدد من يضغط، وأين تكون الكرة غالبًا.
+- ما تغيّر خلال الجزء.
+ما لا يتضح قل إنه غير واضح، ولا تخمن هوية لاعب. بحد أقصى 150 كلمة. ثم اكتب آخر سطر بهذا الشكل بالضبط، بوقتين على الأكثر بالثواني من القائمة تستحق النظر عن قرب (قبل تغير النتيجة، أو هجمة قرب المنطقة):
+لحظات: 120, 340`;
+async function film(signal,say,it){
+  const v=$("clip"), D=v.duration, n=parts(), room=Math.min(12,canImg?.maxCount||4), read=[], want=[], opt={signal,modelTier:"complex",cache:false}; let stop="", seen=0;
+  const mm=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+  cutting=true; v.controls=false;
+  try{
+    for(let i=0;i<n&&!stop;i++){
+      const from=D*i/n, to=D*(i+1)/n, f=await frames(room,{from,to,max:room*4,signal,say,name:`الجزء ${i+1} من ${n}، يقطّع`});
+      if(f.at.length<4){read.push(`### من ${mm(from)} إلى ${mm(to)}\nما فيه لعب واضح (استوديو أو استراحة).`);continue}
+      say(`الجزء ${i+1} من ${n}، يشوف ${f.at.length} لقطة…`);
+      try{
+        const t=(await sample(PART(i+1,n,f.at),{...opt,images:f.out})).text, m=t.match(/لحظات\s*:\s*([\d.,،\s]+)/);
+        seen+=f.at.length; read.push(`### من ${mm(from)} إلى ${mm(to)}\n${t.replace(/\**لحظات\s*:.*$/m,"").trim()}`);
+        for(const x of (m?.[1].match(/\d+/g)||[]).slice(0,2))if(+x>=from&&+x<=to)want.push(+x);
+      }catch(e){if(signal.aborted||!read.length)throw e;stop=`توقفت القراءة عند ${mm(from)}: ${ERR[e?.code]||"انقطع الاتصال."}`}
+    }
+    const close=[], pick=[];
+    for(const t of want)if(!pick.some(p=>Math.abs(p-t)<20))pick.push(t);
+    const take=pick.length>4?[0,1,2,3].map(i=>pick[Math.round(i*(pick.length-1)/3)]):pick;
+    for(const [i,t] of take.entries()){
+      if(stop)break;
+      const f=await frames(room,{from:Math.max(0,t-10),to:t+4,signal,say,name:`لحظة ${i+1} من ${take.length}، يقطّع`}); say(`لحظة ${i+1} من ${take.length}، يشوفها عن قرب…`);
+      try{close.push(`### لحظة ${mm(t)} عن قرب\n${(await sample(CLIP(f.at.map(x=>"ث "+x).join("، "),0),{...opt,images:f.out})).text}`);it.pics=[...(it.pics||[]),...f.out]}
+      catch(e){if(signal.aborted)throw e;stop="توقفت قبل إكمال اللحظات القريبة: "+(ERR[e?.code]||"انقطع الاتصال.")}
+    }
+    pics.set(it,{imgs:it.pics}); delete it.pics;
+    if(!seen)throw{code:"nopitch"};
+    return `قرأ ${seen} لقطة موزعة على التسجيل (${mm(D)})، و${close.length} لحظات عن قرب. الأوقات بوقت التسجيل.${stop?" "+stop:""}\n${[...close,...read].join("\n")}`;
+  }finally{cutting=false;v.controls=true}
+}
 async function matchup(){
   if(cutting)return;
   if(busy){deskNote("المحلل يجيب الآن. انتظره أو أوقفه.");return}
   const a=$("ta").value.trim(),b=$("tb").value.trim(),w=$("tw").value.trim(),n=$("tn").value.trim(), season=stage==="season", see=shots.length||clip, only=see&&!season&&!(a&&b);
   if(season?!a:!(a&&b)&&!see){deskNote(season?"اكتب اسم الفريق.":"اكتب اسمي الفريقين، أو أضف مقطعًا أو لقطة من المباراة.");$(a?"tb":"ta").focus();return}
-  deskNote(); const kind=only?"clip":stage, t=season?`${a}، هل ياخذون الدوري؟`:only?(a||b?"مقطع من مباراة "+(a||b):clip?"مقطع من مباراة":"لقطات من مباراة"):`${a} ضد ${b}، ${STAGES[stage][0]}`;
+  deskNote(); const kind=only?(clip&&part==="2"?"film":"clip"):stage, t=season?`${a}، هل ياخذون الدوري؟`:only?(a||b?(part==="2"&&clip?"مباراة ":"مقطع من مباراة ")+(a||b):clip?"مقطع من مباراة":"لقطات من مباراة"):`${a} ضد ${b}، ${STAGES[stage][0]}`;
   let imgs=shots.slice(), look="";
-  if(clip){
+  const all=clip&&part==="2"&&canImg;
+  if(clip&&!all){
     cutting=$("goMatch").disabled=true;
     try{const k=imgs.length,f=await frames(Math.max(1,(canImg?.maxCount||4)-k));imgs=[...imgs,...f.out];look=CLIP(f.at.map(x=>"ث "+x).join("، "),k);deskNote()}
-    catch(e){deskNote(e?.code==="dark"?"المقطع طلع أسود: بعض التطبيقات تمنع تسجيل الشاشة. صوّر التلفزيون أو الشاشة بكاميرا جوال ثاني وأضف المقطع.":"ما قدرت أقطّع هذا المقطع. جرّب مقطعًا أقصر أو ملف MP4.");return}
+    catch(e){deskNote(e?.code==="dark"?DARK:"ما قدرت أقطّع هذا المقطع. جرّب مقطعًا أقصر أو ملف MP4.");return}
     finally{cutting=$("goMatch").disabled=false}
   }
   // For the season verdict, bring back what earlier clips of this team showed.
-  const seen=season?chat.filter(x=>x.eyes&&(x.q+x.full).includes(a.split(" ")[0])).slice(-5).map(x=>`(${x.q}) ${x.eyes.slice(0,1500)}`).join("\n\n"):"";
+  const seen=season?chat.filter(x=>x.eyes&&(x.q+x.full).includes(a.split(" ")[0])).slice(-5).map(x=>`(${x.q}) ${x.eyes.slice(0,3500)}`).join("\n\n"):"";
   ask(`${season?`الفريق: ${a}${w?` (${w})`:""}. السؤال: هل يقدر ياخذ الدوري هذا الموسم؟`:only?`${a||b?"الفريق: "+(a||b)+". ":""}${w?"البطولة: "+w+". ":""}`:`المباراة: ${a} ضد ${b}${w?` (${w})`:""}. إن وُجدت أكثر من مباراة بينهما فخذ الأقرب إلى تاريخ اليوم واذكر تاريخها وبطولتها.`}\n${TASK[kind]}\n\n${n?"ملاحظات السائل: "+n:"السائل لم يكتب ملاحظات."}${seen?"\n\nما ظهر في مقاطع سابقة لهذا الفريق (عينة صغيرة، لا تعممها):\n"+seen:""}${season?"":"\nاختم بكتلة board فيها خطتا الفريقين، والأسماء إن وجدت التشكيلة، وأسهم الفكرة الرئيسية."}`,
-    t,only?"clip":"match",{k:kind,imgs,look,find:n+" لاعب حر ضغط استعادة مساحة وسط"});
+    t,only?"clip":"match",{k:kind,imgs,look,film:all?film:null,find:n+" لاعب حر ضغط استعادة مساحة وسط"});
 }
 $("desk").onsubmit=e=>{e.preventDefault();matchup()};
 $("desk").oninput=()=>snap();
