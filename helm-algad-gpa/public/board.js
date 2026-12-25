@@ -24,8 +24,7 @@ function render(s) {
   $('#kpis').innerHTML = [
     kpi('زوار اليوم', nf.format(s.visitors_today || 0), 'طالب فتح الموقع اليوم'),
     kpi('إجمالي الزوار', nf.format(s.visitors_all || 0), 'من البداية'),
-    kpi('مرات فتح الموقع', nf.format(s.visits_total || 0), 'كل الفتحات'),
-    kpi('حسبوا معدلهم', nf.format(s.calcs || 0), 'نتيجة محسوبة'),
+    kpi('حسبوا معدلهم', nf.format(s.calc_people || 0), 'كل شخص مرة وحدة'),
     kpi('أكثر صف', top, 'استخداماً'),
   ].join('');
   const days = (s.by_day || []).slice().reverse();
