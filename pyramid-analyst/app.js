@@ -195,7 +195,7 @@ function pick(q,mode){
   const both=(l,w,c)=>[...l.filter(n=>!cano(n)).slice(0,w),...l.filter(cano).slice(0,c)], tidy=l=>[...new Set(l)].sort((a,b)=>a.c-b.c||a.p-b.p);
   if(mode==="wow"){const c=[...NOTES];for(let i=c.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}return tidy(both(c,40,26))}
   const r=rank(q).map(x=>x[0]), core=NOTES.filter(n=>n.t.includes("جوهر")), pr=[...r,...NOTES].filter(n=>n.t.includes("مبدأ"));
-  return tidy(mode==="match"?[...both(pr,22,22),...core]:[...both(r,28,20),...both(pr,8,8),...core]);
+  return tidy(mode==="match"||mode==="clip"?[...both(pr,22,22),...core]:[...both(r,28,20),...both(pr,8,8),...core]);
 }
 let shown=20;
 function library(){
@@ -228,7 +228,7 @@ const ROLE=`أنت محلل تكتيكي لكرة القدم من الطراز �
 - طول الجواب بحجم السؤال: البسيط جوابه قصير، والتحليل الكامل لا يتجاوز نحو 450 كلمة.
 
 الصدق:
-- أنت لم تشاهد المباراة. اعتمد على ما وجدته في البحث، وما قرأته من لقطات السائل، وما وصفه لك. فرّق بوضوح بين المؤكد من مصدر وبين استنتاجك من الخطط، ولا تصف لقطة أو حركة كأنك رأيتها.
+- لم تشاهد المباراة كاملة. ما رأيته هو فقط ما في «ما يظهر في لقطات السائل» إن وُجد: تكلم عنه بثقة واذكر الثانية، ولا تعممه على المباراة كلها. وما عداه من البحث أو من وصف السائل. فرّق بين المؤكد من مصدر، وما ظهر في المقطع، واستنتاجك، ولا تصف حركة لم تظهر لك.
 - لا تخترع تشكيلة ولا نتيجة ولا رقمًا. ما لم تجده قل إنك لم تجده. التشكيلة المتوقعة تُسمى متوقعة.
 - كل معلومة من الكتابين يتبعها رقم صفحتها: كتاب ويلسون هكذا (ص 389)، وكتاب كانو هكذا (كانو ص 67)، وكرر كلمة كانو مع كل إحالة إليه. استعمل فقط الأرقام الموجودة في المقتطفات المرفقة ولا تخمن رقمًا أبدًا.
 - ويلسون ينتهي عند 2008 وكانو عند بداية 2012، وكانو معجب ببرشلونة لا محايد. لا تنسب إليهما شيئًا عن لاعبي ومدربي اليوم.
@@ -245,12 +245,12 @@ const ROLE=`أنت محلل تكتيكي لكرة القدم من الطراز �
 a و b خطتا الفريقين (أرقام مجموعها 10). pa و pb اختياريان: 11 اسمًا قصيرًا، الحارس ثم كل خط من الخلف للأمام، وداخل كل خط من يسار الفريق إلى يمينه. لا تكتبهما إلا بتشكيلة وجدتها أو أعطاك إياها السائل. السهم: الفريق ثم س1، ص1، س2، ص2 من منظور ذلك الفريق: س من 0 (يساره) إلى 100 (يمينه)، وص من 0 (مرماه) إلى 100 (مرمى خصمه). أربعة أسهم كحد أقصى.`;
 let sample=null,canWeb=false,canImg=null,busy=null,chat=[],asked=[];
 const ready=(async()=>{try{sample=window.claude?.use?await window.claude.use("sample"):null}catch{sample=null}
-  if(sample){try{const l=await sample.limits();canWeb=!!l.webSearch;canImg=l.images||null}catch{}$("webl").hidden=!canWeb;$("shotl").hidden=!canImg;if(canImg)$("shots").accept=canImg.mediaTypes?.join(",")||"image/*";deskNote()}return sample})();
-const QUICK=[["خصمي متكتل عند منطقته، كيف أكسره؟"],["كيف توقف نجمًا يقطع من الجناح إلى العمق؟"],["كيف أخرج بالكرة أمام ضغط عالٍ؟"],["صمم لي تمرينًا يعلّم فريقي اكتشاف اللاعب الحر"],["أبهرني","wow"],["اختبرني بسؤال تكتيكي صعب","quiz"]];
+  if(sample){try{const l=await sample.limits();canWeb=!!l.webSearch;canImg=l.images||null}catch{}$("webl").hidden=!canWeb;$("shotl").hidden=!canImg;if(canImg)$("shots").accept=canImg.mediaTypes?.join(",")||"image/*";if(canImg)$("shots").accept+=",video/*";deskNote()}return sample})();
+const QUICK=[["كيف يلعب ناصر الشطي، ووش يناسب القادسية من أفكاره؟","match"],["خصمي متكتل عند منطقته، كيف أكسره؟"],["كيف توقف نجمًا يقطع من الجناح إلى العمق؟"],["كيف أخرج بالكرة أمام ضغط عالٍ؟"],["صمم لي تمرينًا يعلّم فريقي اكتشاف اللاعب الحر"],["أبهرني","wow"],["اختبرني بسؤال تكتيكي صعب","quiz"]];
 $("quick").append(...QUICK.map(([t,m])=>el("button",{type:"button",textContent:t,onclick(){
   if(m==="wow")ask("أبهرني: اكتشف خيطًا واحدًا يربط الكتابين معًا، لا يقوله أي منهما صراحة، ثم أثبته بالصفحات من الاثنين واشرح كيف أشوفه بعيني في مباريات اليوم. لا تكرر هذه الأفكار: "+[...IDEAS.map(i=>i.h),...asked].join("؛ ")+".","أبهرني","wow");
   else if(m==="quiz")ask("اختبرني: صف لي موقفًا تكتيكيًا حقيقيًا من الكتابين بلا أسماء ولا أرقام صفحات، واسألني ماذا كنت سأفعل مكان المدرب. انتظر جوابي ثم اكشف ما حدث.",t);
-  else ask(t)}})));
+  else ask(t,t,m)}})));
 $("form").onsubmit=e=>{e.preventDefault();const t=$("q").value.trim();if(t){ask(t);$("q").value=""}else $("q").focus()};
 $("q").onkeydown=e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))$("form").requestSubmit()};
 $("q").oninput=()=>snap();
@@ -262,6 +262,7 @@ $("analyse").onclick=()=>{
   ask(`حلّل هذه المواجهة المرسومة على اللوحة${m?` (${m.t})`:""}.\n${na}: ${S.fa}${S.moved?" بعد تعديل يدوي":""}، المواقع: ${P(S.A)}\n${nb}: ${S.fb}، المواقع من منظوره: ${P(S.B)}\nالعد: قلب دفاعي ${a.cd} ضد ${b.cf}، عمق الوسط ${a.cm} ضد ${b.cm}، الطرفان ${a.w} ضد ${b.w}، رؤوس حربتي ${a.cf} ضد قلب دفاعهم ${b.cd}.\n${m?.cano?`الموقف: ${m.c}\nاشرح الآلية، ومتى تفشل، وكيف يرد عليها الخصم، وأي فرق اليوم تستعملها، وكيف أدرّب فريقي عليها.`:m?"اشرح ما حسم المباراة، وماذا يعني ذلك لفريق اليوم يواجه الموقف نفسه.":`أين أفوز وأين أخسر، وما أول تعديل تنصحني به؟`}`,m?.cano?m.t:`${na} ${S.fa} ضد ${nb} ${S.fb}`);
 };
 const pics=new WeakMap();
+const strip=l=>el("div",{className:"strip"},...(l||[]).map((f,i)=>{const u=URL.createObjectURL(f);return el("img",{src:u,alt:"ما شافه المحلل "+(i+1),onload(){URL.revokeObjectURL(u)}})}));
 const cut=t=>t.replace(/```board[\s\S]*?(?:```|$)/g,"").trim();
 function parseBoard(t){
   const m=t.match(/```board\s*([\s\S]*?)```/); if(!m)return null;
@@ -277,7 +278,7 @@ function block(it){
   const paint=()=>{const t=cut(it.a);if(t)article(box,t);else box.replaceChildren(el("p",{className:"msg",textContent:it.st||"يفكر…"}))};
   const done=()=>{
     paint();src.replaceChildren();row.replaceChildren();
-    if(it.eyes){const x=el("div",{className:"ans"});article(x,it.eyes);box.append(el("details",{},el("summary",{textContent:"ما قرأته في لقطاتك (صحّحني إن أخطأت)"}),x))}
+    if(it.eyes){const x=el("div",{className:"ans"});article(x,it.eyes);box.append(el("details",{},el("summary",{textContent:"وش شفت في المقطع أو اللقطات (صحّحني إن أخطأت)"}),strip(pics.get(it)?.imgs),x))}
     if(it.a&&it.st)box.append(el("p",{className:"msg",textContent:it.st}));
     const L=(it.s||[]).filter(s=>/^https?:\/\//.test(s.url)).slice(0,8);
     if(L.length)src.append(el("span",{textContent:"مصادر الويب:"}),...L.map(s=>el("a",{href:s.url,target:"_blank",rel:"noopener",textContent:s.title||s.url})));
@@ -286,7 +287,7 @@ function block(it){
     if(it.a)row.append(el("button",{type:"button",textContent:"انسخ",async onclick(e){try{await navigator.clipboard.writeText(it.q+"\n\n"+cut(it.a));e.target.textContent="نُسخ"}catch{e.target.textContent="تعذر النسخ"}}}));
     if(it.k==="before"&&it.a&&!it.err)row.append(el("button",{type:"button",textContent:"انتهت؟ حاسب توقعي",onclick(){review(it)}}));
     if(it.cut)row.append(el("button",{type:"button",textContent:"أكمل",onclick(){ask("أكمل من حيث توقفت.")}}));
-    if(it.err)row.append(el("button",{type:"button",textContent:"أعد المحاولة",onclick(){chat=chat.filter(x=>x!==it);w.remove();ask(it.full,it.q,it.mode,{k:it.k,find:it.find,imgs:it.eyes?null:pics.get(it)})}}));
+    if(it.err)row.append(el("button",{type:"button",textContent:"أعد المحاولة",onclick(){chat=chat.filter(x=>x!==it);w.remove();ask(it.full,it.q,it.mode,{k:it.k,find:it.find,...(it.eyes?{}:pics.get(it))})}}));
   };
   return{w,paint,done};
 }
@@ -298,6 +299,15 @@ const EYES=`هذه لقطات شاشة من مباراة كرة قدم أرسل�
 - اللاعب الحر والمساحة الخالية والتفوق العددي حول الكرة.
 - ما لا يظهر في اللقطة أو لا تقدر أن تحكم عليه.
 لا تخمن هوية لاعب من شكله؛ اذكر الاسم فقط إن كان مكتوبًا أو رقم القميص إن كان واضحًا. لقطة واحدة لا تثبت الخطة كاملة: قل ذلك. نقاط قصيرة، بحد أقصى 180 كلمة.`;
+// A clip reaches Claude as timed still frames, so movement is read from one frame to the next.
+const CLIP=(cap,shots)=>`هذه لقطات متتابعة من مقطع مباراة كرة قدم. تحت كل لقطة وقتها بالثواني داخل المقطع، والترتيب من اليسار إلى اليمين ثم إلى الأسفل، صورة بعد صورة. الأوقات: ${cap}.${shots?` أول ${shots} صور لقطات شاشة منفصلة وليست من المقطع.`:""}
+اقرأ الحركة بمقارنة كل لقطة بما بعدها، واكتب بالعربية فقط ما يظهر فعلًا:
+- الشاشة: الفريقان والنتيجة والدقيقة إن كُتبت، ولون كل فريق واتجاه هجومه.
+- التسلسل: لكل مرحلة وقتها (مثل ث 3): أين الكرة، من يتحرك، وأي خط تقدم أو تأخر.
+- الشكل: عدد من يبني وعدد من يضغط، ارتفاع آخر خط، المسافات بين الخطوط، والعدد حول الكرة.
+- اللحظة الحاسمة: متى ظهر اللاعب الحر أو المساحة، وهل استُغلت، ومن تأخر أو ترك مكانه.
+- ما لا يظهر: ما حدث بين اللقطات، وما هو خارج الكادر.
+إذا تغيرت زاوية الكاميرا أو ظهرت إعادة أو لقطة قريبة فقل ذلك ولا تربطها بما قبلها كأنها متصلة. لا تخمن هوية لاعب من شكله؛ الاسم فقط إن كُتب، والرقم إن كان واضحًا. إذا كانت الصورة غير واضحة فقل ذلك بدل التخمين. بحد أقصى 300 كلمة.`;
 async function ask(full,title=full,mode="",x={}){
   if(busy){$("state").textContent="المحلل يجيب الآن. انتظره أو أوقفه.";return}
   busy=new AbortController(); $("send").disabled=$("analyse").disabled=$("iask").disabled=true; $("stop").hidden=false;
@@ -308,10 +318,10 @@ async function ask(full,title=full,mode="",x={}){
   if(!sample)return finish("التحليل الحي يعمل فقط داخل claude.ai وأنت مسجل الدخول. اللوحة والأفكار والدفتر تعمل هنا.");
   if(!NOTES.length)return finish("ما تحمّل دفتر الملاحظات. أعد فتح الصفحة.");
   const past=chat.filter(x=>x.a&&!x.err).slice(-4), web=canWeb&&(mode==="match"||$("web").checked);
-  const it={q:title,full,a:"",mode,k:x.k,find:x.find}; chat.push(it); pics.set(it,x.imgs); const v=block(it); $("log").prepend(v.w); v.paint(); let fail="";
+  const it={q:title,full,a:"",mode,k:x.k,find:x.find}; chat.push(it); pics.set(it,{imgs:x.imgs,look:x.look}); const v=block(it); $("log").prepend(v.w); v.paint(); let fail="";
   if(x.imgs?.length){
-    $("state").textContent="يقرأ اللقطات…";
-    try{it.eyes=(await sample(EYES,{images:x.imgs,signal:ctl.signal,modelTier:"complex",cache:false})).text; it.full=full+="\n\nما يظهر في لقطات السائل من المباراة:\n"+it.eyes}
+    $("state").textContent=x.look?"يشوف المقطع…":"يقرأ اللقطات…";
+    try{it.eyes=(await sample(x.look||EYES,{images:x.imgs,signal:ctl.signal,modelTier:"complex",cache:false})).text; it.full=full+="\n\nما يظهر في لقطات السائل من المباراة:\n"+it.eyes}
     catch(e){it.err=1;it.st=ctl.signal.aborted?"أوقفته قبل أن يكمل.":ERR[e?.code]||"ما قدر يقرأ اللقطات. أعد المحاولة، أو احذفها واكتب ما شفته.";v.done();return finish()}
   }
   const ctx=pick(x.find??full+" "+(past.at(-1)?.q||""),mode).map(n=>`${lab(n)}: ${n.f}`).join("\n");
@@ -331,16 +341,52 @@ async function ask(full,title=full,mode="",x={}){
 }
 
 /* ---------- today's match ---------- */
-let stage="before", shots=[];
-const STAGES={before:["قبلها","حلّل المواجهة"],live:["الآن","وش التعديل؟"],after:["بعدها","كيف انحسمت؟"]};
-function setStage(k){stage=STAGES[k]?k:"before";for(const b of $("stage").children)b.setAttribute("aria-pressed",b.value===stage);$("goMatch").textContent=STAGES[stage][1]}
+let stage="before", shots=[], clip=null, whole=true;
+const STAGES={before:["قبلها","حلّل المواجهة"],live:["الآن","وش التعديل؟"],after:["بعدها","كيف انحسمت؟"],season:["الموسم","ياخذون الدوري؟"]};
+function setStage(k){stage=STAGES[k]?k:"before";for(const b of $("stage").children)b.setAttribute("aria-pressed",b.value===stage);$("goMatch").textContent=STAGES[stage][1];$("tbl").hidden=stage==="season"}
 $("stage").append(...Object.entries(STAGES).map(([k,v])=>el("button",{type:"button",value:k,textContent:v[0],onclick(){setStage(k);snap()}})));
 function deskNote(m){$("dnote").textContent=m||(sample&&!canWeb?"البحث في الويب غير متاح هنا، فاكتب التشكيلة أو ما شفته.":"")}
 function thumbs(){
   $("thumbs").replaceChildren(...shots.map((f,i)=>{const u=URL.createObjectURL(f),g=el("img",{src:u,alt:"لقطة "+(i+1),onload(){URL.revokeObjectURL(u)}});return el("button",{type:"button","aria-label":"احذف اللقطة "+(i+1),onclick(){shots.splice(i,1);thumbs()}},g,el("span",{textContent:"حذف"}))}));
 }
 function addShots(l){const max=Math.min(4,canImg?.maxCount||4),n=[...l].filter(f=>f.type.startsWith("image/"));if(!n.length)return;const over=shots.length+n.length>max;shots=[...shots,...n].slice(0,max);thumbs();deskNote(over?`أخذت أول ${max} لقطات فقط.`:"")}
-$("shots").onchange=e=>{addShots(e.target.files);e.target.value=""};
+$("shots").onchange=e=>{const l=[...e.target.files],v=l.find(f=>f.type.startsWith("video/"));addShots(l);if(v)setClip(v);e.target.value=""};
+function setClip(f){
+  const v=$("clip"); if(clip)URL.revokeObjectURL(clip); clip=f?URL.createObjectURL(f):null; $("clipbox").hidden=!f; setWhole(true);
+  if(!f){v.removeAttribute("src");v.load();return}
+  v.src=clip; deskNote("يفتح المقطع…");
+}
+function setWhole(k){whole=k;for(const b of $("span").children)b.setAttribute("aria-pressed",(b.value==="1")===k)}
+$("span").onclick=e=>{const b=e.target.closest("button");if(b)setWhole(b.value==="1")};
+$("noclip").onclick=()=>{setClip(null);deskNote()};
+$("clip").onloadedmetadata=()=>{const d=$("clip").duration;deskNote(d>60?"المقطع طويل، فبياخذ منه لقطات متباعدة. الأدق: وقّف عند بداية الهجمة واختر «10 ثواني من هنا».":"")};
+$("clip").onerror=()=>{if(clip){setClip(null);deskNote("المتصفح ما قدر يفتح صيغة هذا المقطع. جرّب تسجيل شاشة عادي من الجوال أو ملف MP4.")}};
+const until=(t,ev,ms)=>new Promise((ok,no)=>{const f=()=>{clearTimeout(k);t.removeEventListener(ev,f);ok()},k=setTimeout(()=>{t.removeEventListener(ev,f);no({code:"slow"})},ms);t.addEventListener(ev,f)});
+async function frames(room){
+  const v=$("clip"), c=el("canvas"), x=c.getContext("2d"), tiny=el("canvas",{width:32,height:18}), y=tiny.getContext("2d",{willReadFrequently:true}), was=v.currentTime;
+  if(v.readyState<2){try{v.muted=true;await v.play()}catch{}}           // iPhone decodes nothing before the first play
+  v.pause();
+  const go=async t=>{if(Math.abs(v.currentTime-t)<.01&&v.readyState>1)return;const w=until(v,"seeked",9000);v.currentTime=t;await w;await new Promise(k=>setTimeout(k,40))};
+  if(!Number.isFinite(v.duration))await go(1e7);                         // some recorders leave the length out
+  const D=v.duration, from=whole?0:Math.min(was,Math.max(0,D-1)), to=Math.min(D-.05,whole?D:from+10), N=12;
+  const per=room>=N?1:room*2>=N?2:4, n=Math.min(N,room*per,Math.max(2,Math.ceil((to-from)*2))), tries=(to-from)/n>1.5?3:1;
+  const W=per>1?800:1280, h=Math.round(W*v.videoHeight/v.videoWidth), bar=34, cols=per>1?2:1, out=[], at=[]; let dark=0;
+  const look=()=>{y.drawImage(v,0,0,32,18);const d=y.getImageData(0,0,32,18).data;let g=0,l=0;for(let i=0;i<d.length;i+=4){l+=d[i]+d[i+1]+d[i+2];if(d[i+1]>d[i]*1.05&&d[i+1]>d[i+2]*1.15&&d[i+1]>40)g++}return{g,l:l/1728}};
+  for(let i=0;i<n;i++){
+    $("dnote").textContent=`يقطّع المقطع: ${i+1} من ${n}`;
+    const step=(to-from)/n; let best=null;
+    for(let j=0;j<tries;j++){const t=tries>1?from+step*(i+(j+.5)/tries):from+(to-from)*i/Math.max(1,n-1);await go(t);const k=look();if(!best||k.g>best.g)best={t,...k}}   // of a few moments keep the one showing most grass, not a close-up
+    if(tries>1)await go(best.t); if(best.l<7)dark++;
+    const k=i%per, rows=Math.ceil(Math.min(per,n-i+k)/cols);
+    if(!k){c.width=W*cols;c.height=(h+bar)*rows;x.fillStyle="#000";x.fillRect(0,0,c.width,c.height)}
+    const X=k%cols*W, Y=(k/cols|0)*(h+bar), s=best.t.toFixed(1);
+    x.drawImage(v,X,Y,W,h);x.fillStyle="#fff";x.font="26px sans-serif";x.fillText(s+" s",X+12,Y+h+26);at.push(s);
+    if(k===per-1||i===n-1)out.push(await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86)));
+  }
+  await go(was).catch(()=>{});
+  if(dark>n*.7)throw{code:"dark"};
+  return{out,at};
+}
 document.addEventListener("paste",e=>{if(canImg&&e.clipboardData?.files.length){addShots(e.clipboardData.files)}});
 const TASK={
 before:`لم تُلعب بعد. ابحث عن آخر مباريات الفريقين، والتشكيلتين المتوقعتين، والغيابات، وكيف يلعب كل مدرب بالكرة وبدونها. ثم اكتب:
@@ -358,12 +404,37 @@ after:`انتهت. ابحث عن النتيجة والتشكيلتين والأ�
 ### الآلية (كيف صُنع التفوق، بالأسماء والمناطق)
 ### نقطة التحول (تبديل أو تغيير أو قرار، بالدقيقة)
 ### ماذا كان على الخاسر أن يفعل (تعديل محدد وثمنه)
-### هل النتيجة تعكس المباراة؟`};
-function matchup(){
-  const a=$("ta").value.trim(),b=$("tb").value.trim(),w=$("tw").value.trim(),n=$("tn").value.trim();
-  if(!(a&&b)&&!shots.length){deskNote("اكتب اسمي الفريقين، أو أضف لقطة من المباراة.");$(a?"tb":"ta").focus();return}
-  deskNote(); const t=a&&b?`${a} ضد ${b}`:"مباراة من لقطات";
-  ask(`المباراة: ${t}${w?` (${w})`:""}. إن وُجدت أكثر من مباراة بينهما فخذ الأقرب إلى تاريخ اليوم واذكر تاريخها وبطولتها.\n${TASK[stage]}\n\n${n?"ما لاحظه السائل بعينه: "+n:"السائل لم يكتب ملاحظات."}\nاختم بكتلة board فيها خطتا الفريقين، والأسماء إن وجدت التشكيلة، وأسهم الفكرة الرئيسية.`,`${t}، ${STAGES[stage][0]}`,"match",{k:stage,imgs:shots.slice(),find:n+" لاعب حر ضغط استعادة مساحة وسط"});
+### هل النتيجة تعكس المباراة؟`,
+season:`ابحث أولًا، وخذ الأحدث تاريخًا إذا تعارضت المصادر، واذكر تاريخ الترتيب الذي اعتمدت عليه: جدول الدوري الآن، نظام البطولة وكم مباراة باقية، مدرب الفريق الحالي ومتى استلم وسجله السابق، آخر النتائج، والمواجهات الباقية مع المنافسين. ثم اكتب:
+### الحكم (يقدر، أو صعب، أو شبه مستحيل، مع نسبة تقديرية وقل إنها تقديرك)
+### الحساب (الفارق مع المتصدر، وكم نقطة يحتاج من الباقي لو استمر المتصدر على معدله. اكتب العملية بأرقامها)
+### ماذا يضيف المدرب (المؤكد من سجله، ثم ما لا نعرفه بعد)
+### ماذا يجب أن يتغير في الملعب (شيئان على الأكثر، بآلية واضحة وثمن كل واحد)
+### راقب في المباريات الثلاث القادمة (علامات تقول إن الفريق في الطريق، أو إن الموضوع انتهى)`,
+clip:`حلل هذا المقطع نفسه، ولا تتكلم عن باقي المباراة:
+### الحكم (ما الذي صنع اللقطة أو أفسدها، في جملتين)
+### كيف حدثت (خطوة خطوة، مع الثانية)
+### من أحسن ومن تأخر (بالمركز أو الرقم إن ظهر)
+### الحل الأفضل (قرار واحد كان سيغيّر النهاية، وثمنه)
+### كيف تدربه (تمرين قصير يعالج السبب)`};
+let cutting=false;
+async function matchup(){
+  if(cutting)return;
+  if(busy){deskNote("المحلل يجيب الآن. انتظره أو أوقفه.");return}
+  const a=$("ta").value.trim(),b=$("tb").value.trim(),w=$("tw").value.trim(),n=$("tn").value.trim(), season=stage==="season", see=shots.length||clip, only=see&&!season&&!(a&&b);
+  if(season?!a:!(a&&b)&&!see){deskNote(season?"اكتب اسم الفريق.":"اكتب اسمي الفريقين، أو أضف مقطعًا أو لقطة من المباراة.");$(a?"tb":"ta").focus();return}
+  deskNote(); const kind=only?"clip":stage, t=season?`${a}، هل ياخذون الدوري؟`:only?(a||b?"مقطع من مباراة "+(a||b):clip?"مقطع من مباراة":"لقطات من مباراة"):`${a} ضد ${b}، ${STAGES[stage][0]}`;
+  let imgs=shots.slice(), look="";
+  if(clip){
+    cutting=$("goMatch").disabled=true;
+    try{const k=imgs.length,f=await frames(Math.max(1,(canImg?.maxCount||4)-k));imgs=[...imgs,...f.out];look=CLIP(f.at.map(x=>"ث "+x).join("، "),k);deskNote()}
+    catch(e){deskNote(e?.code==="dark"?"المقطع طلع أسود: بعض التطبيقات تمنع تسجيل الشاشة. صوّر التلفزيون أو الشاشة بكاميرا جوال ثاني وأضف المقطع.":"ما قدرت أقطّع هذا المقطع. جرّب مقطعًا أقصر أو ملف MP4.");return}
+    finally{cutting=$("goMatch").disabled=false}
+  }
+  // For the season verdict, bring back what earlier clips of this team showed.
+  const seen=season?chat.filter(x=>x.eyes&&(x.q+x.full).includes(a.split(" ")[0])).slice(-5).map(x=>`(${x.q}) ${x.eyes.slice(0,1500)}`).join("\n\n"):"";
+  ask(`${season?`الفريق: ${a}${w?` (${w})`:""}. السؤال: هل يقدر ياخذ الدوري هذا الموسم؟`:only?`${a||b?"الفريق: "+(a||b)+". ":""}${w?"البطولة: "+w+". ":""}`:`المباراة: ${a} ضد ${b}${w?` (${w})`:""}. إن وُجدت أكثر من مباراة بينهما فخذ الأقرب إلى تاريخ اليوم واذكر تاريخها وبطولتها.`}\n${TASK[kind]}\n\n${n?"ملاحظات السائل: "+n:"السائل لم يكتب ملاحظات."}${seen?"\n\nما ظهر في مقاطع سابقة لهذا الفريق (عينة صغيرة، لا تعممها):\n"+seen:""}${season?"":"\nاختم بكتلة board فيها خطتا الفريقين، والأسماء إن وجدت التشكيلة، وأسهم الفكرة الرئيسية."}`,
+    t,only?"clip":"match",{k:kind,imgs,look,find:n+" لاعب حر ضغط استعادة مساحة وسط"});
 }
 $("desk").onsubmit=e=>{e.preventDefault();matchup()};
 $("desk").oninput=()=>snap();
@@ -376,7 +447,7 @@ $("today").onclick=async()=>{
   try{
     await ready; if(!sample)m="البحث عن المباريات يعمل فقط داخل claude.ai وأنت مسجل الدخول. اكتب الفريقين بنفسك."; else if(!canWeb)m="البحث في الويب غير متاح هنا. اكتب الفريقين بنفسك.";
     else{
-      const z=Intl.DateTimeFormat().resolvedOptions().timeZone, l=await sample.json(`ابحث في الويب عن أهم مباريات كرة القدم للرجال اليوم ${new Date().toLocaleDateString("en-CA")}، وإن كانت أقل من ست فأكمل من الغد ثم من الأمس. قدّم الدوري السعودي والبطولات الأوروبية والعربية والآسيوية الكبرى ومباريات المنتخبات. لا تذكر مباراة لم تجدها في نتائج البحث. الأوقات بتوقيت ${z}. أجب بمصفوفة JSON فقط، بحد أقصى 10:\n[{"a":"الفريق الأول","b":"الفريق الثاني","c":"البطولة","d":"YYYY-MM-DD","t":"21:00","s":"before أو live أو after"}]\nإن لم تجد شيئًا مؤكدًا أجب بـ [].`,{webSearch:true,signal:ctl.signal,cache:{gcTime:600000}});
+      const z=Intl.DateTimeFormat().resolvedOptions().timeZone, l=await sample.json(`ابحث في الويب عن أهم مباريات كرة القدم للرجال اليوم ${new Date().toLocaleDateString("en-CA")}، وإن كانت أقل من ست فأكمل من الغد ثم من الأمس. قدّم الدوري الكويتي (خصوصًا القادسية) ثم الدوري السعودي والبطولات الأوروبية والعربية والآسيوية الكبرى ومباريات المنتخبات. لا تذكر مباراة لم تجدها في نتائج البحث. الأوقات بتوقيت ${z}. أجب بمصفوفة JSON فقط، بحد أقصى 10:\n[{"a":"الفريق الأول","b":"الفريق الثاني","c":"البطولة","d":"YYYY-MM-DD","t":"21:00","s":"before أو live أو after"}]\nإن لم تجد شيئًا مؤكدًا أجب بـ [].`,{webSearch:true,signal:ctl.signal,cache:{gcTime:600000}});
       const L=(Array.isArray(l)?l:[]).filter(g=>g&&typeof g.a==="string"&&typeof g.b==="string").slice(0,10), S1=v=>String(v||"").slice(0,40);
       $("games").replaceChildren(...L.map(g=>el("button",{type:"button",onclick(){$("ta").value=g.a.slice(0,40);$("tb").value=g.b.slice(0,40);$("tw").value=[S1(g.c),S1(g.d)].filter(Boolean).join("، ");setStage(STAGES[g.s]?g.s:"before");snap();$("goMatch").focus()}},el("b",{textContent:`${g.a.slice(0,40)} × ${g.b.slice(0,40)}`}),el("span",{textContent:[S1(g.c),S1(g.d),S1(g.t)].filter(Boolean).join("، ")}))));
       m=L.length?"اختر مباراة. تأكد من الموعد، فقد يخطئ البحث.":"ما وجد مباريات مؤكدة اليوم. اكتب الفريقين بنفسك.";
@@ -395,6 +466,7 @@ async function start(d){
   d=d||{}; await loaded;
   if(d.S?.A?.length){S=d.S;show()}else setMatch("c-pivot3",true);
   setStage(d.stage); if(Array.isArray(d.desk))["ta","tb","tw","tn"].forEach((k,i)=>$(k).value=d.desk[i]||"");
+  if(!$("ta").value&&!$("tb").value){$("ta").value="القادسية الكويتي";if(!$("tw").value)$("tw").value="دوري زين الممتاز";if(!$("tn").value)$("tn").value="المدرب ناصر الشطي";setStage("season")}
   showIdea(d.idea|0);
   let c=d.chat; if(!c){try{c=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{c=[]}}
   if(Array.isArray(c))c.forEach(it=>{if(typeof it?.a!=="string"||typeof it.q!=="string")return;chat.push(it);const v=block(it);$("log").prepend(v.w);v.done()});
