@@ -325,7 +325,8 @@ async function ask(full,title=full,mode="",x={}){
     catch(e){it.err=1;it.st=ctl.signal.aborted?"أوقفته قبل أن يكمل.":ERR[e?.code]||"ما قدر يقرأ اللقطات. أعد المحاولة، أو احذفها واكتب ما شفته.";v.done();return finish()}
   }
   const ctx=pick(x.find??full+" "+(past.at(-1)?.q||""),mode).map(n=>`${lab(n)}: ${n.f}`).join("\n");
-  const last=`مقتطفات من الكتابين لها صلة:\n${ctx}\n\n${web?"ابحث في الويب عن الحقائق الحديثة قبل أن تحكم. ":mode==="match"?"البحث غير متاح هنا: قل ذلك في أول سطر، وحلل فقط بما كتبه السائل وبما أنت متأكد منه. ":""}تاريخ اليوم: ${new Date().toLocaleDateString("en-CA")}\n\nالسؤال: ${full}`;
+  const file=FILES.filter(f=>f.team.test(full)&&!f.not.test(full)).map(f=>f.x).join("\n\n");
+  const last=`مقتطفات من الكتابين لها صلة:\n${ctx}\n\n${file?file+"\n\n":""}${web?"ابحث في الويب عن الحقائق الحديثة قبل أن تحكم. ":mode==="match"?"البحث غير متاح هنا: قل ذلك في أول سطر، وحلل فقط بما كتبه السائل وبما أنت متأكد منه. ":""}تاريخ اليوم: ${new Date().toLocaleDateString("en-CA")}\n\nالسؤال: ${full}`;
   const msgs=[]; past.forEach(x=>msgs.push({role:"user",content:x.full},{role:"assistant",content:cut(x.a)})); msgs.push({role:"user",content:last}); msgs[0]={role:"user",content:ROLE+"\n\n---\n\n"+msgs[0].content};
   $("state").textContent=web?"يبحث ثم يحلل، قد يأخذ دقيقة…":"يراجع الكتابين…";
   try{
