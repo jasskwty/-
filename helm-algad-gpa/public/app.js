@@ -304,7 +304,7 @@ function update() {
     sendTimer = setTimeout(() => {
       if (sig === sentSig) return;
       sentSig = sig;
-      track('calc', { track: tk(), study: state.study, scores });
+      track('calc', { track: tk(), study: state.study, scores, percent: r.percent, gpa: r.gpa, letter: r.letter });
     }, 2500);
   }
 }

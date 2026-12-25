@@ -125,7 +125,7 @@ function update() {
     $('#rStatus').className = `status ${r.failed === 0 ? 'ok' : 'warn'}`;
     // سجّل لما تكتمل، ومرة وحدة لكل نتيجة
     const sig = JSON.stringify([state.grade, scores]);
-    if (sig !== sent) { sent = sig; track('calc', { track: state.grade, study: 'morning', scores }); }
+    if (sig !== sent) { sent = sig; track('calc', { track: state.grade, study: 'morning', scores, percent: r.percent, gpa: r.gpa, letter: r.letter }); }
   }
 }
 
