@@ -3,6 +3,7 @@ import {
   cumulative, neededIn12, CUMULATIVE_WEIGHTS,
 } from '/shared/config.js';
 import { drawResultCard } from '/card.js';
+import { sendEvent } from '/live.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const STORE = 'helm-state-v1';
@@ -32,7 +33,7 @@ const visitor = (() => {
   }
   return v;
 })();
-function track() { /* موقع ثابت بدون سيرفر: ما نرسل شي */ }
+function track(kind, data = {}) { sendEvent(kind, data); }
 track('visit');
 
 // ===== أدوات =====

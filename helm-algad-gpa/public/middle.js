@@ -1,4 +1,5 @@
 import { TRACKS, LINKS, CONTACT, computeResult, gradeFor, scaleFor } from '/shared/config.js';
+import { sendEvent } from '/live.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const STORE = 'helm-mid-v1';
@@ -19,7 +20,7 @@ const visitor = (() => {
   }
   return v;
 })();
-function track() { /* موقع ثابت بدون سيرفر: ما نرسل شي */ }
+function track(kind, data = {}) { sendEvent(kind, data); }
 track('visit');
 
 const fmt = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m));
