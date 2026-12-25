@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>المحلل التكتيكي</title>
-<meta name="claude:search" content="محلل كرة قدم بالذكاء الاصطناعي مبني على قراءة كتاب «الهرم المقلوب» لجوناثان ويلسون. فيه سبورة تكتيكية خضراء تحرك عليها اللاعبين وتقارن خطتين، ومباريات تاريخية جاهزة، وخانة تسأل فيها المحلل فيجيب بأرقام الصفحات، ومكتبة ملاحظات قابلة للبحث. Football tactics analyst, tactics board, Inverting the Pyramid.">
+<meta name="claude:search" content="محلل كرة قدم بالذكاء الاصطناعي لمباريات اليوم: تكتب الفريقين أو تضيف لقطات شاشة، فيبحث ويحلل قبل المباراة وأثناءها وبعدها، ويرسم الخطتين على سبورة خضراء تحرك عليها اللاعبين. تفكيره مبني على كتابي الهرم المقلوب ولعب المواقع مع أرقام الصفحات. Football match analyst, tactics board, positional play, Inverting the Pyramid.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;700&display=swap">
 <style>
@@ -69,7 +69,7 @@ a{color:var(--link)}
 .find{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}
 .find input,.find select{background:var(--bg);color:var(--ink);border:2px solid var(--rule);padding:6px 12px;width:100%}
 #list{list-style:none;padding:0;margin:0;display:grid;gap:0 32px}
-#list li{border-top:1px solid var(--rule);padding:12px 0;display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px}
+#list li{border-top:1px solid var(--rule);padding:12px 0;display:grid;grid-template-columns:minmax(58px,max-content) minmax(0,1fr);gap:10px}
 #list b{font:400 22px/1.4 Lalezar,sans-serif;color:var(--link)}
 details{margin-top:24px;border-top:1px solid var(--rule);padding-top:8px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 details ul{margin:0;padding-inline-start:22px;max-width:75ch}
@@ -77,17 +77,45 @@ footer{background:var(--deep);color:var(--chalk);padding:22px 0;font-size:15px}f
 dialog{border:0;border-radius:14px;padding:20px;width:min(560px,calc(100vw - 32px));max-height:80vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0008}
 dialog::backdrop{background:#0009}dialog h3{margin-bottom:10px}dialog p{margin-bottom:12px}
 @media(min-width:700px){.picks{grid-template-columns:1fr 1fr 1.6fr}.picks .w{grid-column:auto}.find{grid-template-columns:1fr 300px}#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);align-items:start}.play{grid-column:2;grid-row:1}.side{grid-column:1;grid-row:1}}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);align-items:start}.grid{grid-template-rows:auto 1fr}.play{grid-column:2;grid-row:1/3}.desk{grid-column:1;grid-row:1}.side{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:0 32px}}
+[hidden]{display:none!important}
+.desk{display:grid;gap:10px;align-content:start}
+.desk h2{color:var(--yel)}
+.desk label{font-size:14px;display:block}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.desk input:not([type=file]),.desk textarea{display:block;width:100%;font-size:16px;min-height:44px;margin-top:2px;background:var(--deep);border:1.5px solid #6f9583;border-radius:8px;padding:6px 12px}
+.desk textarea{min-height:76px}.desk ::placeholder{color:#a9c4b5}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid #6f9583;border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px}.seg [aria-pressed=true]{background:var(--chalk);color:var(--deep);font-weight:700}
+.desk .shot{border:1.5px dashed #a9c4b5;border-radius:8px;min-height:44px;display:grid;place-items:center;cursor:pointer;font-size:16px;position:relative}
+.shot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.shot:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+#thumbs{display:flex;flex-wrap:wrap;gap:8px}#thumbs button{padding:4px;display:grid;font-size:14px}#thumbs img{width:96px;height:56px;object-fit:cover;border-radius:5px}
+.desk .row{margin-top:2px}
+#games{display:grid;gap:8px}#games button{text-align:start;display:grid;border-color:#6f9583;background:var(--deep)}#games span{font-size:14px}
+#dnote:empty,#games:empty,#thumbs:empty{display:none}
+.lens{background:var(--board);color:var(--chalk);padding:36px 0}.lens .idea{border:0;padding-top:8px}.lens p{max-width:75ch}
+#list .cite{margin:0}
 </style></head><body>
 
 <section class="board"><div class="in">
-<header><h1>المحلل التكتيكي</h1><p>قرأ «الهرم المقلوب» لجوناثان ويلسون من أوله لآخره، ويحلل به كرة اليوم. كل حكم من الكتاب معه رقم صفحته.</p></header>
+<header><h1>المحلل التكتيكي</h1><p>يحلل مباريات اليوم بعقل كتابين: «الهرم المقلوب» لويلسون و«لعب المواقع» لكانو.</p></header>
 <div class="grid">
+<form class="desk" id="desk">
+<h2>أي مباراة نحلل؟</h2>
+<div class="two"><label>الفريق الأول<input id="ta" autocomplete="off"></label><label>الفريق الثاني<input id="tb" autocomplete="off"></label></div>
+<label>البطولة أو التاريخ (اختياري)<input id="tw" autocomplete="off"></label>
+<div class="seg" id="stage" role="group" aria-label="متى المباراة"></div>
+<label>وش لاحظت بعينك؟ (اختياري)<textarea id="tn" placeholder="مثلًا: ظهيرهم الأيسر يتقدم دايم وما أحد يغطي وراه"></textarea></label>
+<label class="shot" id="shotl" hidden><input type="file" id="shots" accept="image/*" multiple>أضف لقطات شاشة من المباراة</label>
+<div id="thumbs"></div>
+<div class="row"><button class="go" id="goMatch"></button><button type="button" id="today">جب لي مباريات اليوم</button></div>
+<p id="dnote" class="sm" role="status"></p>
+<div id="games"></div>
+</form>
 <div class="play">
 <div class="picks">
 <label><span class="dot"></span><span id="la">فريقك</span><select id="fa"></select></label>
 <label><span class="dot b"></span><span id="lb">الخصم</span><select id="fb"></select></label>
-<label class="w">مباراة من رسوم الكتاب<select id="match"></select></label>
+<label class="w">مواقف ومباريات جاهزة<select id="match"></select></label>
 </div>
 <svg id="pitch" role="group" aria-label="سبورة تكتيكية، اسحب اللاعبين لتحريكهم"></svg>
 <p id="cap"></p>
@@ -100,9 +128,6 @@ dialog::backdrop{background:#0009}dialog h3{margin-bottom:10px}dialog p{margin-b
 </div>
 </div>
 <div class="side">
-<div class="idea"><h3 id="ih"></h3><p id="ib"></p>
-<div class="row"><button id="iboard">اعرضها على اللوحة</button><button id="iask">ناقشها مع المحلل</button></div>
-<div class="row"><button id="iprev" aria-label="الفكرة السابقة">السابقة</button><button id="inext" aria-label="الفكرة التالية">التالية</button><span id="icount" class="sm"></span></div></div>
 <ul class="nums" id="nums" aria-live="polite"></ul>
 <div id="read"></div>
 </div>
@@ -112,7 +137,7 @@ dialog::backdrop{background:#0009}dialog h3{margin-bottom:10px}dialog p{margin-b
 <h2>اسأل المحلل</h2>
 <form class="ask" id="form">
 <div class="quick" id="quick"></div>
-<label for="q" class="sm">سؤالك، أو صف مباراة شفتها</label>
+<label for="q" class="sm">سؤالك عن فريق أو خطة أو تمرين</label>
 <textarea id="q"></textarea>
 <div class="row" style="margin:0"><button class="go" id="send">حلّل</button><button type="button" id="stop" hidden>أوقف</button>
 <label class="chk" id="webl" hidden><input type="checkbox" id="web"> ابحث في الويب عن مباريات ولاعبي اليوم (أبطأ)</label>
@@ -122,16 +147,22 @@ dialog::backdrop{background:#0009}dialog h3{margin-bottom:10px}dialog p{margin-b
 <div id="log"></div>
 </div></section>
 
+<section class="lens"><div class="in">
+<h2>عدسات تشوف بها أي مباراة</h2>
+<div class="idea"><h3 id="ih"></h3><p id="ib"></p>
+<div class="row"><button id="iboard">اعرضها على اللوحة</button><button id="iask">ناقشها مع المحلل</button><button id="iprev" aria-label="الفكرة السابقة">السابقة</button><button id="inext" aria-label="الفكرة التالية">التالية</button><span id="icount" class="sm"></span></div></div>
+</div></section>
+
 <section class="low lib" id="library"><div class="in">
 <h2>دفتر الملاحظات</h2>
-<p class="msg">اللي يعتمد عليه المحلل. مكتوب بصياغة جديدة أثناء القراءة، وليس نص الكتاب.</p>
-<div class="find"><input type="search" id="find" aria-label="ابحث في الملاحظات" placeholder="مثلًا: ساكي، كتلة منخفضة، &#8294;3-5-2&#8297;"><select id="ch" aria-label="الفصل"></select></div>
+<p class="msg">اللي يعتمد عليه المحلل من الكتابين. مكتوب بصياغة جديدة أثناء القراءة، وليس نص الكتابين.</p>
+<div class="find"><input type="search" id="find" aria-label="ابحث في الملاحظات" placeholder="مثلًا: رجل ثالث، ضغط عكسي، تمرين"><select id="ch" aria-label="الفصل"></select></div>
 <p id="found" class="msg" role="status">تُحمَّل الملاحظات…</p>
 <ul id="list"></ul>
 <div class="row"><button id="more" hidden>اعرض المزيد</button></div>
-<details><summary>مواضع في الترجمة العربية تستاهل الانتباه</summary><ul id="slips"></ul></details>
+<details><summary>مواضع في الكتابين تستاهل الانتباه</summary><ul id="slips"></ul></details>
 </div></section>
-<footer><div class="in"><p>الكتاب صدر أصله عام 2008، فما بعده يأتي من معرفة Claude أو من الويب لا من الكتاب. إذا ذكر المحلل صفحة ليست في الدفتر تظهر مشطوبة: لا تعتمد عليها.</p></div></footer>
+<footer><div class="in"><p>المحلل ما يشاهد الفيديو: يعتمد على ما ينشر في الويب وعلى لقطاتك وملاحظاتك، فتأكد من التشكيلات والنتائج من المصادر تحت كل تحليل. كتاب ويلسون ينتهي عند 2008 وكانو عند 2012. وإذا ظهر رقم صفحة مشطوبًا فلا تعتمد عليه.</p></div></footer>
 <dialog id="dlg"><h3 id="dh"></h3><div id="db"></div><button id="dx">إغلاق</button></dialog>
 
 <script src="data.js"></script>
