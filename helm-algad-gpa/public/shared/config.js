@@ -256,3 +256,9 @@ export function neededIn12({ g10, g11, target }) {
   const w = CUMULATIVE_WEIGHTS;
   return (target - g10 * w.g10 - g11 * w.g11) / w.g12;
 }
+
+// قاعدة Supabase (اتصال مباشر من المتصفح، بدون سيرفر) — لعدّ الزيارات واللوحة
+export const SB = {
+  url: 'https://zewfbbjxkhjsvxmzupmc.supabase.co',
+  key: 'sb_publishable_lt4LzY4Qe40xqrxOqjOFdA_Vv_tT1Yi',
+};
