@@ -19,27 +19,7 @@ const visitor = (() => {
   }
   return v;
 })();
-function track(kind, data = {}) {
-  send(kind, { visitor, ts: Date.now(), ...data });
-}
-// إذا السيرفر واقف نحفظ الحدث بالجهاز ونرسله بعدين، عشان ما يضيع ولا زيارة
-const QKEY = 'helm-track-queue';
-const readQ = () => { try { return JSON.parse(localStorage.getItem(QKEY)) || []; } catch { return []; } };
-const writeQ = (q) => { try { localStorage.setItem(QKEY, JSON.stringify(q.slice(-60))); } catch {} };
-function send(kind, payload) {
-  return fetch(`/api/track/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true })
-    .then((r) => { if (r.status >= 500) throw 0; return true; })
-    .catch(() => { writeQ([...readQ(), { kind, payload }]); return false; });
-}
-async function flushQ() {
-  const q = readQ();
-  if (!q.length) return;
-  writeQ([]);
-  for (let i = 0; i < q.length; i++) {
-    if (!(await send(q[i].kind, q[i].payload))) { writeQ([...q.slice(i + 1), ...readQ()]); return; }
-  }
-}
-setTimeout(flushQ, 3000);
+function track() { /* موقع ثابت بدون سيرفر: ما نرسل شي */ }
 track('visit');
 
 const fmt = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m));
