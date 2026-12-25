@@ -1,0 +1,5 @@
+{
+  "name": "helmalgad",
+  "compatibility_date": "2025-06-01",
+  "assets": { "directory": "./helm-algad-gpa/public" }
+}
