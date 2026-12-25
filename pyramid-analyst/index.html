@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>المحلل التكتيكي</title>
+<meta name="claude:search" content="محلل كرة قدم بالذكاء الاصطناعي مبني على قراءة كتاب «الهرم المقلوب» لجوناثان ويلسون. فيه سبورة تكتيكية خضراء تحرك عليها اللاعبين وتقارن خطتين، ومباريات تاريخية جاهزة، وخانة تسأل فيها المحلل فيجيب بأرقام الصفحات، ومكتبة ملاحظات قابلة للبحث. Football tactics analyst, tactics board, Inverting the Pyramid.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a14);--ink:light-dark(#11241b,#eef5ef);--soft:light-dark(#50645a,#a5bbae);--rule:light-dark(#cfdad3,#2b4236);--fill:light-dark(#eef3ef,#152a20);--board:#1c4a37;--deep:#143828;--chalk:#f4f7f1;--yel:#ffd447;--link:light-dark(#14633f,#ffd447)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lalezar,"Readex Pro",Tahoma,sans-serif;font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,48px)}h2{font-size:32px}h3{font-size:24px}
+p{margin:0}
+.in{max-width:1240px;margin:auto;padding:0 16px}
+.board{background:var(--board);color:var(--chalk);padding:20px 0 28px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;margin-bottom:14px}
+header p{max-width:62ch}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+button,select,textarea,input{font:inherit;color:inherit}
+button,select,input[type=search]{min-height:44px;border-radius:8px}
+button{cursor:pointer;border:1.5px solid currentColor;background:none;padding:6px 14px}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--yel);color:#1b2a10;border-color:var(--yel);font-weight:700}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.low :focus-visible{outline-color:var(--link)}
+select{background:var(--deep);border:1.5px solid #6f9583;padding:6px 10px;width:100%}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-bottom:10px}
+.picks label{font-size:14px;display:block}.picks .w{grid-column:1/-1}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--yel);margin-inline-end:6px}
+.dot.b{background:none;border:2.5px solid var(--chalk)}
+#pitch{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#pitch .pl{cursor:grab;touch-action:none}
+#pitch.draw{touch-action:none;cursor:crosshair}#pitch.draw .pl{pointer-events:none}
+#pitch text{font-family:"Readex Pro",Tahoma,sans-serif;fill:var(--chalk);text-anchor:middle;font-weight:500;paint-order:stroke;stroke:var(--board);stroke-width:5px;stroke-linejoin:round}
+.pl:focus-visible{outline:none}.pl:focus-visible .m{stroke:#fff;stroke-width:7}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools [aria-pressed=true]{background:var(--chalk);color:var(--deep)}
+#cap{margin-top:8px;font-size:15px}
+.nums{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.nums li{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(70px,34%) 34px;gap:8px;align-items:center}
+.nums b{font:400 24px/1 Lalezar,sans-serif;text-align:center}
+.nums b:first-of-type{color:var(--yel)}
+.bar{display:flex;height:12px;gap:3px}.bar i{background:var(--yel);border-radius:3px}.bar i+i{background:var(--chalk)}
+#read{margin-top:12px;display:grid;gap:6px}
+.idea{border-top:2px solid #6f9583;padding-top:14px}
+.idea h3{font-size:28px;margin-bottom:8px;color:var(--yel)}
+.idea .row,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.sm{font-size:14px}
+.cite{min-height:0;padding:0 8px;border:0;border-radius:6px;font-size:.88em;line-height:1.7;background:var(--deep);color:var(--yel);white-space:nowrap;position:relative}
+.cite::after{content:"";position:absolute;inset:-9px 0}
+.low .cite{background:var(--fill);color:var(--link)}
+.cite.bad{text-decoration:line-through;color:light-dark(#a3221b,#ff9d92)!important}
+.low{padding:36px 0}
+.ask{display:grid;gap:10px;margin-top:12px}
+textarea{width:100%;min-height:92px;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;background:var(--bg);resize:vertical}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}.quick button{flex:none;border-color:var(--rule);background:var(--fill)}
+.ask .go{background:var(--board);border-color:var(--board);color:#fff}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:#1c6a48}
+#log{display:grid;gap:28px;margin-top:20px}
+.qa{border-top:2px solid var(--ink);padding-top:14px}
+.qa>h3{margin-bottom:10px}
+.ans{max-width:72ch;display:grid;gap:10px}.ans ul{margin:0;padding-inline-start:22px}.ans h4{margin:6px 0 0;font-size:18px}
+.src{font-size:14px;max-width:72ch;margin-top:10px;display:grid;gap:4px}
+a{color:var(--link)}
+.msg{color:var(--soft)}
+.lib{border-top:1px solid var(--rule)}
+.find{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}
+.find input,.find select{background:var(--bg);color:var(--ink);border:2px solid var(--rule);padding:6px 12px;width:100%}
+#list{list-style:none;padding:0;margin:0;display:grid;gap:0 32px}
+#list li{border-top:1px solid var(--rule);padding:12px 0;display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px}
+#list b{font:400 22px/1.4 Lalezar,sans-serif;color:var(--link)}
+details{margin-top:24px;border-top:1px solid var(--rule);padding-top:8px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+details ul{margin:0;padding-inline-start:22px;max-width:75ch}
+footer{background:var(--deep);color:var(--chalk);padding:22px 0;font-size:15px}footer p{max-width:80ch}
+dialog{border:0;border-radius:14px;padding:20px;width:min(560px,calc(100vw - 32px));max-height:80vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0008}
+dialog::backdrop{background:#0009}dialog h3{margin-bottom:10px}dialog p{margin-bottom:12px}
+@media(min-width:700px){.picks{grid-template-columns:1fr 1fr 1.6fr}.picks .w{grid-column:auto}.find{grid-template-columns:1fr 300px}#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);align-items:start}.play{grid-column:2;grid-row:1}.side{grid-column:1;grid-row:1}}
+</style></head><body>
+
+<section class="board"><div class="in">
+<header><h1>المحلل التكتيكي</h1><p>قرأ «الهرم المقلوب» لجوناثان ويلسون من أوله لآخره، ويحلل به كرة اليوم. كل حكم من الكتاب معه رقم صفحته.</p></header>
+<div class="grid">
+<div class="play">
+<div class="picks">
+<label><span class="dot"></span><span id="la">فريقك</span><select id="fa"></select></label>
+<label><span class="dot b"></span><span id="lb">الخصم</span><select id="fb"></select></label>
+<label class="w">مباراة من رسوم الكتاب<select id="match"></select></label>
+</div>
+<svg id="pitch" role="group" aria-label="سبورة تكتيكية، اسحب اللاعبين لتحريكهم"></svg>
+<p id="cap"></p>
+<div class="tools">
+<button id="analyse" class="go">حلّل هذه المواجهة</button>
+<button id="arrow" aria-pressed="false">ارسم سهمًا</button>
+<button id="wipe">امسح الأسهم</button>
+<button id="undo">تراجع</button>
+<button id="swap">اقلب الفريقين</button>
+</div>
+</div>
+<div class="side">
+<div class="idea"><h3 id="ih"></h3><p id="ib"></p>
+<div class="row"><button id="iboard">اعرضها على اللوحة</button><button id="iask">ناقشها مع المحلل</button></div>
+<div class="row"><button id="iprev" aria-label="الفكرة السابقة">السابقة</button><button id="inext" aria-label="الفكرة التالية">التالية</button><span id="icount" class="sm"></span></div></div>
+<ul class="nums" id="nums" aria-live="polite"></ul>
+<div id="read"></div>
+</div>
+</div></div></section>
+
+<section class="low" id="chat"><div class="in">
+<h2>اسأل المحلل</h2>
+<form class="ask" id="form">
+<div class="quick" id="quick"></div>
+<label for="q" class="sm">سؤالك، أو صف مباراة شفتها</label>
+<textarea id="q"></textarea>
+<div class="row" style="margin:0"><button class="go" id="send">حلّل</button><button type="button" id="stop" hidden>أوقف</button>
+<label class="chk" id="webl" hidden><input type="checkbox" id="web"> ابحث في الويب عن مباريات ولاعبي اليوم (أبطأ)</label>
+<button type="button" id="clear" hidden>امسح المحادثة</button></div>
+<p id="state" class="msg" role="status"></p>
+</form>
+<div id="log"></div>
+</div></section>
+
+<section class="low lib" id="library"><div class="in">
+<h2>دفتر الملاحظات</h2>
+<p class="msg">اللي يعتمد عليه المحلل. مكتوب بصياغة جديدة أثناء القراءة، وليس نص الكتاب.</p>
+<div class="find"><input type="search" id="find" aria-label="ابحث في الملاحظات" placeholder="مثلًا: ساكي، كتلة منخفضة، &#8294;3-5-2&#8297;"><select id="ch" aria-label="الفصل"></select></div>
+<p id="found" class="msg" role="status">تُحمَّل الملاحظات…</p>
+<ul id="list"></ul>
+<div class="row"><button id="more" hidden>اعرض المزيد</button></div>
+<details><summary>مواضع في الترجمة العربية تستاهل الانتباه</summary><ul id="slips"></ul></details>
+</div></section>
+<footer><div class="in"><p>الكتاب صدر أصله عام 2008، فما بعده يأتي من معرفة Claude أو من الويب لا من الكتاب. إذا ذكر المحلل صفحة ليست في الدفتر تظهر مشطوبة: لا تعتمد عليها.</p></div></footer>
+<dialog id="dlg"><h3 id="dh"></h3><div id="db"></div><button id="dx">إغلاق</button></dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>
