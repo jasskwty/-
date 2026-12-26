@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script>try{const t=localStorage.getItem('helm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.theme='dark';}catch{}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>حاسبة نسبة المتوسط بالكويت (السادس للتاسع) | حلم الغد</title>
@@ -24,6 +25,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/motion.css">
+  <link rel="stylesheet" href="/dark.css">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon-192.png">
 </head>
 <body>
   <div class="blob" aria-hidden="true"></div>
@@ -110,7 +114,10 @@
     <span class="go">النتيجة ⬇</span>
   </button>
 
+  <button type="button" class="theme-toggle" id="themeToggle" aria-label="الوضع الليلي">🌙</button>
   <script type="module" src="/middle.js"></script>
   <script type="module" src="/motion.js"></script>
+  <script type="module" src="/theme.js"></script>
+  <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
 </body>
 </html>
