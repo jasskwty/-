@@ -386,8 +386,29 @@ html { scroll-behavior: smooth; }
   66% { background: #e4f0fb; color: #2a6da3; }
 }
 
+/* شريط تعبئة المواد */
+.fill-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.fill-bar-track { flex: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.fill-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--violet), var(--salmon)); transition: width .5s cubic-bezier(.4, 0, .2, 1); }
+.fill-bar-label { font-weight: 800; font-size: .85rem; color: var(--muted); min-width: 36px; text-align: center; }
+
+/* نتيجة بتأثير الزجاج */
+.result { background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.8)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+/* سكرولبار مخصص */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--violet); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--purple); }
+html { scrollbar-color: var(--violet) transparent; scrollbar-width: thin; }
+
+/* تدرج متحرك على حلقة النتيجة */
+@keyframes ringGradient { 0% { stroke: var(--salmon); } 33% { stroke: var(--violet); } 66% { stroke: var(--green); } 100% { stroke: var(--salmon); } }
+.ring-fg.full { animation: ringGradient 4s ease infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .float-emoji, .burst-emoji, .fun-toast { display: none; }
   .subject.perfect { animation: none; }
   .subject.perfect .badge { animation: none; }
+  .ring-fg.full { animation: none; }
 }

@@ -1,6 +1,6 @@
 import { TRACKS, LINKS, CONTACT, computeResult, gradeFor, scaleFor } from '/shared/config.js';
 import { sendEvent } from '/live.js';
-import { scoreReaction, milestoneToast, streakMessage } from '/fun.js';
+import { scoreReaction, milestoneToast, streakMessage, animateCounter, confettiBurst, setupProgressBar } from '/fun.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const STORE = 'helm-mid-v1';
@@ -36,6 +36,8 @@ function subjects() {
 const RING = 2 * Math.PI * 52;
 
 let sent = '';
+let lastPercent = 0;
+let midCelebrated = '';
 
 function renderSubjects() {
   const list = $('#subjectList');
@@ -103,6 +105,8 @@ function update() {
   const scores = currentScores();
   const r = computeResult(subs, scores, scaleFor(state.grade));
   const ring = $('#ringFg');
+  const subjectsCard = $('.subjects');
+  if (subjectsCard) setupProgressBar(subjectsCard, r ? r.filled : 0, subs.length);
   $('#mPercent').textContent = r ? pct(r.percent) : '—';
   $('#mLetter').textContent = r ? r.letter : '—';
   if (!r) {
@@ -115,15 +119,18 @@ function update() {
     $('#rProgress').textContent = 'دخّل درجاتك وتطلع النتيجة على طول';
     ring.style.strokeDashoffset = RING;
     sent = '';
+    lastPercent = 0;
     return;
   }
-  $('#rPercent').textContent = pct(r.percent);
+  animateCounter($('#rPercent'), lastPercent, r.percent);
+  lastPercent = r.percent;
   $('#rLetter').textContent = r.letter;
   $('#rLabel').textContent = r.label;
   $('#rTotal').textContent = fmt(r.total);
   $('#rMax').textContent = `من ${r.maxTotal}`;
   ring.style.strokeDashoffset = RING * (1 - r.percent / 100);
   ring.style.stroke = r.percent >= 90 ? '#4caa52' : r.percent >= 70 ? '#ef8b6c' : r.percent >= 50 ? '#e0a03a' : '#d94848';
+  ring.classList.toggle('full', r.filled === subs.length && r.percent >= 90);
   const okCount = `${r.filled} من ${subs.length} مواد`;
   const streak = streakMessage(scores, subs);
   const streakEl = $('#streakMsg');
@@ -137,6 +144,9 @@ function update() {
     $('#rStatus').hidden = false;
     $('#rStatus').textContent = r.failed === 0 ? 'ناجح في جميع المواد 🤍' : `عندك ${r.failed} مادة تحت 50`;
     $('#rStatus').className = `status ${r.failed === 0 ? 'ok' : 'warn'}`;
+    const celebKey = `${state.grade}|${state.school}`;
+    if (r.percent >= 90 && midCelebrated !== celebKey) { midCelebrated = celebKey; confettiBurst(); }
+    else if (r.percent < 90 && midCelebrated === celebKey) midCelebrated = '';
     const sig = JSON.stringify([state.grade, scores]);
     if (sig !== sent) {
       sent = sig;

@@ -4,7 +4,7 @@ import {
 } from '/shared/config.js';
 import { drawResultCard } from '/card.js';
 import { sendEvent } from '/live.js';
-import { scoreReaction, milestoneToast, streakMessage } from '/fun.js';
+import { scoreReaction, milestoneToast, streakMessage, animateCounter, setupProgressBar } from '/fun.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const STORE = 'helm-state-v1';
@@ -250,6 +250,8 @@ function update() {
   const r = computeResult(subs, scores, scaleFor(tk()));
   current = r && { ...r, scores, subs };
   if ($('#planList') && $('#planList').childElementCount !== subs.length) renderPlanner();
+  const subjectsCard = $('.subjects');
+  if (subjectsCard) setupProgressBar(subjectsCard, r ? r.filled : 0, subs.length);
   const ring = $('#ringFg');
   countTo($('#mPercent'), r ? r.percent : null);
   countTo($('#mGpa'), r ? r.gpa : null, gpaFmt);
