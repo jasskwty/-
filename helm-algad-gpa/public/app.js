@@ -261,6 +261,7 @@ function update() {
     $('#rProgress').textContent = 'دخّل درجاتك وتطلع النتيجة على طول';
     ring.style.strokeDashoffset = RING;
     $('#shareBtn').disabled = true;
+    if ($('#copyBtn')) $('#copyBtn').disabled = true;
     return;
   }
   countTo($('#rPercent'), r.percent);
@@ -288,6 +289,7 @@ function update() {
     st.className = `status ${r.status}`;
   }
   $('#shareBtn').disabled = false;
+  if ($('#copyBtn')) $('#copyBtn').disabled = false;
   ring.classList.toggle('full', complete && r.percent >= 90);
   const celebKey = `${tk()}|${state.study}`;
   if (complete && r.percent >= 97) {
@@ -558,6 +560,24 @@ $('#shareBtn').addEventListener('click', async () => {
     btn.textContent = '📸 حفظ النتيجة كصورة';
   }
 });
+// نسخ النتيجة كنص
+$('#copyBtn')?.addEventListener('click', () => {
+  if (!current) return;
+  const t = TRACKS[tk()];
+  const lines = [`✦ نتيجتي - حلم الغد`, `📚 ${t.label} · ${state.study === 'morning' ? 'صباحي' : 'مسائي'}`, ''];
+  for (const s of current.subs) {
+    const v = current.scores[s.key];
+    if (v != null) { const g = gradeFor(v, scaleFor(tk())); lines.push(`${s.name}: ${fmt(v)}% (${g.letter})`); }
+  }
+  lines.push('', `📊 النسبة: ${pct(current.percent)}`, `📈 GPA: ${current.gpa.toFixed(2)}`, `🏆 التقدير: ${current.letter} (${current.label})`, '', 'احسب معدلك: helmalgad.vercel.app');
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const btn = $('#copyBtn');
+    btn.textContent = '✅ تم النسخ!';
+    setTimeout(() => { btn.textContent = '📋 نسخ النتيجة (واتساب)'; }, 2000);
+  }).catch(() => {});
+  track('click', { target: 'copy' });
+});
+
 const closeModal = () => { $('#cardModal').hidden = true; $('#shareBtn').focus(); };
 $('#cardClose').addEventListener('click', closeModal);
 $('#cardModal').addEventListener('click', (e) => { if (e.target.id === 'cardModal') closeModal(); });
