@@ -4,6 +4,7 @@ import {
 } from '/shared/config.js';
 import { drawResultCard } from '/card.js';
 import { sendEvent } from '/live.js';
+import { scoreReaction, milestoneToast, streakMessage } from '/fun.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const STORE = 'helm-state-v1';
@@ -205,6 +206,11 @@ $('#subjectList').addEventListener('input', (e) => {
   const li = inp.closest('.subject');
   entry(li.dataset.key)[inp.dataset.part] = inp.value;
   updateRow(li);
+  const sc = scoreOf(li.dataset.key);
+  if (sc != null) {
+    scoreReaction(inp, sc);
+    li.classList.toggle('perfect', sc === 100);
+  } else { li.classList.remove('perfect'); }
   update();
   save();
 });
@@ -274,6 +280,9 @@ function update() {
   ring.style.stroke = r.percent >= 90 ? '#4caa52' : r.percent >= 70 ? '#ef8b6c' : r.percent >= 50 ? '#e0a03a' : '#d94848';
 
   const complete = r.filled === r.count;
+  const streak = streakMessage(scores, subs);
+  const streakEl = $('#streakMsg');
+  if (streakEl) { streakEl.textContent = streak || ''; streakEl.hidden = !streak; }
   $('#rProgress').textContent = complete ? `✅ كل المواد (${r.count}) محسوبة` : `عبّيت ${r.filled} من ${r.count} مادة، والنتيجة على اللي عبّيته`;
   const st = $('#rStatus');
   st.hidden = false;
@@ -307,6 +316,7 @@ function update() {
       if (sig === sentSig) return;
       sentSig = sig;
       track('calc', { track: tk(), study: state.study, scores, percent: r.percent, gpa: r.gpa, letter: r.letter });
+      milestoneToast(r.percent);
     }, 2500);
   }
 }

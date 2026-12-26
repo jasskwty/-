@@ -1,9 +1,10 @@
 import { TRACKS, LINKS, CONTACT, computeResult, gradeFor, scaleFor } from '/shared/config.js';
 import { sendEvent } from '/live.js';
+import { scoreReaction, milestoneToast, streakMessage } from '/fun.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const STORE = 'helm-mid-v1';
-const defaults = { grade: 'm9', scores: {} };
+const defaults = { grade: 'm9', school: 'boys', scores: {} };
 
 let state = load();
 function load() {
@@ -26,7 +27,12 @@ track('visit');
 const fmt = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m));
 const pct = (n) => `${fmt(n)}%`;
 const parseNum = (v) => (v === '' || v == null ? null : Number(v));
-const subjects = () => TRACKS[state.grade].subjects;
+const PRACTICAL_NAMES = { boys: 'الدراسات العملية', girls: 'الاقتصاد المنزلي' };
+function subjects() {
+  return TRACKS[state.grade].subjects.map((s) =>
+    s.key === 'music' ? { ...s, name: PRACTICAL_NAMES[state.school] || s.name } : s
+  );
+}
 const RING = 2 * Math.PI * 52;
 
 let sent = '';
@@ -53,6 +59,10 @@ function renderSubjects() {
       if (v == null) delete state.scores[s.key];
       else state.scores[s.key] = v;
       inp.classList.toggle('bad', v != null && (Number.isNaN(v) || v < 0 || v > 100));
+      if (v != null && v >= 0 && v <= 100) {
+        scoreReaction(inp, v);
+        li.classList.toggle('perfect', v === 100);
+      } else { li.classList.remove('perfect'); }
       save(); updateRow(li); update();
     });
     li.append(inp);
@@ -115,6 +125,10 @@ function update() {
   ring.style.strokeDashoffset = RING * (1 - r.percent / 100);
   ring.style.stroke = r.percent >= 90 ? '#4caa52' : r.percent >= 70 ? '#ef8b6c' : r.percent >= 50 ? '#e0a03a' : '#d94848';
   const okCount = `${r.filled} من ${subs.length} مواد`;
+  const streak = streakMessage(scores, subs);
+  const streakEl = $('#streakMsg');
+  if (streakEl) { streakEl.textContent = streak || ''; streakEl.hidden = !streak; }
+
   if (r.filled < subs.length) {
     $('#rStatus').hidden = true;
     $('#rProgress').textContent = `باقي درجات… (${okCount})`;
@@ -123,23 +137,30 @@ function update() {
     $('#rStatus').hidden = false;
     $('#rStatus').textContent = r.failed === 0 ? 'ناجح في جميع المواد 🤍' : `عندك ${r.failed} مادة تحت 50`;
     $('#rStatus').className = `status ${r.failed === 0 ? 'ok' : 'warn'}`;
-    // سجّل لما تكتمل، ومرة وحدة لكل نتيجة
     const sig = JSON.stringify([state.grade, scores]);
-    if (sig !== sent) { sent = sig; track('calc', { track: state.grade, study: 'morning', scores, percent: r.percent, gpa: r.gpa, letter: r.letter }); }
+    if (sig !== sent) {
+      sent = sig;
+      track('calc', { track: state.grade, study: 'morning', scores, percent: r.percent, gpa: r.gpa, letter: r.letter });
+      milestoneToast(r.percent);
+    }
   }
 }
 
-// أزرار الصف
+// أزرار الاختيار
 document.querySelectorAll('.seg').forEach((seg) => {
+  const name = seg.dataset.name;
   seg.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    state.grade = b.dataset.value; save(); syncSeg(); renderSubjects();
+    state[name] = b.dataset.value; save(); syncSeg(); renderSubjects();
   });
 });
 function syncSeg() {
-  document.querySelectorAll('.seg button').forEach((b) => {
-    b.setAttribute('aria-checked', String(b.dataset.value === state.grade));
-    b.tabIndex = b.dataset.value === state.grade ? 0 : -1;
+  document.querySelectorAll('.seg').forEach((seg) => {
+    const name = seg.dataset.name;
+    seg.querySelectorAll('button').forEach((b) => {
+      b.setAttribute('aria-checked', String(b.dataset.value === state[name]));
+      b.tabIndex = b.dataset.value === state[name] ? 0 : -1;
+    });
   });
 }
 $('#clearBtn').addEventListener('click', () => { state.scores = {}; save(); renderSubjects(); });
