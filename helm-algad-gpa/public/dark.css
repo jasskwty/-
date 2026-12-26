@@ -75,6 +75,20 @@
 [data-theme="dark"] .kpi { background: #231544; border-color: var(--line); }
 [data-theme="dark"] .panel { background: #231544; border-color: var(--line); }
 
+/* الزجاج والشريط بالوضع الليلي */
+[data-theme="dark"] .result { background: linear-gradient(135deg, rgba(35,21,68,.92), rgba(26,14,46,.85)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+[data-theme="dark"] .fill-bar-track { background: #2a1950; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #7c4ddb; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #9b6fe6; }
+[data-theme="dark"] { scrollbar-color: #7c4ddb transparent; }
+
+/* توهج نيون بالوضع الليلي */
+[data-theme="dark"] .subject:focus-within { border-color: #9b6fe6; box-shadow: 0 0 20px rgba(155, 111, 230, .25), 0 4px 14px rgba(155, 111, 230, .12); }
+[data-theme="dark"] .ring-wrap { filter: drop-shadow(0 0 12px rgba(155, 111, 230, .2)); }
+[data-theme="dark"] .btn-primary:not(:disabled) { box-shadow: 0 0 20px rgba(124, 77, 219, .4); }
+[data-theme="dark"] .seg button[aria-checked="true"] { box-shadow: 0 0 14px rgba(124, 77, 219, .35); }
+[data-theme="dark"] .fun-toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 20px rgba(124, 77, 219, .3); }
+
 /* زر التبديل */
 .theme-toggle {
   position: fixed; top: 14px; left: 14px; z-index: 90;

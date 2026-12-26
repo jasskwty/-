@@ -9,6 +9,7 @@ export function scoreReaction(inputEl, score) {
   const [, emoji] = REACTIONS.find(([min]) => score >= min) || REACTIONS[REACTIONS.length - 1];
   floatEmoji(inputEl, emoji);
   if (score === 100) burstAround(inputEl, ['💯', '🔥', '⭐']);
+  haptic(score >= 90 ? 'heavy' : 'light');
 }
 
 function floatEmoji(anchor, emoji) {
@@ -49,15 +50,19 @@ const TOASTS_HIGH = [
   'قوة! انت قدها 💪',
   'أحلى شي الاجتهاد 🌟',
   'نسبة ولا أحلى! 🎯',
+  'مو طبيعي! مجتهد 🏆',
+  'A+ وحلم الغد يفرح لك 🤍',
 ];
 const TOASTS_MID = [
   'شوي وتوصل! كمّل 💪',
   'أحسن من أمس وهذا المهم 📈',
   'ذاكر شوي زيادة وتفرق! 🤞',
+  'أنت بالطريق الصح! 🛤️',
 ];
 const TOASTS_PASS = [
   'ناجح ومبروك! الباقي يجي 🤍',
   'أهم شي النجاح! 🎓',
+  'خطوة خطوة والله يوفقك 🌱',
 ];
 
 export function milestoneToast(percent) {
@@ -93,4 +98,59 @@ export function streakMessage(scores, subjects) {
   }
   if (above90 >= 3) return `🔥 ${above90} مواد فوق 90!`;
   return null;
+}
+
+export function animateCounter(el, from, to, duration = 600) {
+  if (reduce || from === to) { el.textContent = formatPct(to); return; }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    el.textContent = formatPct(from + (to - from) * ease);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function formatPct(n) {
+  return (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m)) + '%';
+}
+
+export function confettiBurst() {
+  if (reduce) return;
+  const colors = ['#35185f', '#ef8b6c', '#4caa52', '#4f9fd9', '#b8447e', '#f6a98d', '#e0a03a'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('i');
+    c.className = 'confetti';
+    c.style.left = `${Math.random() * 100}vw`;
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty('--x', `${(Math.random() - 0.5) * 240}px`);
+    c.style.setProperty('--r', `${(Math.random() - 0.5) * 1440}deg`);
+    c.style.setProperty('--t', `${2 + Math.random() * 1.6}s`);
+    c.style.animationDelay = `${Math.random() * 0.4}s`;
+    document.body.append(c);
+    c.addEventListener('animationend', () => c.remove());
+  }
+  haptic('heavy');
+}
+
+export function setupProgressBar(container, filledCount, totalCount) {
+  let bar = container.querySelector('.fill-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'fill-bar';
+    bar.innerHTML = '<div class="fill-bar-track"><div class="fill-bar-fill"></div></div><span class="fill-bar-label"></span>';
+    bar.setAttribute('aria-hidden', 'true');
+    const head = container.querySelector('.card-head');
+    if (head) head.after(bar);
+    else container.prepend(bar);
+  }
+  const pct = totalCount > 0 ? (filledCount / totalCount) * 100 : 0;
+  bar.querySelector('.fill-bar-fill').style.width = `${pct}%`;
+  bar.querySelector('.fill-bar-label').textContent = `${filledCount}/${totalCount}`;
+}
+
+function haptic(style) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(style === 'heavy' ? [15, 30, 15] : 8);
+  } catch {}
 }
