@@ -5,6 +5,7 @@ import {
 import { drawResultCard } from '/card.js';
 import { showCard } from '/card3d.js';
 import { sendEvent } from '/live.js';
+import { createWeave } from '/weave.js';
 import { scoreReaction, milestoneToast, streakMessage, animateCounter, setupProgressBar } from '/fun.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -232,6 +233,7 @@ $('#clearBtn').addEventListener('click', () => {
 
 // ===== النتيجة اللحظية =====
 let current = null;
+let weave = null;
 let sentSig = '';
 let sendTimer;
 const RING = 2 * Math.PI * 52;
@@ -250,6 +252,8 @@ function update() {
   const scores = currentScores();
   const r = computeResult(subs, scores, scaleFor(tk()));
   current = r && { ...r, scores, subs };
+  weave ||= createWeave({ subjects, scoreOf, compute: (list, sc) => computeResult(list, sc, scaleFor(tk())), canSlide: () => state.mode === 'quick' });
+  weave.refresh();
   if ($('#planList') && $('#planList').childElementCount !== subs.length) renderPlanner();
   const subjectsCard = $('.subjects');
   if (subjectsCard) setupProgressBar(subjectsCard, r ? r.filled : 0, subs.length);

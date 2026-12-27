@@ -1,4 +1,4 @@
-const CACHE = 'helm-v4';
+const CACHE = 'helm-v5';
 const STATIC = [
   '/',
   '/middle.html',
@@ -15,6 +15,7 @@ const STATIC = [
   '/promo.js',
   '/card.js',
   '/card3d.js',
+  '/weave.js',
   '/fun.js',
   '/shared/config.js',
   '/favicon.svg',
