@@ -3,6 +3,7 @@ import {
   cumulative, neededIn12, CUMULATIVE_WEIGHTS,
 } from '/shared/config.js';
 import { drawResultCard } from '/card.js';
+import { showCard } from '/card3d.js';
 import { sendEvent } from '/live.js';
 import { scoreReaction, milestoneToast, streakMessage, animateCounter, setupProgressBar } from '/fun.js';
 
@@ -552,11 +553,10 @@ $('#shareBtn').addEventListener('click', async () => {
       result: current,
       subjects: current.subs,
       scores: current.scores,
-      contact: CONTACT,
     });
     if (cardBlobUrl) URL.revokeObjectURL(cardBlobUrl);
     cardBlobUrl = URL.createObjectURL(blob);
-    $('#cardImg').src = cardBlobUrl;
+    showCard($('#cardImg'), blob, cardBlobUrl);
     $('#cardDownload').href = cardBlobUrl;
     $('#cardModal').hidden = false;
     track('click', { target: 'card' });
