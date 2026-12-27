@@ -6,15 +6,6 @@ const TITLE = BRAND.fonts.title;
 const BODY = BRAND.fonts.body;
 const TW = BRAND.fonts.titleWeight || ''; // سماكة خط العناوين (Lalezar ما يحتاج)
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
 const fmt = (n) => (Math.round(n * 100) / 100).toString();
 
 function fitText(ctx, text, maxW, size, family, weight = '') {
@@ -22,7 +13,79 @@ function fitText(ctx, text, maxW, size, family, weight = '') {
   do { ctx.font = `${weight} ${s}px ${family}`; s -= 2; } while (ctx.measureText(text).width > maxW && s > 16);
 }
 
-export async function drawResultCard({ trackLabel, study, result, subjects, scores, contact }) {
+const SHEET = 1160;
+const SEAL = { x: 70, y: 1030, size: 280 };
+
+function drawStar(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4, d = i % 2 ? r * 0.3 : r;
+    ctx.lineTo(x + d * Math.cos(a), y + d * Math.sin(a));
+  }
+  ctx.fill();
+}
+
+function wavyRing(ctx, x, y, radius) {
+  ctx.beginPath();
+  for (let i = 0; i <= 1400; i++) {
+    const t = (i / 1400) * Math.PI * 2, r = radius(t);
+    ctx.lineTo(x + r * Math.cos(t), y + r * Math.sin(t));
+  }
+  ctx.stroke();
+}
+
+// نقشة ثابتة لنفس الدرجات، وتتغير مع أي درجة تتغير
+function drawPattern(ctx, x, y, size, scores, color) {
+  let h = 2166136261;
+  for (const s of scores) h = Math.imul(h ^ Math.round(s * 100), 16777619) >>> 0;
+  const next = () => {
+    h = (h + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(h ^ (h >>> 15), h | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const n1 = 7 + Math.floor(next() * 14);
+  const n2 = n1 * 2 + Math.floor(next() * 7) - 3;
+  const a = 0.07 + next() * 0.055, b = 0.02 + next() * 0.04;
+  const lines = 7 + Math.floor(next() * 6);
+  const R = 0.98 - a - b;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.9;
+  for (let i = 0; i < lines; i++) {
+    const p = (i / lines) * Math.PI * 2;
+    wavyRing(ctx, x, y, (t) => size * (R + a * Math.cos(n1 * t + p) + b * Math.cos(n2 * t - p)));
+  }
+}
+
+function drawSeal(result) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = SEAL.size;
+  const ctx = cv.getContext('2d');
+  ctx.translate(SEAL.size / 2, SEAL.size / 2);
+  ctx.rotate(-0.23);
+  ctx.fillStyle = C.accent;
+  ctx.beginPath(); ctx.arc(0, 0, 134, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = C.title;
+  for (const [r, w] of [[120, 4], [92, 2.5]]) {
+    ctx.lineWidth = w;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.lineWidth = 1.6;
+  for (const p of [0, 2.094, 4.189]) wavyRing(ctx, 0, 0, (t) => 106 + 6 * Math.cos(28 * t + p));
+  ctx.fillStyle = C.title;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.direction = 'ltr';
+  ctx.font = `800 84px ${BODY}`;
+  ctx.fillText(result.letter, 0, -16);
+  ctx.direction = 'rtl';
+  fitText(ctx, result.label, 138, 42, TITLE, TW);
+  ctx.fillText(result.label, 0, 46);
+  return cv;
+}
+
+export async function drawResultCard({ trackLabel, study, result, subjects, scores }) {
   try {
     await Promise.all([
       document.fonts.load(`${TW} 80px ${TITLE}`, 'حلم'),
@@ -39,118 +102,104 @@ export async function drawResultCard({ trackLabel, study, result, subjects, scor
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // الخلفية
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, C.bg[0]);
-  bg.addColorStop(0.6, C.bg[1]);
-  bg.addColorStop(1, C.bg[2]);
-  ctx.fillStyle = bg;
+  const v = subjects.map((s) => scores[s.key]).filter((x) => x != null);
+
+  // الخلفية: فوق غامق للنقشة، وتحت فاتح للدرجات
+  ctx.fillStyle = C.title;
   ctx.fillRect(0, 0, W, H);
-  // الدائرة اللي بالزاوية
-  ctx.fillStyle = C.cornerRing;
-  ctx.beginPath(); ctx.arc(W + 20, -20, 250, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = C.corner;
-  ctx.beginPath(); ctx.arc(W + 20, -20, 225, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = C.glow;
-  ctx.beginPath(); ctx.arc(-60, H - 120, 220, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fdfaff';
+  ctx.fillRect(0, SHEET, W, H - SHEET);
 
   // العنوان
-  ctx.fillStyle = C.badge;
-  ctx.font = `800 40px ${BODY}`;
-  ctx.fillText(BRAND.badge, W / 2, 150);
-  ctx.font = `${TW} 110px ${TITLE}`;
-  ctx.fillStyle = C.title;
-  const t1 = 'نتيجتي ', t2 = 'هذا الفصل';
-  const w1 = ctx.measureText(t1).width, w2 = ctx.measureText(t2).width;
-  ctx.textAlign = 'right';
-  ctx.fillText(t1, W / 2 + (w1 + w2) / 2, 255);
-  ctx.fillStyle = C.accent;
-  ctx.fillText(t2, W / 2 + (w1 + w2) / 2 - w1, 255);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = C.ink;
-  ctx.font = `700 42px ${BODY}`;
-  ctx.fillText(`${trackLabel} · ${study === 'evening' ? 'مسائي ومنازل' : 'صباحي'}`, W / 2, 345);
+  const star = BRAND.badge.startsWith('✦');
+  const name = BRAND.badge.replace(/^✦\s*/, '');
+  ctx.fillStyle = '#fff';
+  fitText(ctx, name, 700, 84, TITLE, TW);
+  const nw = ctx.measureText(name).width;
+  ctx.fillText(name, W / 2 - (star ? 40 : 0), 122);
+  if (star) drawStar(ctx, W / 2 - 40 + nw / 2 + 50, 122, 24, C.cornerRing);
+  ctx.fillStyle = C.line;
+  fitText(ctx, `${trackLabel} · ${study === 'evening' ? 'مسائي ومنازل' : 'صباحي'}`, 860, 38, BODY, '700');
+  ctx.fillText(`${trackLabel} · ${study === 'evening' ? 'مسائي ومنازل' : 'صباحي'}`, W / 2, 206);
 
-  // الحلقة
-  const cx = W / 2, cy = 610, r = 190;
-  ctx.lineCap = 'round';
-  ctx.lineWidth = 38;
-  ctx.strokeStyle = C.ringTrack;
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-  const ringColor = result.percent >= 90 ? C.good : result.percent >= 70 ? C.accent : result.percent >= 50 ? '#e0a03a' : '#d94848';
-  ctx.strokeStyle = ringColor;
-  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * result.percent) / 100); ctx.stroke();
-  ctx.fillStyle = C.title;
+  // النقشة والنسبة
+  drawPattern(ctx, W / 2, 680, 445, v, C.cornerRing);
+  ctx.fillStyle = C.line;
+  ctx.font = `700 40px ${BODY}`;
+  ctx.fillText('نسبتي', W / 2, 574);
+  ctx.fillStyle = '#fff';
   ctx.direction = 'ltr';
-  ctx.font = `${TW} 120px ${TITLE}`;
-  ctx.fillText(`${fmt(result.percent)}%`, cx, cy - 8);
+  fitText(ctx, `${fmt(result.percent)}%`, 540, 176, TITLE, TW);
+  ctx.fillText(`${fmt(result.percent)}%`, W / 2, 694);
   ctx.direction = 'rtl';
-  ctx.fillStyle = C.muted;
-  ctx.font = `700 36px ${BODY}`;
-  ctx.fillText('النسبة الموزونة', cx, cy + 92);
 
-  // الإحصائيات
-  const boxes = [
-    { k: 'المعدل (GPA)', v: result.gpa.toFixed(2), s: 'من 4.00' },
-    { k: 'التقدير', v: result.letter, s: result.label },
-    { k: 'المجموع', v: fmt(result.total), s: `من ${result.maxTotal}` },
-  ];
-  const bw = 290, bh = 200, gap = 30, by = 870;
-  boxes.forEach((b, i) => {
-    const x = W - 80 - bw - i * (bw + gap);
-    ctx.fillStyle = C.box;
-    roundRect(ctx, x, by, bw, bh, 34); ctx.fill();
-    ctx.strokeStyle = C.line; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = C.muted; ctx.font = `700 32px ${BODY}`;
-    ctx.fillText(b.k, x + bw / 2, by + 46);
-    ctx.fillStyle = C.title; ctx.direction = 'ltr'; ctx.font = `800 70px ${BODY}`;
-    ctx.fillText(b.v, x + bw / 2, by + 112);
-    ctx.direction = 'rtl'; ctx.fillStyle = C.muted;
-    fitText(ctx, b.s, bw - 30, 28, BODY, '700');
-    ctx.fillText(b.s, x + bw / 2, by + 168);
+  // المعدل والمجموع
+  ctx.textAlign = 'right';
+  [
+    { k: 'المعدل من 4.00', v: result.gpa.toFixed(2), x: W - 76 },
+    { k: `المجموع من ${result.maxTotal}`, v: fmt(result.total), x: W - 312 },
+  ].forEach((b) => {
+    ctx.fillStyle = C.muted;
+    ctx.font = `700 27px ${BODY}`;
+    ctx.fillText(b.k, b.x, SHEET + 42);
+    ctx.fillStyle = C.title;
+    ctx.font = `${TW} 76px ${TITLE}`;
+    ctx.fillText(b.v, b.x, SHEET + 102);
   });
 
-  // جدول المواد (عمودين)
+  // المواد (عمودين)
   const filled = subjects.filter((s) => scores[s.key] != null);
   const perCol = Math.ceil(filled.length / 2);
-  const listTop = 1120;
-  const rowH = Math.min(72, 470 / Math.max(perCol, 1));
-  const listBottom = listTop + 50 + rowH * perCol;
-  ctx.fillStyle = C.list;
-  roundRect(ctx, 80, listTop, W - 160, listBottom - listTop, 36); ctx.fill();
-  ctx.strokeStyle = C.line; ctx.lineWidth = 4; ctx.stroke();
-  const colW = (W - 220) / 2;
+  const colW = 436, rowH = Math.min(54, 380 / perCol);
   filled.forEach((s, i) => {
-    const col = i < perCol ? 0 : 1;
-    const row = i % perCol;
-    const xr = W - 110 - col * (colW + 50);
-    const y = listTop + 25 + rowH * row + rowH / 2;
-    const v = scores[s.key];
+    const xr = W - 76 - (i < perCol ? 0 : colW + 56);
+    const top = 1336 + rowH * (i % perCol);
+    const y = top + rowH / 2;
+    const score = scores[s.key];
+    ctx.fillStyle = C.line;
+    ctx.fillRect(xr - colW, top + rowH - 2, colW, 2);
     ctx.textAlign = 'right';
     ctx.fillStyle = C.ink;
-    const name = s.name.replace(/\s*\(.*\)/, '');
-    fitText(ctx, name, colW - 170, 32, BODY, '700');
-    ctx.fillText(name, xr, y);
+    const label = s.name.replace(/\s*\(.*\)/, '');
+    ctx.font = `700 31px ${BODY}`;
+    const cut = label.lastIndexOf(' و');
+    if (cut > 0 && ctx.measureText(label).width > (colW - 150) * 1.3) {
+      ctx.font = `700 24px ${BODY}`;
+      ctx.fillText(label.slice(0, cut), xr, y - 13);
+      ctx.fillText(label.slice(cut + 1), xr, y + 13);
+    } else {
+      fitText(ctx, label, colW - 150, 31, BODY, '700');
+      ctx.fillText(label, xr, y);
+    }
     ctx.textAlign = 'left';
     ctx.direction = 'ltr';
-    ctx.fillStyle = v < 50 ? '#d94848' : C.title;
+    ctx.fillStyle = score < 50 ? '#d94848' : C.title;
     ctx.font = `800 32px ${BODY}`;
-    ctx.fillText(`${fmt(v)}  ${gradeFor(v, result.scale).letter}`, xr - colW + 10, y);
+    ctx.fillText(fmt(score), xr - colW, y);
+    ctx.fillStyle = '#b8447e';
+    ctx.font = `700 26px ${BODY}`;
+    ctx.fillText(gradeFor(score, result.scale).letter, xr - colW + 88, y);
     ctx.direction = 'rtl';
   });
-  ctx.textAlign = 'center';
 
   // التذييل
-  ctx.fillStyle = C.footer;
-  const fy = Math.min(1690, listBottom + 60);
-  roundRect(ctx, 80, fy, W - 160, 150, 40); ctx.fill();
-  ctx.strokeStyle = C.footerBorder; ctx.lineWidth = 6; ctx.stroke();
-  ctx.fillStyle = C.footerTitle;
-  ctx.font = `${TW} 56px ${TITLE}`;
-  ctx.fillText(BRAND.cardFooter, W / 2, fy + 55);
-  ctx.fillStyle = C.footerText;
-  ctx.font = `700 34px ${BODY}`;
-  ctx.fillText(BRAND.cardContact, W / 2, fy + 110);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = C.title;
+  fitText(ctx, BRAND.cardFooter, 560, 50, TITLE, TW);
+  ctx.fillText(BRAND.cardFooter, W - 76, 1826);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = C.muted;
+  ctx.font = `700 25px ${BODY}`;
+  const contactLines = BRAND.cardContact.split(' · ');
+  contactLines.forEach((t, i) => {
+    ctx.direction = /^[a-z]/i.test(t) ? 'ltr' : 'rtl';
+    ctx.fillText(t, 76, 1826 + (i - (contactLines.length - 1) / 2) * 36);
+  });
 
-  return new Promise((res) => cv.toBlob(res, 'image/png'));
+  const toBlob = (c) => new Promise((res) => c.toBlob(res, 'image/png'));
+  const base = await toBlob(cv);
+  const sealCv = drawSeal(result);
+  ctx.drawImage(sealCv, SEAL.x, SEAL.y);
+  const [blob, seal] = await Promise.all([toBlob(cv), toBlob(sealCv)]);
+  return Object.assign(blob, { base, seal });
 }

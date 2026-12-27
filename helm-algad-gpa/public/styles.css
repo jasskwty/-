@@ -412,3 +412,19 @@ html { scrollbar-color: var(--violet) transparent; scrollbar-width: thin; }
   .subject.perfect .badge { animation: none; }
   .ring-fg.full { animation: none; }
 }
+
+/* بطاقة النتيجة 3D */
+.card3d { width: min(100%, calc((100dvh - 200px) * 9 / 16)); min-width: 200px; aspect-ratio: 9 / 16; margin: 6px auto; perspective: 1100px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.card3d:active { cursor: grabbing; }
+.card3d-body { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateY(var(--ry, 0deg)); transition: transform .8s cubic-bezier(.2, 1.3, .4, 1); }
+.card3d-body.drag { transition: none; }
+.card3d-edge, .card3d-front, .card3d-back { position: absolute; inset: 0; border-radius: 14px; }
+.card3d-edge { background: var(--salmon-2, #f6a98d); }
+.card3d-front, .card3d-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card3d-front { transform: translateZ(5px); }
+.card3d-front::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(115deg, transparent 38%, rgba(150, 200, 255, .3) 45%, rgba(255, 255, 255, .55) 50%, rgba(255, 180, 140, .3) 55%, transparent 62%) var(--shine, 50%) 0 / 300% 100% no-repeat; }
+.card3d-body.drag .card3d-front::after { opacity: 1; }
+.card3d-back { transform: rotateY(180deg) translateZ(5px); background: #35185f; color: #f6a98d; display: grid; place-items: center; font: 400 2.4rem Lalezar, Tajawal, sans-serif; }
+.modal-box .card3d-front img { height: 100%; }
+.modal-box .card3d-seal { position: absolute; left: 6.48%; top: 53.65%; width: 25.93%; height: auto; border-radius: 0; animation: sealDrop .5s .55s cubic-bezier(.6, 0, .9, .4) both; }
+@keyframes sealDrop { from { opacity: 0; transform: scale(3.2) rotate(-28deg); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
