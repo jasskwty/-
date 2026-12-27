@@ -1,5 +1,6 @@
 import { TRACKS, LINKS, CONTACT, computeResult, gradeFor, scaleFor } from '/shared/config.js';
 import { sendEvent } from '/live.js';
+import { createWeave } from '/weave.js';
 import { scoreReaction, milestoneToast, streakMessage, animateCounter, confettiBurst, setupProgressBar } from '/fun.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -38,6 +39,7 @@ const RING = 2 * Math.PI * 52;
 let sent = '';
 let lastPercent = 0;
 let midCelebrated = '';
+let weave = null;
 
 function renderSubjects() {
   const list = $('#subjectList');
@@ -104,6 +106,8 @@ function update() {
   const subs = subjects();
   const scores = currentScores();
   const r = computeResult(subs, scores, scaleFor(state.grade));
+  weave ||= createWeave({ subjects, scoreOf, compute: (list, sc) => computeResult(list, sc, scaleFor(state.grade)) });
+  weave.refresh();
   const ring = $('#ringFg');
   const subjectsCard = $('.subjects');
   if (subjectsCard) setupProgressBar(subjectsCard, r ? r.filled : 0, subs.length);
