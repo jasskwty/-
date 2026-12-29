@@ -190,6 +190,7 @@ def _table():
     m["Residue"] = lit(picture="Residue", kind="fade", reactive=True, order=6)
     m["TireMarks"] = lit(picture="TireMarks", kind="fade", order=2)
     m["Stains"] = lit(picture="Stains", kind="fade", order=1)
+    m["PowderPuff"] = lit(picture="PowderPuff", kind="fade", order=8)
 
     # People. The game recognises skin, hair and dyed cloth by these names.
     HAIR = 0x5A4436

@@ -1186,6 +1186,12 @@
    "tile": 0.6
   },
   {
+   "name": "PowderPuff",
+   "picture": "PowderPuff",
+   "kind": "fade",
+   "order": 8
+  },
+  {
    "name": "RainGlass",
    "picture": "RainGlass",
    "kind": "glass",

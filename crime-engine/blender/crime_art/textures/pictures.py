@@ -1222,6 +1222,17 @@ def Stains():
     save("Stains", np.ones((size, size, 3)) * rgb(0x3A3126), 0.8, alpha=0.6 * field * (1 - smooth(np.hypot(x - 0.5, y - 0.5), 0.36, 0.5)))
 
 
+@drawn
+def PowderPuff():
+    """A wisp of the black powder that falls from the brush."""
+    size = 256
+    y, x = np.mgrid[0:size, 0:size] / size
+    cloud = smooth(_noise(size, size, 98, 2, 24, 1.1), -1.1, 1.5)
+    grain = 0.75 + 0.25 * smooth(_noise(size, size, 99, 40, 128, 0.0), -0.5, 1.5)
+    fade = (1 - smooth(np.hypot(x - 0.5, y - 0.5), 0.05, 0.47)) ** 1.4
+    save("PowderPuff", np.ones((size, size, 3)) * rgb(0x1B1B1D), 0.95, alpha=0.5 * cloud * grain * fade)
+
+
 RAIN_FRAMES = 8          # In a row and in a column.
 RAIN_TILE = 0.45         # Metres that one picture covers.
 
