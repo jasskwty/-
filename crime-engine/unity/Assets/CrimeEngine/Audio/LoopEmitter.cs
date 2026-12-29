@@ -15,6 +15,9 @@ namespace CrimeEngine.Audio
         private const float BlockedVolume = 0.45f;
         private const float CheckInterval = 0.2f;
 
+        /// <summary>Walls and furniture are on the default layer. The listener stands inside the body of the detective, which is not.</summary>
+        private const int WallMask = 1 << 0;
+
         [SerializeField] private LoopId loop;
         [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
         [SerializeField] private float nearDistance = 1.5f;
@@ -76,7 +79,7 @@ namespace CrimeEngine.Audio
             if (!isRoomTone && Time.time >= _nextCheck)
             {
                 _nextCheck = Time.time + CheckInterval;
-                _isBlocked = Physics.Linecast(transform.position, _listener.position, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                _isBlocked = Physics.Linecast(transform.position, _listener.position, WallMask, QueryTriggerInteraction.Ignore);
             }
 
             _blocked = Mathf.MoveTowards(_blocked, _isBlocked ? 1f : 0f, Time.deltaTime * 3f);

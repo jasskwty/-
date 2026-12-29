@@ -14,10 +14,9 @@ namespace CrimeEngine.Rendering
     {
         private static readonly FrameSettingsField[] AlwaysOn =
         {
-            FrameSettingsField.LightLayers, FrameSettingsField.DecalLayers, FrameSettingsField.Decals,
-            FrameSettingsField.SubsurfaceScattering, FrameSettingsField.Transmission, FrameSettingsField.AtmosphericScattering,
-            FrameSettingsField.Volumetrics, FrameSettingsField.ReprojectionForVolumetrics, FrameSettingsField.MotionVectors,
-            FrameSettingsField.ObjectMotionVectors, FrameSettingsField.SSAO, FrameSettingsField.CustomPass
+            FrameSettingsField.LightLayers, FrameSettingsField.SubsurfaceScattering, FrameSettingsField.Transmission,
+            FrameSettingsField.AtmosphericScattering, FrameSettingsField.Volumetrics, FrameSettingsField.ReprojectionForVolumetrics,
+            FrameSettingsField.MotionVectors, FrameSettingsField.ObjectMotionVectors, FrameSettingsField.SSAO, FrameSettingsField.Distortion
         };
 
         [SerializeField] private Camera viewCamera;

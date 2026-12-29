@@ -3,19 +3,20 @@ using UnityEngine;
 namespace CrimeEngine.Rendering
 {
     /// <summary>
-    /// The light that floor and walls throw back from a lamp. The higher quality levels compute it from what is really in
-    /// the room. The others get this soft second lamp instead, which follows its source when that flickers or goes out.
+    /// A light that belongs to a lamp and does what the lamp does: it flickers and goes out with it. The long tube beside
+    /// the beam of a neon lamp is one. The soft light that floor and walls throw back is another, for quality levels that
+    /// do not compute it from what is really in the room.
     /// </summary>
     [RequireComponent(typeof(Light))]
-    public sealed class BounceLight : MonoBehaviour
+    public sealed class CompanionLight : MonoBehaviour
     {
-        [SerializeField, Tooltip("The lamp this light comes from.")] private Light source;
+        [SerializeField, Tooltip("The lamp this light belongs to.")] private Light source;
 
         private Light _light;
         private float _brightness;
         private float _sourceBrightness;
 
-        /// <summary>Off while the graphics card computes reflected light, or when it has been baked.</summary>
+        /// <summary>Off for reflected light that the graphics card computes or that has been baked.</summary>
         public bool IsNeeded { get; set; } = true;
 
         private void Awake()

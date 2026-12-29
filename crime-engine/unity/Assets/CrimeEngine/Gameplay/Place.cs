@@ -46,6 +46,14 @@ namespace CrimeEngine.Gameplay
             public Color[] Colors;
         }
 
+        /// <summary>A bulb or a shade that only glows while people have their lamps on.</summary>
+        [Serializable]
+        public struct GlowingPart
+        {
+            public Renderer Target;
+            public int MaterialIndex;
+        }
+
         /// <summary>A lamp that hums as long as it shines.</summary>
         [Serializable]
         public struct HummingLamp
@@ -61,6 +69,7 @@ namespace CrimeEngine.Gameplay
         private const float ReflectionStep = 0.05f;
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int EmissiveColor = Shader.PropertyToID("_EmissiveColor");
 
         [SerializeField] private EnvironmentKind environment;
         [SerializeField] private DayCycle day;
@@ -74,14 +83,17 @@ namespace CrimeEngine.Gameplay
         [SerializeField] private HummingLamp[] hummingLamps = Array.Empty<HummingLamp>();
         [SerializeField, Tooltip("Shown only in rain.")] private GameObject[] rain = Array.Empty<GameObject>();
         [SerializeField, Tooltip("Lamps that people switch on when it gets dark.")] private Light[] eveningLamps = Array.Empty<Light>();
-        [SerializeField, Tooltip("Stand in for reflected light where the card does not compute it.")] private BounceLight[] bounceLights = Array.Empty<BounceLight>();
+        [SerializeField, Tooltip("What glows on them, and on the street lamps outside.")] private GlowingPart[] eveningGlows = Array.Empty<GlowingPart>();
+        [SerializeField, Tooltip("Stand in for reflected light where the card does not compute it.")] private CompanionLight[] bounceLights = Array.Empty<CompanionLight>();
         [SerializeField] private HDAdditionalReflectionData[] probes = Array.Empty<HDAdditionalReflectionData>();
         [SerializeField, Tooltip("Set by the light baker once light probes know the reflected light of the lamps.")] private bool hasBakedLight;
+        [SerializeField] private Curtain[] curtains = Array.Empty<Curtain>();
         [SerializeField] private Variation[] variations = Array.Empty<Variation>();
         [SerializeField] private TintVariation[] tints = Array.Empty<TintVariation>();
         [SerializeField, Range(0f, 1f)] private float reverb = 0.4f;
 
         private bool _isRaining;
+        private bool? _areLampsOn;
         private float _reflectedDarkness = float.NegativeInfinity;
 
         public EnvironmentKind Environment => environment;
@@ -102,9 +114,10 @@ namespace CrimeEngine.Gameplay
         /// <summary>Prepares the scene for one visit.</summary>
         /// <param name="player">Plays the steady sounds.</param>
         /// <param name="listener">The ears of the player.</param>
+        /// <param name="visitor">The body of the detective, for everything that gives way to it.</param>
         /// <param name="variationSeed">Decides furniture and colours that differ between places of one kind.</param>
         /// <param name="isRaining">Whether rain runs down the windows.</param>
-        public void Enter(SoundPlayer player, Transform listener, int variationSeed, bool isRaining)
+        public void Enter(SoundPlayer player, Transform listener, CapsuleCollider visitor, int variationSeed, bool isRaining)
         {
             _isRaining = isRaining;
             foreach (GameObject item in rain)
@@ -122,6 +135,11 @@ namespace CrimeEngine.Gameplay
                 }
             }
 
+            foreach (Curtain curtain in curtains)
+            {
+                curtain.Feel(visitor);
+            }
+
             Vary(new System.Random(variationSeed));
         }
 
@@ -131,7 +149,7 @@ namespace CrimeEngine.Gameplay
         {
             bool isComputed = hasGlobalIllumination || hasBakedLight;
             day.SetSkyOcclusion(isComputed);
-            foreach (BounceLight bounce in bounceLights)
+            foreach (CompanionLight bounce in bounceLights)
             {
                 bounce.IsNeeded = !isComputed;
             }
@@ -143,12 +161,7 @@ namespace CrimeEngine.Gameplay
         {
             day.Apply(hour, _isRaining);
             wallClock.Show(hour);
-            foreach (Light lamp in eveningLamps)
-            {
-                lamp.enabled = day.Darkness > LampDarkness;
-            }
-
-            bool isSwitched = day.Darkness > LampDarkness != _reflectedDarkness > LampDarkness;
+            bool isSwitched = SwitchLamps(day.Darkness > LampDarkness);
             if (isSwitched || Mathf.Abs(day.Darkness - _reflectedDarkness) > ReflectionStep)
             {
                 DrawReflections();
@@ -177,6 +190,30 @@ namespace CrimeEngine.Gameplay
             {
                 lamp.Hum.Level = lamp.Lamp.Level;
             }
+        }
+
+        /// <returns>True when this changed anything.</returns>
+        private bool SwitchLamps(bool areOn)
+        {
+            if (_areLampsOn == areOn)
+            {
+                return false;
+            }
+
+            _areLampsOn = areOn;
+            foreach (Light lamp in eveningLamps)
+            {
+                lamp.enabled = areOn;
+            }
+
+            var dark = new MaterialPropertyBlock();
+            dark.SetColor(EmissiveColor, Color.black);
+            foreach (GlowingPart part in eveningGlows)
+            {
+                part.Target.SetPropertyBlock(areOn ? null : dark, part.MaterialIndex);
+            }
+
+            return true;
         }
 
         private void DrawReflections()

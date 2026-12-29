@@ -112,7 +112,7 @@ def _table():
     # Cloth.
     m["CurtainGray"] = lit("FabricLinen", tint=0x8C939A, double=True)
     m["CurtainWine"] = lit("FabricVelvet", tint=0xFFFFFF, double=True)
-    m["CurtainSheer"] = lit("FabricLinen", tint=0xF4F3EE, kind="fade", alpha=0.42, double=True, order=-1)
+    m["CurtainSheer"] = lit("FabricLinen", tint=0xF4F3EE, kind="fade", alpha=0.42, double=True)
     m["SofaGray"] = lit("FabricSofa", tint=0x8E9298)
     m["SofaBeige"] = lit("FabricSofa", tint=0xE6D3B8)
     m["SofaBlue"] = lit("FabricSofa", tint=0x6B86A6)
@@ -179,7 +179,7 @@ def _table():
     m["SignShop"] = lit(picture="SignShop", glow=900)
 
     # Rain on a pane. The game shows one of its 64 pictures at a time.
-    m["RainGlass"] = lit(picture="RainGlass", kind="glass", smooth=(0.6, 0.97), order=2)
+    m["RainGlass"] = lit(picture="RainGlass", kind="glass", smooth=(0.6, 0.97), order=-1)
 
     # Traces lie on other surfaces and are sorted after them.
     m["Fingerprint"] = lit(picture="Fingerprint", kind="fade", order=5)

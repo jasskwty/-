@@ -439,7 +439,7 @@ namespace CrimeEngine.Gameplay
         private async Task ShowMenuPlaceAsync()
         {
             Place place = await places.OpenAsync(EnvironmentKind.InterrogationRoom, destroyCancellationToken);
-            place.Enter(sound, view.transform, 0, true);
+            place.Enter(sound, view.transform, detective.Outline, 0, true);
             place.ApplyTime(1.5f);
             place.ApplyGraphics(graphics.HasGlobalIllumination);
             reverb.Set(place.Reverb);
@@ -593,7 +593,7 @@ namespace CrimeEngine.Gameplay
             LocationView location = Session.Scene.Current;
             crimeScene.Clear();
             Place place = await places.OpenAsync(location.Environment, destroyCancellationToken);
-            place.Enter(sound, view.transform, location.VariationSeed, Session.Dossier.IsRaining);
+            place.Enter(sound, view.transform, detective.Outline, location.VariationSeed, Session.Dossier.IsRaining);
             time.Snap();
             place.ApplyTime(time.ShownHour);
             place.ApplyGraphics(graphics.HasGlobalIllumination);

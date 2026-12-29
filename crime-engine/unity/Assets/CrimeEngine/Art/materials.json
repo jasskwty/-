@@ -294,7 +294,6 @@
    "kind": "fade",
    "alpha": 0.42,
    "double": true,
-   "order": -1,
    "tile": 0.25
   },
   {
@@ -1194,7 +1193,7 @@
     0.6,
     0.97
    ],
-   "order": 2
+   "order": -1
   },
   {
    "name": "Receipt",

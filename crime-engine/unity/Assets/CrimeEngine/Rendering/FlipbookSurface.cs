@@ -9,19 +9,22 @@ namespace CrimeEngine.Rendering
     [RequireComponent(typeof(Renderer))]
     public sealed class FlipbookSurface : MonoBehaviour
     {
-        private static readonly int BaseMap = Shader.PropertyToID("_BaseColorMap");
+        /// <summary>The picture of a lit surface, or the bending of light behind a clear one.</summary>
+        private static readonly int[] Sheets = { Shader.PropertyToID("_BaseColorMap"), Shader.PropertyToID("_DistortionVectorMap") };
 
         [SerializeField, Min(1)] private int columns = 8;
         [SerializeField, Min(1)] private int rows = 8;
         [SerializeField, Min(1f)] private float framesPerSecond = 24f;
 
         private Material _material;
+        private int _sheet;
         private int _frame = -1;
 
         private void Awake()
         {
             _material = GetComponent<Renderer>().material;
-            _material.SetTextureScale(BaseMap, new Vector2(1f / columns, 1f / rows));
+            _sheet = System.Array.Find(Sheets, _material.HasProperty);
+            _material.SetTextureScale(_sheet, new Vector2(1f / columns, 1f / rows));
         }
 
         private void OnDestroy()
@@ -38,7 +41,7 @@ namespace CrimeEngine.Rendering
             }
 
             _frame = frame;
-            _material.SetTextureOffset(BaseMap, new Vector2((frame % columns) / (float)columns, 1f - (frame / columns + 1) / (float)rows));
+            _material.SetTextureOffset(_sheet, new Vector2((frame % columns) / (float)columns, 1f - (frame / columns + 1) / (float)rows));
         }
     }
 }

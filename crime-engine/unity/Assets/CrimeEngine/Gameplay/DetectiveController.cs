@@ -38,6 +38,7 @@ namespace CrimeEngine.Gameplay
         private const float LeanDegrees = 40f;
 
         [SerializeField] private CharacterActor actor;
+        [SerializeField, Tooltip("A trigger of the size of the body. Curtains give way to it.")] private CapsuleCollider outline;
 
         private CharacterController _body;
         private GameControls _controls;
@@ -58,6 +59,9 @@ namespace CrimeEngine.Gameplay
         private bool _isThirdPerson;
 
         public CharacterActor Actor => actor;
+
+        /// <summary>The space the body takes up, for cloth that it brushes against.</summary>
+        public CapsuleCollider Outline => outline;
 
         /// <summary>False while a screen is open or somebody else has the camera.</summary>
         public bool CanMove { get; set; }
@@ -193,6 +197,8 @@ namespace CrimeEngine.Gameplay
             _crouch = Mathf.MoveTowards(_crouch, wantsCrouch ? 1f : 0f, delta * 4f);
             _body.height = Mathf.Lerp(StandingHeight, CrouchedHeight, _crouch);
             _body.center = Vector3.up * (_body.height * 0.5f);
+            outline.height = _body.height;
+            outline.center = _body.center;
 
             float speed = _crouch > 0.5f ? CrouchSpeed : CanMove && _controls.Run.IsPressed() && input.y > 0.2f ? RunSpeed : WalkSpeed;
             Quaternion heading = Quaternion.Euler(0f, _yaw, 0f);

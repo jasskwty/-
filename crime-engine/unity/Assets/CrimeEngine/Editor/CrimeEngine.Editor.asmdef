@@ -1,0 +1,34 @@
+{
+    "name": "CrimeEngine.Editor",
+    "rootNamespace": "CrimeEngine.Editor",
+    "references": [
+        "CrimeEngine.Core",
+        "CrimeEngine.Services",
+        "CrimeEngine.Rendering",
+        "CrimeEngine.Audio",
+        "CrimeEngine.Characters",
+        "CrimeEngine.Gameplay",
+        "CrimeEngine.UI",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Core.Editor",
+        "Unity.RenderPipelines.GPUDriven.Runtime",
+        "Unity.RenderPipelines.HighDefinition.Runtime",
+        "Unity.RenderPipelines.HighDefinition.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
