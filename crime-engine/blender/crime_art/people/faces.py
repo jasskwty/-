@@ -30,9 +30,9 @@ BODIES = {
 
 HEADS = {
     "male": (
-        Head(31, 0.42, (0.74, 0.16, 0.10), {"nose/nose-hump": 0.45, "nose/nose-scale-vert": 0.25, "chin/chin-width": 0.25, "cheek/*-cheek-bones": 0.35, "eyebrows/eyebrows-trans": -0.2, "eyes/*-eye-scale": 0.15}, "eyebrow009", style="swept", beard="short", shadow=0.5, iris="Brown"),
+        Head(31, 0.42, (0.74, 0.16, 0.10), {"nose/nose-hump": 0.45, "nose/nose-scale-vert": 0.25, "chin/chin-width": 0.25, "cheek/*-cheek-bones": 0.35, "eyebrows/eyebrows-trans": -0.2, "eyes/*-eye-scale": 0.15}, "eyebrow009", style="swept", beard="short", shadow=0.85, iris="Brown"),
         Head(39, 0.72, (0.7, 0.14, 0.16), {"nose/nose-width2": 0.35, "nose/nose-volume": 0.3, "head/head-round": 0.5, "chin/chin-jaw-drop": 0.2, "mouth/mouth-lowerlip-volume": 0.2}, "eyebrow012", style="crop", beard="moustache", shadow=0.42, iris="Dark"),
-        Head(52, 0.78, (0.76, 0.12, 0.12), {"nose/nose-hump": 0.3, "nose/nose-scale-horiz": 0.3, "head/head-square": 0.45, "forehead/forehead-scale-vert": 0.25, "neck/neck-double": 0.4}, "eyebrow008", style="parted", beard="full", shadow=0.5, iris="Brown"),
+        Head(52, 0.78, (0.76, 0.12, 0.12), {"nose/nose-hump": 0.3, "nose/nose-scale-horiz": 0.3, "head/head-square": 0.45, "forehead/forehead-scale-vert": 0.25, "neck/neck-double": 0.4}, "eyebrow008", style="parted", beard="full", shadow=0.9, iris="Brown"),
         Head(66, 0.38, (0.8, 0.1, 0.1), {"nose/nose-hump": 0.55, "nose/nose-point": -0.3, "head/head-rectangular": 0.5, "cheek/*-cheek-volume": -0.35, "chin/chin-prominent": 0.3, "ears/*-ear-scale": 0.25}, "eyebrow005", style="bald", beard="stubble", shadow=0.25, iris="Hazel"),
     ),
     "female": (

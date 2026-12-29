@@ -29,7 +29,8 @@ class Material:
     double: bool = False               # Both sides are visible.
     coat: float = 0.0                  # Clear lacquer.
     thin: bool = True                  # Glass without refraction.
-    detail: Optional[str] = None       # A repeating surface whose normals lie on top of the picture.
+    detail: Optional[str] = None       # A repeating picture <name>_Detail with light and normals for close views.
+    repeat: float = 1.0                # How often the detail repeats over the picture.
     subsurface: Optional[str] = None   # Name of the diffusion profile.
     relief: bool = False               # Uses the height map.
     reactive: bool = False             # Only visible under ultraviolet light.
@@ -211,6 +212,22 @@ def _table():
         person(name, name, tint=HAIR, kind="cutout", double=True, smooth=(0.0, 0.62), order=1)
     person("HairLocks", "Locks", tint=HAIR, kind="cutout", double=True, smooth=(0.0, 0.58), order=1)
     person("Teeth", "Teeth", subsurface="Skin")
+
+    # Clothes. The weave of the cloth is a detail map that repeats over the picture.
+    cloth = dict(detail="Weave", repeat=26.0, double=True)
+    person("FabricTintSuit", "Suit", **cloth)
+    person("SuitShirt", "Suit", detail="Weave", repeat=40.0, double=True)
+    person("FabricTintShirt", "Casual", detail="Weave", repeat=34.0, double=True)
+    person("Jeans", "Casual", double=True, **{k: v for k, v in cloth.items() if k != "double"})
+    person("FabricTintWork", "Work", **cloth)
+    person("WorkMetal", "Work", metal=0.6, double=True)
+    person("WorkShirt", "Casual", tint=0xB9BDC0, detail="Weave", repeat=34.0, double=True)
+    m["FabricTintPlain"] = lit("FabricCotton", double=True)
+    m["ButtonPearl"] = lit("PlasticFine", tile=0.11, smooth=(0.5, 0.9))
+    m["AbayaTrim"] = lit("FabricVelvet", tint=0x2A2A30, double=True)
+    m["Agal"] = lit("FabricVelvet", tint=0x1A1A1C, tile=0.05)
+    person("ShoesDress", "ShoesDress")
+    person("ShoesWork", "ShoesWork")
     person("Tongue", "Tongue", smooth=(0.0, 0.8), subsurface="Skin")
     return m
 

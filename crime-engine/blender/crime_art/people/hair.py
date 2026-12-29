@@ -69,7 +69,7 @@ def draw_locks(size=1024, seed=3):
                 for a, b in zip((px + half)[::-1], py[::-1]):
                     line.lineTo(float(a), float(b))
                 line.close()
-                light = float(np.clip(0.52 + 0.40 * depth + rng.normal(0, 0.07), 0.3, 1.0))
+                light = float(np.clip((0.56 + 0.14 * depth if row == CURLED else 0.52 + 0.40 * depth) + rng.normal(0, 0.07), 0.3, 1.0))
                 tilt = float(np.clip(0.5 + rng.normal(0, 0.16) + (x0 - 0.5) * 0.35, 0.05, 0.95))
                 for surface, value in zip(layers, (light, tilt)):
                     paint = skia.Paint(AntiAlias=True)

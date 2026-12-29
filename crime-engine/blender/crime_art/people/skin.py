@@ -309,8 +309,12 @@ def occlusion(layout, points, extras=(), size=1024, samples=48, distance=0.06):
     name = "occlusion"
     mesh = bpy.data.meshes.new(name)
     used, index = np.unique(layout.faces, return_inverse=True)
-    mesh.from_pydata(human.metres(points[used]).tolist(), [], index.reshape(-1, 4).tolist())
-    mesh.uv_layers.new().uv.foreach_set("vector", layout.uv.reshape(-1).astype(np.float32))
+    index = index.reshape(-1, 4)
+    # A triangle is a quad that names its last corner twice.
+    solid = np.ones(index.shape, dtype=bool)
+    solid[:, 3] = index[:, 3] != index[:, 2]
+    mesh.from_pydata(human.metres(points[used]).tolist(), [], [face[keep].tolist() for face, keep in zip(index, solid)])
+    mesh.uv_layers.new().uv.foreach_set("vector", layout.uv[solid].reshape(-1).astype(np.float32))
     mesh.shade_smooth()
     material = bpy.data.materials.new(name)
     material.use_nodes = True
@@ -351,4 +355,100 @@ def write_head(gender, variant):
     picture(folder / f"{name}_Base.jpg", base, 93)
     picture(folder / f"{name}_Normal.jpg", canvas.normals(height) * 0.5 + 0.5, 94)
     picture(folder / f"{name}_Mask.png", mask_map(0.0, shade, half))
+    return name
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The hands
+# ---------------------------------------------------------------------------------------------------------------------
+
+FINGERS = ("thumb", "index", "middle", "ring", "pinky")
+
+
+def write_hands(gender, size=1024):
+    """One picture for both hands, in the common tone. Nails are found from the last bone of each finger."""
+    rng = np.random.default_rng(55 + (gender == "male"))
+    layout = atlas.hands(gender)
+    half = len(layout.faces) // 2
+    left = atlas.Layout(layout.faces[:half], layout.source[:half], layout.uv[:half], layout.part[:half])
+    points = faces.body(gender)
+    canvas = Canvas(left, points, size)
+    source = canvas.raster.spread(atlas.triangles(left.source))
+    lab = _to_lab(atlas.sample(_photo(*faces.SKINS[gender][1 if gender == "male" else 0]), source[..., 0], source[..., 1]))
+    covered = canvas.covered
+    lab = (lab - lab[covered].mean(0)) * np.array([0.9, 0.8, 0.8]) + _to_lab(TONE[None])[0] + np.array([-1.5, 1.5, 0.5])
+    lab = _sharpened(lab, 1.1)
+    light = lab[..., 0]
+    fine = ndimage.gaussian_filter(light, 1.0) - ndimage.gaussian_filter(light, 5.0)
+    height = np.clip(fine, -6, 4) * 0.030
+
+    # The normals of the body tell the back of the hand from the palm.
+    place = canvas.place
+    joints = human.joints(points)
+    normals = np.zeros_like(points)
+    corners = points[atlas.triangles(human.base().faces("body")[0])]
+    cross = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    for i in range(3):
+        np.add.at(normals, atlas.triangles(human.base().faces("body")[0])[:, i], cross)
+    normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
+    normal = canvas.raster.spread(left.corners(normals))
+    knuckles, wrist = np.array([joints[f"{f}_01_l"][0] for f in ("index", "pinky")]), joints["hand_l"][0]
+    back = np.cross(knuckles[0] - wrist, knuckles[1] - wrist)
+    back /= np.linalg.norm(back)
+    nails = np.zeros((size, size), dtype=np.float32)
+    lunula = np.zeros_like(nails)
+    for finger in FINGERS:
+        a, b = (joints[f"{finger}_03_l"][i] * 100 for i in (0, 1))
+        way = b - a
+        length = np.linalg.norm(way)
+        way /= length
+        before = joints[f"{finger}_02_l"][0] * 100
+        # The nail faces away from the side to which the finger bends.
+        bend = np.cross(way, np.cross((a - before) / np.linalg.norm(a - before), way))
+        up = -bend / np.linalg.norm(bend) if np.linalg.norm(bend) > 0.05 and finger != "thumb" else back
+        up = up - way * (up @ way)
+        up /= np.linalg.norm(up)
+        if up @ back < 0:
+            up = -up
+        side = np.cross(way, up)
+        offset = place - a
+        s, h, w = (offset @ way) / length, offset @ up, offset @ side
+        wide = {"thumb": 6.6, "index": 5.0, "middle": 5.3, "ring": 5.0, "pinky": 4.1}[finger] * (1.0 if gender == "male" else 0.88)
+        near = (np.abs(w) < wide * 1.5) & (h > 0.5) & (s > 0.2) & (s < 1.4)
+        shape = np.maximum(np.abs(w) / wide, np.abs((s - 0.76) / 0.36)) ** 1.0
+        round_ = (np.abs(w / wide) ** 3.2 + np.abs((s - 0.76) / 0.36) ** 3.2) ** (1 / 3.2)
+        nails = np.maximum(nails, near * smooth(-round_, -1.04, -0.92) * smooth(normal @ up, 0.15, 0.4))
+        lunula = np.maximum(lunula, near * smooth(-np.hypot(w / wide / 0.75, (s - 0.40) / 0.17), -1.0, -0.7) * (shape < 1))
+    rim = np.clip(ndimage.gaussian_filter(nails, 1.6) * (1 - nails) * 4, 0, 1)
+
+    # Pores, a net of lines, veins on the back.
+    net, _ = canvas.scatter(1.5, rng)
+    rows, columns, distance, _ = canvas.nearest(net, covered, 2, 4.0)
+    lines = np.zeros((size, size), dtype=np.float32)
+    distance = np.minimum(distance, 4.0)
+    lines[rows, columns] = np.clip((distance[:, 1] - distance[:, 0]) / 0.30, 0, 1)
+    uneven = spectral(size, rng, 3, 24, 1.2)
+    plain = 1 - nails
+    height = (height + 0.022 * lines) * plain + 0.16 * smooth(nails, 0.2, 0.9) - 0.10 * rim
+    lab[..., 0] += (0.7 * lines + 0.8 * uneven) * plain
+    lab[..., 1] += 0.8 * uneven
+    # Knuckles and finger tips are redder.
+    red = np.zeros_like(nails)
+    for finger in FINGERS:
+        for joint, amount in ((1, 1.0), (2, 0.8), (3, 0.6)):
+            centre = joints[f"{finger}_0{joint}_l"][0] * 100
+            red = np.maximum(red, amount * np.exp(-(((place - centre) ** 2).sum(-1)) / (2 * 8.5 ** 2)))
+        tip = joints[f"{finger}_03_l"][1] * 100
+        red = np.maximum(red, 0.7 * np.exp(-(((place - tip) ** 2).sum(-1)) / (2 * 8.0 ** 2)))
+    lab += (red * plain)[..., None] * np.array([-1.6, 3.4, 1.6])
+    nail = np.array([72.0, 15.0, 12.0]) + lunula[..., None] * np.array([7.0, -5.0, -2.0]) + uneven[..., None] * np.array([0.8, 0.4, 0.2])
+    lab = lab * (1 - nails[..., None]) + nail * nails[..., None]
+    lab[..., 0] -= 7 * rim
+    gloss = np.clip(0.42 + 0.22 * nails - 0.05 * red + 0.02 * uneven, 0.05, 0.95)
+    shade = occlusion(left, points, size=size // 2, distance=0.03)
+    folder = paths.folder("Textures", "People")
+    name = f"Hands_{gender.title()}"
+    picture(folder / f"{name}_Base.jpg", np.clip(_from_lab(lab), 0, 1), 92)
+    picture(folder / f"{name}_Normal.jpg", canvas.normals(height) * 0.5 + 0.5, 93)
+    picture(folder / f"{name}_Mask.png", mask_map(0.0, shade, gloss.reshape(size // 2, 2, size // 2, 2).mean((1, 3))))
     return name

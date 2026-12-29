@@ -6,6 +6,7 @@ from functools import lru_cache
 import numpy as np
 from scipy import ndimage
 from scipy.interpolate import PchipInterpolator
+from scipy.spatial import cKDTree
 
 from . import faces, human
 
@@ -126,7 +127,8 @@ def head(gender):
     points = faces.body(gender)
     neck = human.joints(points)["neck_01"][0]
     middle = points[quads].mean(1)
-    chosen = (middle[:, 1] > neck[1] - 0.62) & (np.abs(middle[:, 0]) < 0.92)
+    # In front it reaches farther down, because collars stand open there.
+    chosen = ((middle[:, 1] > neck[1] - 0.62) & (np.abs(middle[:, 0]) < 0.92)) | ((middle[:, 1] > neck[1] - 1.75) & (np.abs(middle[:, 0]) < 0.72) & (middle[:, 2] > neck[2]))
     quads, corners = quads[chosen], corners[chosen]
     source = base.uv[corners]
     piece = islands(corners)
@@ -157,3 +159,48 @@ def head(gender):
     low, high = angle.min(), angle.max()
     uv[rest] = np.stack([0.206 + (angle - low) / (high - low) * 0.788, 0.006 + slope * (_STRIP - 0.012)], axis=-1)
     return Layout(quads[keep], source[keep], uv[keep], part[keep])
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The hands
+# ---------------------------------------------------------------------------------------------------------------------
+
+@lru_cache(None)
+def mirrored():
+    """For every point of the body the number of its twin on the other side."""
+    points = human.base().points[:13380]
+    distance, twin = cKDTree(points).query(points * [-1, 1, 1])
+    assert distance.max() < 1e-4
+    return twin
+
+
+@lru_cache(None)
+def hands(gender):
+    """Both hands up to eight centimetres above the wrist. The right one uses the picture of the left one."""
+    base = human.base()
+    quads, corners = base.faces("body")
+    points, names, weights = faces.body(gender), human.bone_names(), human.weights()
+    places = human.joints(points)
+    wrist, elbow = places["hand_l"][0], places["lowerarm_l"][0]
+    way = (elbow - wrist) / np.linalg.norm(elbow - wrist)
+    along = (points - wrist) @ way
+    held = weights[:, [i for i, name in enumerate(names) if name.endswith("_l") and name.startswith(("hand", "thumb", "index", "middle", "ring", "pinky"))]].sum(1)
+    near = np.linalg.norm(points - wrist - along[:, None] * way, axis=1) < 0.9
+    inside = (points[:, 0] > 0) & ((held > 0.5) | (near & (along < 0.85) & (along > -3) & (weights[:, names.index("lowerarm_l")] > 0.01)))
+    chosen = inside[quads].all(1)
+    quads, corners = quads[chosen], corners[chosen]
+    source = base.uv[corners]
+    piece = islands(corners)
+    uv = np.zeros_like(source)
+    part = np.zeros(len(quads), dtype=int)
+    for number in np.unique(piece):
+        mine = piece == number
+        low, high = source[mine].reshape(-1, 2).min(0), source[mine].reshape(-1, 2).max(0)
+        if mine.sum() > 500:
+            uv[mine] = 0.008 + (source[mine] - low) / (high - low).max() * 0.984
+        else:
+            # The inner side of the wrist fits into the free corner above the palm.
+            part[mine] = 1
+            uv[mine] = np.array([0.02, 0.78]) + (source[mine] - low) / (high - low).max() * 0.20
+    twin = mirrored()
+    return Layout(np.concatenate([quads, twin[quads][:, ::-1]]), np.concatenate([source, source[:, ::-1]]), np.concatenate([uv, uv[:, ::-1]]), np.concatenate([part, part]))

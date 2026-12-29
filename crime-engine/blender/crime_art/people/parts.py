@@ -164,6 +164,13 @@ def skin_of_head(gender, variant, floor):
     return Worn(shape, human.weights()[used], {name: human.metres(moved[used]) for name, moved in faces.expressions(gender, variant).items()})
 
 
+def hands(gender, floor):
+    """Both hands. Everything between them and the neck is always covered."""
+    layout = atlas.hands(gender)
+    used, quads = np.unique(layout.faces, return_inverse=True)
+    return Worn(shape_of(human.metres(faces.body(gender)[used], floor), quads.reshape(-1, 4), layout.uv, f"SkinHands{gender.title()}"), human.weights()[used])
+
+
 def draw_small_parts():
     """Pictures of brows, lashes, teeth and tongue: from the library, in sizes and colours for the game."""
     folder = paths.folder("Textures", "People")
