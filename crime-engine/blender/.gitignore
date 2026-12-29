@@ -2,3 +2,4 @@ __pycache__/
 previews/
 *.blend1
 library/
+cache/

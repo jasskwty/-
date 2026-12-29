@@ -104,8 +104,9 @@ LIMBS = [("upperarm_l", "lowerarm_l"), ("lowerarm_l", "hand_l"), ("upperarm_r", 
          ("thigh_l", "calf_l"), ("calf_l", "foot_l"), ("thigh_r", "calf_r"), ("calf_r", "foot_r"), ("spine_01", "neck_01")]
 
 
-def folds(places, body, rng, amount=1.0):
-    """Height in millimetres of the creases at places (millimetres, points by 3): around elbows, knees, hips and ankles."""
+def folds(places, body, rng, amount=1.0, broad=1.0):
+    """Height in millimetres of the creases at places (millimetres, points by 3): around elbows, knees, hips and ankles.
+    Heavy cloth has broad folds, thin cloth many small ones."""
     joints = human.joints(body)
     places = places.astype(np.float32)
     best = np.full(len(places), np.inf, dtype=np.float32)
@@ -134,7 +135,7 @@ def folds(places, body, rng, amount=1.0):
         along[nearer] = (s + number * 317.0)[nearer]
         around[nearer] = angle[nearer]
         size[nearer] = swell[nearer]
-    first, second = (spectral(1024, rng, low, high, 1.0, (3.2, 1.0)) for low, high in ((9, 44), (22, 110)))
+    first, second = (spectral(1024, rng, low, high, 1.0, (3.2, 1.0)) for low, high in ((9 / broad, 44 / broad), (22 / broad, 110 / broad)))
 
     def read(noise, twist, period):
         return ndimage.map_coordinates(noise, [along / period * 1024 % 1024, (around / (2 * math.pi) + along * twist) * 1024 % 1024], order=1, mode="wrap")
@@ -167,8 +168,8 @@ def _flat_light(image, covered, wide=48):
     return light / np.maximum(ndimage.gaussian_filter(light * covered, wide) / np.maximum(weight, 1e-3), 0.02)
 
 
-def draw(name, source, body, rng, base, gloss, amount=0.0, normals=None, strength=1.0, seams=0.0):
-    """Pictures of a piece. base and gloss are functions of (light, kind picture, photograph)."""
+def draw(name, source, body, rng, base, gloss, amount=0.0, normals=None, strength=1.0, seams=0.0, broad=1.0, grime=0.16):
+    """Pictures of a piece. base and gloss are functions of (light, kind picture, photograph). grime darkens the creases."""
     layout = source.layout()
     points = source.fitted.on(body)
     canvas = skin.Canvas(layout, points, SIZE)
@@ -178,10 +179,10 @@ def draw(name, source, body, rng, base, gloss, amount=0.0, normals=None, strengt
     slope_x, slope_y = np.zeros((SIZE, SIZE), np.float32), np.zeros((SIZE, SIZE), np.float32)
     shade = np.ones((SIZE, SIZE), np.float32)
     if amount:
-        height = folds(canvas.place.reshape(-1, 3), body, rng, amount).reshape(SIZE, SIZE) * (kinds < 0.5)
+        height = folds(canvas.place.reshape(-1, 3), body, rng, amount, broad).reshape(SIZE, SIZE) * (kinds < 0.5)
         n = canvas.normals(height)
         slope_x, slope_y = slope_x + n[..., 0] / n[..., 2], slope_y + n[..., 1] / n[..., 2]
-        shade = np.clip(1 + (height - ndimage.gaussian_filter(height, 14)) * 0.16, 0.55, 1.08)
+        shade = np.clip(1 + (height - ndimage.gaussian_filter(height, 14 * broad)) * grime, 0.55, 1.08)
     if seams:
         # Seams are thin dark lines in the picture of the library.
         dark = np.clip(1 - light, 0, 0.6) * seams
@@ -197,6 +198,7 @@ def draw(name, source, body, rng, base, gloss, amount=0.0, normals=None, strengt
     # Outside the cloth there is only one calm colour.
     margin = ndimage.gaussian_filter(ndimage.binary_dilation(canvas.covered, iterations=10).astype(np.float32), 2)[..., None]
     colour = colour * margin + colour[canvas.covered].mean(0) * (1 - margin)
+    slope_x, slope_y = slope_x * margin[..., 0], slope_y * margin[..., 0]
     folder = paths.folder("Textures", "People")
     picture(folder / f"{name}_Base.jpg", colour, 92)
     picture(folder / f"{name}_Normal.jpg", _joined(slope_x, slope_y), 93)
@@ -209,27 +211,28 @@ def draw_library_clothes():
     rng = np.random.default_rng(21)
 
     def suit(light, kinds, photo):
-        cloth = np.repeat(np.clip(0.80 * np.clip(light, 0.5, 1.25), 0, 1)[..., None], 3, axis=-1)
+        # The picture is almost black, so its noise would show as stains on a lighter cloth.
+        cloth = np.repeat(np.clip(0.80 * (1 + 0.45 * (np.clip(light, 0.5, 1.25) - 1)), 0, 1)[..., None], 3, axis=-1)
         # The tie is dyed dark red. The shirt stays white.
         tie = smooth(photo[..., 2] - photo[..., 0], 0.03, 0.10)[..., None]
         white = np.clip(photo * 1.02, 0, 1) * np.array([0.93, 0.93, 0.92])
         stripes = mix(rgb(0x4A1C22), rgb(0xA79A8A), smooth(photo.mean(-1), 0.55, 0.8))
         return np.where((kinds > 0.5)[..., None], white * (1 - tie) + stripes * tie, cloth)
 
-    draw("Suit", piece("male_elegantsuit01"), body, rng, suit, lambda l, k, p: np.where(k > 0.5, 0.36, 0.27), amount=1.0, seams=0.9)
+    draw("Suit", piece("male_elegantsuit01"), body, rng, suit, lambda l, k, p: np.where(k > 0.5, 0.36, 0.27), amount=1.25, seams=0.9, broad=2.7, grime=0.035)
 
     def casual(light, kinds, photo):
         cloth = np.repeat(np.clip(0.80 * np.clip(light, 0.45, 1.3), 0, 1)[..., None], 3, axis=-1)
         jeans = np.clip(photo * np.array([0.95, 0.98, 1.06]) * 0.92, 0, 1)
         return np.where((kinds > 0.5)[..., None], jeans, cloth)
 
-    draw("Casual", piece("male_casualsuit01"), body, rng, casual, lambda l, k, p: np.where(k > 0.5, 0.22, 0.30), amount=0.30, normals="normal", strength=1.0, seams=0.5)
+    draw("Casual", piece("male_casualsuit01"), body, rng, casual, lambda l, k, p: np.where(k > 0.5, 0.22, 0.30), amount=0.30, normals="normal", strength=1.0, seams=0.5, broad=1.4, grime=0.08)
 
     def work(light, kinds, photo):
         cloth = np.repeat(np.clip(0.76 * np.clip(light, 0.4, 1.35), 0, 1)[..., None], 3, axis=-1)
         return np.where((kinds > 0.5)[..., None], np.clip(np.repeat(photo.mean(-1)[..., None], 3, axis=-1) * 0.8, 0, 1), cloth)
 
-    draw("Work", piece("male_worksuit01"), body, rng, work, lambda l, k, p: np.where(k > 0.5, 0.55, 0.2), amount=0.55, normals="normal", strength=0.8, seams=0.4)
+    draw("Work", piece("male_worksuit01"), body, rng, work, lambda l, k, p: np.where(k > 0.5, 0.55, 0.2), amount=0.6, normals="normal", strength=0.8, seams=0.4, broad=1.8, grime=0.08)
 
     folder = paths.folder("Textures", "People")
     for name, source, tint, level in (("ShoesDress", "shoes03", (1.0, 0.96, 0.92), 2.2), ("ShoesWork", "shoes02", (0.74, 0.64, 0.55), 1.0)):

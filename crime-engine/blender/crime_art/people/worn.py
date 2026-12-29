@@ -87,9 +87,11 @@ def compact(points, faces, *more):
     return (points[used], index.reshape(np.shape(faces)), *[table[used] for table in more])
 
 
-def from_library(piece, body, mat, floor, moves=None, bone=None, keep=None):
-    """A thing of the library on a body. moves are movements of the base mesh in decimetres."""
+def from_library(piece, body, mat, floor, moves=None, bone=None, keep=None, shaped=None):
+    """A thing of the library on a body. moves are movements of the base mesh in decimetres. shaped(points) may correct its form."""
     points = piece.on(body)
+    if shaped is not None:
+        points = shaped(points)
     corners = np.concatenate([c for c, _ in piece.mesh.groups.values()])
     counts = np.concatenate([n for _, n in piece.mesh.groups.values()])
     if keep is not None:
@@ -98,10 +100,8 @@ def from_library(piece, body, mat, floor, moves=None, bone=None, keep=None):
         stays = np.logical_and.reduceat(keep(points)[corners[:, 0]], starts)
         corners, counts = corners[np.repeat(stays, counts)], counts[stays]
     used, loops = np.unique(corners[:, 0], return_inverse=True)
-    size = np.array([abs(body[a, axis] - body[b, axis]) / d if d else 1.0 for axis, (a, b, d) in enumerate(piece.scales)])
     shape = Shape(human.metres(points[used], floor), loops, counts, piece.mesh.uv[corners[:, 1]], np.zeros(len(counts)), [mat])
     weights = only(bone, len(used)) if bone else piece.carried(human.weights())[used]
-    del size
     return Worn(shape, weights, {name: human.metres(piece.carried(moved))[used] for name, moved in (moves or {}).items()})
 
 

@@ -19,7 +19,7 @@ from ..textures.noise import smooth, spectral
 from ..textures.write import mask_map, picture
 from . import atlas, faces, human, skin
 from .library import path
-from .worn import Worn, from_library, only
+from .worn import Skin, Worn, from_library, only
 
 COLUMNS, ROWS = 8, 2
 STRAIGHT, CURLED = 0, 1             # Rows of the picture of locks
@@ -384,14 +384,36 @@ def draw_strands(size=512, seed=5):
     picture(folder / "HairStrands_Mask.png", mask_map(0.0, 1.0, np.clip(0.62 + 0.1 * value, 0.2, 1))[::2, ::2])
 
 
+def _closer(head, room, share):
+    """Lays the hair on top of the head down: what stands higher than `room` millimetres sinks to a share of the rest."""
+    quads, _ = human.base().faces("body")
+    body = head.points / 100
+    skull = Skin(body, quads[(body[quads][:, :, 1].min(1) * 100 > head.eye[1] - 60)])
+
+    def lay(places):
+        anchors, shares, distance = skull.anchors(places)
+        foot = np.einsum("nk,nkc->nc", shares, body[anchors])
+        height = distance * 100
+        wanted = np.where(height > room, room + (height - room) * share, height)
+        top = smooth(places[:, 1] * 100, head.eye[1] + 5, head.eye[1] + 75)
+        return places + (foot - places) * ((1 - wanted / np.maximum(height, 1e-3)) * top)[:, None]
+
+    return lay
+
+
 def long_hair(head, rng, floor):
     """Hair of the library on this head, with fine short hairs along the forehead that hide where it begins."""
     where, mesh, _, _, mat = LIBRARY[head.spec.hair]
-    keep = None
+    keep, shaped = None, None
     if head.spec.hair == "bun":
         # The ponytail starts behind this plane. A coil takes its place.
-        keep = lambda p: (p[:, 2] * 100 > head.eye[2] - 172) & ((p[:, 1] * 100 > head.eye[1] - 40) | (p[:, 2] * 100 > head.eye[2] - 120))
-    piece = from_library(human.fitted(*where, mesh), head.points / 100, mat, floor, None, "head", keep)
+        def keep(p):
+            up, back = p[:, 1] * 100 - head.eye[1], head.eye[2] - p[:, 2] * 100
+            return (back < 172) & ((up > -40) | (back < 120)) & ((up > 12) | (back < 156))
+
+    if head.spec.hair == "bob":
+        shaped = _closer(head, 13.0, 0.34)
+    piece = from_library(human.fitted(*where, mesh), head.points / 100, mat, floor, None, "head", keep, shaped)
     if head.spec.hair == "bun":
         piece = piece + _coil(np.array([0.0, head.eye[1] + 40, head.eye[2] - 172.0]), (0.0, -0.10, -1.0), "HairStrands", floor)
     size = 1024

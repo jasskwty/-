@@ -1,5 +1,8 @@
 """What the detective carries: six tools, the numbered tent and a pen. A tool looks along -y, away from the eye.
 
+The tools are written down as their holder sees them: x to the right, z up, y back to the eye. Blender's x runs the other
+way for somebody who looks along -y, so `held` mirrors everything at the end.
+
 Every tool brings the place of the right hand. Its forward direction is where the fingers would point, up is the back of
 the hand. The place itself is the wrist.
 """
@@ -141,7 +144,17 @@ def pen():
     return Tool(join([body, tip, clip]))
 
 
-TOOLS = {"Flashlight": flashlight, "UvLight": uv_lamp, "Magnifier": magnifier, "FingerprintPowder": powder_brush, "EvidenceBag": evidence_bag, "Camera": camera}
+def held(make):
+    """Turns a tool from the view of its holder into Blender's axes."""
+    def build():
+        tool = make()
+        over = lambda p: (-p[0], p[1], p[2])
+        return Tool(tool.shape.mirror("x"), tuple(over(v) for v in tool.grip), {name: over(at) for name, at in tool.marks.items()})
+    return build
+
+
+TOOLS = {name: held(make) for name, make in {
+    "Flashlight": flashlight, "UvLight": uv_lamp, "Magnifier": magnifier, "FingerprintPowder": powder_brush, "EvidenceBag": evidence_bag, "Camera": camera}.items()}
 
 
 def tent():

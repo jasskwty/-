@@ -12,7 +12,7 @@ from ..textures.noise import mix, rgb, smooth, spectral
 from ..textures.write import mask_map, picture
 from . import atlas, faces, human
 from .library import path
-from .worn import Worn, from_library, shape_of
+from .worn import Skin, Worn, from_library, shape_of
 
 IRIS = 0.0063            # Radius in metres
 IRIS_SHARE = 0.24        # Radius of the iris in the picture of the eye
@@ -142,6 +142,40 @@ def draw_eye(name, size=1024):
 # What sits on the face and in the mouth
 # ---------------------------------------------------------------------------------------------------------------------
 
+def _calm(gender, variant):
+    """Bends brows to a relaxed curve. Those of the library partly frown, and a face at rest must not look angry."""
+    body = faces.head(gender, variant)
+    eyes = faces.eyes(body)
+    quads, _ = human.base().faces("body")
+    skin = Skin(body, quads[(body[quads][:, :, 1].min(1) > eyes["l"].centre[1] - 0.5) & (body[quads][:, :, 2].min(1) > eyes["l"].centre[2] - 0.6)])
+    # Heights above the eyes in decimetres at the inner end, in the middle and at the outer end.
+    goal = np.array([0.100, 0.128, 0.080] if gender == "male" else [0.108, 0.156, 0.076])
+
+    def height(places):
+        anchors, shares, _ = skin.anchors(places)
+        a, b, c = (body[anchors[:, i]] for i in range(3))
+        normal = np.cross(b - a, c - a)
+        normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
+        return ((places - np.einsum("nk,nkc->nc", shares, body[anchors])) * normal).sum(1), normal
+
+    def bend(points):
+        points = points.copy()
+        before, _ = height(points)
+        for side, eye in eyes.items():
+            mine = points[:, 0] > 0 if side == "l" else points[:, 0] < 0
+            across = np.abs(points[mine, 0])
+            t = (across - across.min()) / np.ptp(across)
+            curve = np.polyfit(t, points[mine, 1] - eye.centre[1], 2)
+            wanted = np.polyfit([0.12, 0.6, 0.95], goal, 2)
+            points[mine, 1] += 0.85 * (np.polyval(wanted, t) - np.polyval(curve, t))
+        for _ in range(3):
+            now, normal = height(points)
+            points += normal * (before - now)[:, None]
+        return points
+
+    return bend
+
+
 def on_face(gender, variant, floor):
     """Lashes, brows, teeth and tongue of one head with their movements."""
     spec = faces.HEADS[gender][variant]
@@ -149,7 +183,7 @@ def on_face(gender, variant, floor):
     lash = "eyelashes01" if gender == "male" else "eyelashes03"
     pieces = [
         from_library(human.fitted("system", "eyelashes", lash, lash + ".mhclo"), body, "Lash" + gender.title(), floor, moves, "head"),
-        from_library(human.fitted("system", "eyebrows", spec.brows, spec.brows + ".mhclo"), body, "HairBrow" + spec.brows[-3:], floor, moves, "head"),
+        from_library(human.fitted("system", "eyebrows", spec.brows, spec.brows + ".mhclo"), body, "HairBrow" + spec.brows[-3:], floor, moves, "head", shaped=_calm(gender, variant)),
         from_library(human.fitted("mind", "teeth", "mind_teeth_02", "mind_teeth_02.mhclo"), body, "Teeth", floor, moves, "head", keep=lambda p: p[:, 2] > faces.head(gender, variant)[faces.UPPER_TEETH][:, 2].min() + 0.10),
         from_library(human.fitted("system", "tongue", "tongue01", "tongue01.mhclo"), body, "Tongue", floor, moves, "head"),
     ]
