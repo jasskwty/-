@@ -106,8 +106,10 @@ namespace CrimeEngine.Gameplay
             _partner.position = _view.DetectiveEyes;
             _camera.Handheld = 0.6f;
             _camera.Follow(_view, 0f);
-            _pulse.PlaceClock(place.WallClock);
+            _pulse.PlaceClock(place.WallClock.transform);
+            _pulse.Ticked += place.WallClock.Tick;
             _pulse.IsRunning = true;
+            place.WallClock.IsConducted = true;
             _music.Mood = MusicMood.Interview;
             _tension = interview.Tension;
             SetPhase(InterviewPhase.Listening);
@@ -167,6 +169,8 @@ namespace CrimeEngine.Gameplay
             Interview = null;
             Performance = null;
             _pulse.IsRunning = false;
+            _pulse.Ticked -= _place.WallClock.Tick;
+            _place.WallClock.IsConducted = false;
             _mood.Tension = 0f;
             _music.Tension = 0f;
             _place.SetUnrest(0f);

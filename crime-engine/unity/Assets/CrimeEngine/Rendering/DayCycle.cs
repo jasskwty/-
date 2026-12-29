@@ -41,11 +41,13 @@ namespace CrimeEngine.Rendering
         [SerializeField, Range(0f, 1f), Tooltip("How visible the beams of light are.")] private float haze = 0.35f;
         [SerializeField, Tooltip("Stops added to the metered exposure.")] private float exposureCompensation = -0.5f;
         [SerializeField, Range(-100f, 100f), Tooltip("White balance for the lamps of this place.")] private float lampBalance = -36f;
+        [SerializeField, Range(0f, 1f), Tooltip("Share of the sky that reaches the inside of the room while nothing computes it.")] private float ambient = 0.3f;
 
         private HDAdditionalLightData _sunData;
         private GradientSky _sky;
         private Fog _fog;
         private WhiteBalance _balance;
+        private IndirectLightingController _indirect;
 
         /// <summary>0 at noon, 1 in the middle of the night. Lamps and city lights use it.</summary>
         public float Darkness { get; private set; }
@@ -73,6 +75,8 @@ namespace CrimeEngine.Rendering
             _fog.depthExtent.Override(28f);
 
             _balance = profile.Add<WhiteBalance>();
+            _indirect = profile.Add<IndirectLightingController>();
+            _indirect.indirectDiffuseLightingMultiplier.Override(ambient);
 
             var exposure = profile.Add<Exposure>();
             exposure.mode.Override(ExposureMode.AutomaticHistogram);
@@ -86,6 +90,16 @@ namespace CrimeEngine.Rendering
             {
                 _sunData = sun.GetComponent<HDAdditionalLightData>();
             }
+        }
+
+        /// <summary>
+        /// The sky lights every corner alike, also those it cannot see. Unless rays or baked light probes find out what it
+        /// really reaches, only a part of it is used.
+        /// </summary>
+        /// <param name="isComputed">Whether the shadows of the sky are known.</param>
+        public void SetSkyOcclusion(bool isComputed)
+        {
+            _indirect.indirectDiffuseLightingMultiplier.Override(isComputed ? 1f : ambient);
         }
 
         /// <param name="hour">0 to 24.</param>

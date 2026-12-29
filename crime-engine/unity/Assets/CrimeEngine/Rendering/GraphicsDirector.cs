@@ -29,12 +29,15 @@ namespace CrimeEngine.Rendering
         private ScreenSpaceAmbientOcclusion _occlusion;
         private ContactShadows _contactShadows;
 
-        /// <summary>Raised after the quality has changed, so lamps can switch their shadows.</summary>
+        /// <summary>Raised after the quality has changed, so a place can adapt its lamps.</summary>
         public event Action Changed;
 
         public QualityTier ActiveTier { get; private set; }
 
         public bool IsRayTraced => ActiveTier == QualityTier.RayTraced;
+
+        /// <summary>The card computes the light that surfaces throw at each other.</summary>
+        public bool HasGlobalIllumination => ActiveTier == QualityTier.RayTraced || ActiveTier == QualityTier.Cinematic;
 
         /// <summary>The rate the display really allows, close to the one the player asked for.</summary>
         public double FrameRate { get; private set; } = 60;
@@ -103,7 +106,7 @@ namespace CrimeEngine.Rendering
 
             ApplyFrameRate();
             bool rayTraced = IsRayTraced;
-            bool high = rayTraced || ActiveTier == QualityTier.Cinematic;
+            bool high = HasGlobalIllumination;
             foreach (FrameSettingsField field in AlwaysOn)
             {
                 Set(field, true);

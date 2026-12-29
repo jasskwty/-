@@ -4,6 +4,7 @@ using CrimeEngine.Audio;
 using CrimeEngine.Core.Model;
 using CrimeEngine.Rendering;
 using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 
 namespace CrimeEngine.Gameplay
 {
@@ -53,6 +54,12 @@ namespace CrimeEngine.Gameplay
             public LoopEmitter Hum;
         }
 
+        /// <summary>Lamps are switched on when it gets darker than this.</summary>
+        private const float LampDarkness = 0.45f;
+
+        /// <summary>How far the daylight may change before the reflections are drawn again.</summary>
+        private const float ReflectionStep = 0.05f;
+
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private EnvironmentKind environment;
@@ -62,16 +69,20 @@ namespace CrimeEngine.Gameplay
         [SerializeField, Tooltip("Views for the menu and for arriving.")] private Transform[] views = Array.Empty<Transform>();
         [SerializeField] private Transform suspectSeat;
         [SerializeField] private Transform detectiveSeat;
-        [SerializeField] private Transform wallClock;
+        [SerializeField] private ClockHands wallClock;
         [SerializeField] private LoopEmitter[] loops = Array.Empty<LoopEmitter>();
         [SerializeField] private HummingLamp[] hummingLamps = Array.Empty<HummingLamp>();
         [SerializeField, Tooltip("Shown only in rain.")] private GameObject[] rain = Array.Empty<GameObject>();
         [SerializeField, Tooltip("Lamps that people switch on when it gets dark.")] private Light[] eveningLamps = Array.Empty<Light>();
+        [SerializeField, Tooltip("Stand in for reflected light where the card does not compute it.")] private BounceLight[] bounceLights = Array.Empty<BounceLight>();
+        [SerializeField] private HDAdditionalReflectionData[] probes = Array.Empty<HDAdditionalReflectionData>();
+        [SerializeField, Tooltip("Set by the light baker once light probes know the reflected light of the lamps.")] private bool hasBakedLight;
         [SerializeField] private Variation[] variations = Array.Empty<Variation>();
         [SerializeField] private TintVariation[] tints = Array.Empty<TintVariation>();
         [SerializeField, Range(0f, 1f)] private float reverb = 0.4f;
 
         private bool _isRaining;
+        private float _reflectedDarkness = float.NegativeInfinity;
 
         public EnvironmentKind Environment => environment;
 
@@ -83,7 +94,7 @@ namespace CrimeEngine.Gameplay
 
         public Transform DetectiveSeat => detectiveSeat;
 
-        public Transform WallClock => wallClock;
+        public ClockHands WallClock => wallClock;
 
         /// <summary>0 is a carpeted flat, 1 an empty hall.</summary>
         public float Reverb => reverb;
@@ -114,12 +125,33 @@ namespace CrimeEngine.Gameplay
             Vary(new System.Random(variationSeed));
         }
 
+        /// <summary>Tells the place who takes care of reflected light.</summary>
+        /// <param name="hasGlobalIllumination">Whether the graphics card computes it in every frame.</param>
+        public void ApplyGraphics(bool hasGlobalIllumination)
+        {
+            bool isComputed = hasGlobalIllumination || hasBakedLight;
+            day.SetSkyOcclusion(isComputed);
+            foreach (BounceLight bounce in bounceLights)
+            {
+                bounce.IsNeeded = !isComputed;
+            }
+
+            DrawReflections();
+        }
+
         public void ApplyTime(float hour)
         {
             day.Apply(hour, _isRaining);
+            wallClock.Show(hour);
             foreach (Light lamp in eveningLamps)
             {
-                lamp.enabled = day.Darkness > 0.45f;
+                lamp.enabled = day.Darkness > LampDarkness;
+            }
+
+            bool isSwitched = day.Darkness > LampDarkness != _reflectedDarkness > LampDarkness;
+            if (isSwitched || Mathf.Abs(day.Darkness - _reflectedDarkness) > ReflectionStep)
+            {
+                DrawReflections();
             }
         }
 
@@ -144,6 +176,15 @@ namespace CrimeEngine.Gameplay
             foreach (HummingLamp lamp in hummingLamps)
             {
                 lamp.Hum.Level = lamp.Lamp.Level;
+            }
+        }
+
+        private void DrawReflections()
+        {
+            _reflectedDarkness = day.Darkness;
+            foreach (HDAdditionalReflectionData probe in probes)
+            {
+                probe.RequestRenderNextUpdate();
             }
         }
 

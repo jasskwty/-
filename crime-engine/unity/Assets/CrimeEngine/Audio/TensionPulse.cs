@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CrimeEngine.Audio
@@ -16,6 +17,9 @@ namespace CrimeEngine.Audio
         private SoundPlayer _player;
         private float _nextTick;
         private float _nextBeat;
+
+        /// <summary>The clock can be heard ticking now.</summary>
+        public event Action Ticked;
 
         /// <summary>0 to 1.</summary>
         public float Tension { get; set; }
@@ -44,6 +48,7 @@ namespace CrimeEngine.Audio
             {
                 _nextTick = now + Mathf.Lerp(1f, FastestTick, Mathf.InverseLerp(0.2f, 1f, Tension));
                 _player.PlayAt(SoundId.ClockTick, clock != null ? clock.position : transform.position, Mathf.Lerp(0.35f, 0.8f, Tension), 0.02f);
+                Ticked?.Invoke();
             }
 
             if (Tension > HeartThreshold && now >= _nextBeat)

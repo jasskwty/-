@@ -288,6 +288,7 @@ namespace CrimeEngine.Gameplay
             laboratory.Initialize(sound);
             prosecutor.Initialize(cases, sound);
 
+            graphics.Changed += OnGraphicsChanged;
             cases.CaseOpened += OnCaseOpened;
             cases.CaseLeft += OnCaseLeft;
             crimeScene.Found += OnEvidenceFound;
@@ -440,6 +441,7 @@ namespace CrimeEngine.Gameplay
             Place place = await places.OpenAsync(EnvironmentKind.InterrogationRoom, destroyCancellationToken);
             place.Enter(sound, view.transform, 0, true);
             place.ApplyTime(1.5f);
+            place.ApplyGraphics(graphics.HasGlobalIllumination);
             reverb.Set(place.Reverb);
             detective.gameObject.SetActive(false);
             view.Follow(new MenuView(place.Views), 0f);
@@ -594,6 +596,7 @@ namespace CrimeEngine.Gameplay
             place.Enter(sound, view.transform, location.VariationSeed, Session.Dossier.IsRaining);
             time.Snap();
             place.ApplyTime(time.ShownHour);
+            place.ApplyGraphics(graphics.HasGlobalIllumination);
             reverb.Set(place.Reverb);
             PlaceDetective(place);
             crimeScene.Populate(Session, place, location.Id);
@@ -652,6 +655,14 @@ namespace CrimeEngine.Gameplay
                 SetMode(GameMode.Field);
                 music.Mood = MusicMood.Resolution;
                 OpenScreen(ScreenKind.Verdict);
+            }
+        }
+
+        private void OnGraphicsChanged()
+        {
+            if (places.Current != null)
+            {
+                places.Current.ApplyGraphics(graphics.HasGlobalIllumination);
             }
         }
 
