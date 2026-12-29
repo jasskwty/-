@@ -1,0 +1,443 @@
+{
+ "environment": "ProsecutorOffice",
+ "points": [],
+ "openables": [
+  {
+   "part": "Desk_Right",
+   "motion": "Slide",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 0.4,
+   "noun": "الدرج",
+   "seconds": 0.9,
+   "open": "DrawerOpen",
+   "close": "DrawerClose"
+  },
+  {
+   "part": "Desk_Left",
+   "motion": "Slide",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 0.4,
+   "noun": "الدرج",
+   "seconds": 0.9,
+   "open": "DrawerOpen",
+   "close": "DrawerClose"
+  },
+  {
+   "part": "Rug_Cloth",
+   "motion": "Shape",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": 1.0,
+   "noun": "طرف السجادة",
+   "seconds": 1.0,
+   "open": "RugLift",
+   "close": "RugLift"
+  }
+ ],
+ "lamps": [
+  {
+   "kind": "Spot",
+   "at": [
+    -0.62,
+    1.005,
+    -1.12
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    -0.12
+   ],
+   "along": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 330,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 132,
+   "inner": 30,
+   "range": 3.2,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.5,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    -3.5,
+    0.95,
+    -0.62
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 360,
+   "kelvin": 2700,
+   "size": [
+    0.07,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 5,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.7,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    0.0,
+    2.78,
+    0.7
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 2300,
+   "kelvin": 2800,
+   "size": [
+    0.2,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 9,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.8,
+   "evening": true,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    -3.87,
+    2.1,
+    -2.45
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "lumen": 260,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 4,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.6,
+   "evening": true,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    -3.87,
+    2.1,
+    2.35
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "lumen": 260,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 4,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.6,
+   "evening": true,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    -1.6,
+    -2.05,
+    -17.4
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    -0.05
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 5200,
+   "kelvin": 2400,
+   "size": [
+    0.1,
+    0
+   ],
+   "angle": 128,
+   "inner": 20,
+   "range": 16,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 2.2,
+   "evening": true,
+   "hum": false
+  }
+ ],
+ "loops": [
+  {
+   "loop": "RainWindow",
+   "at": [
+    0.0,
+    1.8,
+    -3.0
+   ],
+   "volume": 0.7,
+   "near": 1.2,
+   "far": 10
+  },
+  {
+   "loop": "RoomTone",
+   "at": [
+    0.0,
+    1.6,
+    0.0
+   ],
+   "volume": 0.35,
+   "near": 2,
+   "far": 14
+  }
+ ],
+ "views": [
+  {
+   "at": [
+    2.4,
+    1.65,
+    2.7
+   ],
+   "to": [
+    -3.0,
+    -0.65,
+    -4.3
+   ],
+   "lens": 24
+  },
+  {
+   "at": [
+    -3.2,
+    1.6,
+    2.6
+   ],
+   "to": [
+    4.0,
+    -0.6,
+    -4.1
+   ],
+   "lens": 24
+  }
+ ],
+ "workstations": [
+  {
+   "screen": "Map",
+   "prompt": "مغادرة مكتب النيابة",
+   "at": [
+    2.4,
+    1.1,
+    3.14
+   ],
+   "size": [
+    1.05,
+    2.2,
+    0.3
+   ],
+   "handle": [
+    2.778,
+    1.06,
+    3.1
+   ]
+  },
+  {
+   "screen": "Prosecutor",
+   "prompt": "تقديم طلب إلى النيابة",
+   "at": [
+    0.0,
+    0.95,
+    -1.1
+   ],
+   "size": [
+    2.1,
+    0.6,
+    0.9
+   ],
+   "handle": [
+    0.0,
+    0.8,
+    -0.85
+   ]
+  }
+ ],
+ "variations": [],
+ "tints": [],
+ "rain": [
+  "Rain",
+  "Rain_2"
+ ],
+ "cloth": [
+  "Curtain",
+  "Curtain_2",
+  "Curtain_3",
+  "Curtain_4"
+ ],
+ "loose": [],
+ "noCollider": [
+  "RoomTrim",
+  "Rain",
+  "Rail",
+  "Curtain",
+  "Curtain_2",
+  "Rain_2",
+  "Rail_2",
+  "Curtain_3",
+  "Curtain_4",
+  "DeskLamp",
+  "NamePlate",
+  "Scales",
+  "Files",
+  "Papers",
+  "PenCup",
+  "Rug",
+  "TableLamp",
+  "Painting",
+  "Certificate",
+  "Painting_2",
+  "Vase",
+  "Clock",
+  "Chandelier",
+  "WallLamp",
+  "WallLamp_2",
+  "House",
+  "House_2",
+  "House_3",
+  "House_4",
+  "House_5",
+  "House_6",
+  "House_7",
+  "Street",
+  "StreetLamp",
+  "StreetLamp_2",
+  "StreetLamp_3"
+ ],
+ "noShadow": [
+  "Rain",
+  "Rain_2"
+ ],
+ "surfaces": [
+  {
+   "object": "RoomFloor",
+   "sound": "FootstepWood"
+  },
+  {
+   "object": "Street",
+   "sound": "FootstepConcrete"
+  }
+ ],
+ "probes": [
+  {
+   "at": [
+    0.0,
+    1.75,
+    0.0
+   ],
+   "size": [
+    8.0,
+    3.5,
+    6.4
+   ]
+  }
+ ],
+ "moving": [
+  "Desk_Right",
+  "Desk_Left",
+  "Rug_Cloth",
+  "Clock_Hour",
+  "Clock_Minute",
+  "Clock_Second"
+ ],
+ "outside": [],
+ "spawn": {
+  "at": [
+   2.4,
+   0.0,
+   2.45
+  ],
+  "forward": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "up": [
+   0.0,
+   1.0,
+   0.0
+  ]
+ },
+ "haze": 0.4,
+ "reverb": 0.32,
+ "exposure": -0.5,
+ "balance": -57.4
+}

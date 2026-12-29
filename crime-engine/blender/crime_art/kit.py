@@ -7,13 +7,28 @@ two corners is one mesh.
 import math
 from functools import lru_cache
 
+import bpy  # noqa: F401  mathutils only exists once Blender has been loaded.
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 from .mesh import (Shape, ball, box, circle, curve, cylinder, join, lathe, loft, picture, pipe, prism, rectangle, rounded, sheet, subdivided, sweep, torus, tube)
 from .stage import Anchor, Lamp, Part, Piece
 from .textures.noise import smooth, spectral
 
 WALL_UP, WALL_DOWN = (0.0, -1.0, 0.0), (0.0, 0.0, -1.0)
+
+
+def on_top(shape, x, y, reach=0.05):
+    """The highest place of a soft surface around a spot, seen from above."""
+    points = [Vector(p) for p in shape.points]
+    faces, start = [], 0
+    for count in shape.counts:
+        faces.append(tuple(int(i) for i in shape.loops[start:start + count]))
+        start += count
+    tree = BVHTree.FromPolygons(points, faces)
+    found = [tree.ray_cast(Vector((x + dx * reach, y + dy * reach, 5.0)), Vector((0, 0, -1)))[0] for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+    return (x, y, max(p.z for p in found if p is not None) + 0.0005)
 
 
 def _rng(seed):
@@ -241,9 +256,10 @@ def desk(w=1.9, d=0.9, h=0.76, wood="WoodWalnut", pad="LeatherGreen", metal="Bra
             parts.append(box(pw - 0.044, 0.03, 0.012, wood, 0.0, grain="x").move(cx, -pd / 2 + 0.03, z - 0.004))
     parts.append(box(w - 2 * pw - 0.08, 0.022, h * 0.62, wood, 0.002, grain="x").move(0, pd / 2 - 0.03, h * 0.31))
     dz = ph - 0.012 - 0.17 + 0.008 + 0.0185
+    row = min(0.21, d / 2 - 0.185)
     front = -pd / 2
     anchors = [Anchor("Drawer", (w / 2 - 0.05 - pw / 2, front + 0.2, dz), part="Right", cover="Right"), Anchor("Drawer", (-(w / 2 - 0.05 - pw / 2), front + 0.2, dz), part="Left", cover="Left"),
-               Anchor("DeskTop", (w * 0.33, -0.2, h)), Anchor("DeskTop", (-w * 0.335, -0.2, h)), Anchor("DeskTop", (-w * 0.35, 0.21, h)), Anchor("DeskTop", (w * 0.35, 0.21, h)),
+               Anchor("DeskTop", (w * 0.33, -row, h)), Anchor("DeskTop", (-w * 0.335, -row, h)), Anchor("DeskTop", (-w * 0.34, row, h)), Anchor("DeskTop", (w * 0.34, row, h)),
                Anchor("Computer", (0, 0.02, h + 0.003))]
     marks = {"Lamp": ((-w * 0.14, d * 0.36, h), FRONT_, UP_), "Extra": ((w * 0.13, d * 0.36, h), FRONT_, UP_)}
     return Piece(join(parts), movers, anchors, marks=marks, width=w, depth=d, height=h)
@@ -262,7 +278,7 @@ def office_desk(w=1.6, d=0.8, h=0.74, top="WoodOak", frame="SteelWhite", front="
         parts.append(box(0.045, d - 0.12, 0.045, frame, 0.004).move(x * (w / 2 - 0.04), 0, h - 0.075))
     parts.append(box(w - 0.12, 0.02, 0.3, frame, 0.002).move(0, d / 2 - 0.05, h - 0.36))
     movers, anchors = {}, []
-    uw, ud, uh = 0.4, 0.62, 0.56
+    uw, ud, uh = 0.43, d - 0.12, 0.56
     for side, label in ((1, "Right"), (-1, "Left")):
         cx = side * (w / 2 - 0.09 - uw / 2)
         z0 = 0.06
@@ -281,7 +297,8 @@ def office_desk(w=1.6, d=0.8, h=0.74, top="WoodOak", frame="SteelWhite", front="
                 anchors.append(Anchor("Drawer", (cx, -0.04 - ud / 2 + 0.19, z + 0.0225), part=label, cover=label))
             else:
                 parts.append(slide.move(*pivot))
-    anchors += [Anchor("DeskTop", (w * 0.335, -0.19, h)), Anchor("DeskTop", (-w * 0.335, -0.19, h)), Anchor("DeskTop", (-w * 0.35, 0.19, h)), Anchor("DeskTop", (w * 0.35, 0.19, h)), Anchor("Computer", (0, 0.0, h))]
+    row = min(0.19, d / 2 - 0.185)
+    anchors += [Anchor("DeskTop", (x * w * 0.335, y * row, h)) for x, y in ((1, -1), (-1, -1), (-1, 1), (1, 1))] + [Anchor("Computer", (0, 0.0, h))]
     marks = {"Lamp": ((-w * 0.13, d * 0.34, h), FRONT_, UP_), "Extra": ((w * 0.14, d * 0.36, h), FRONT_, UP_)}
     return Piece(join(parts), movers, anchors, marks=marks, width=w, depth=d, height=h)
 
@@ -332,9 +349,9 @@ def cushion(x, y, z, mat, puff=0.02, seed=1, segments=14):
 
 @lru_cache(None)
 def sofa(w=2.1, d=0.92, mat="SofaGray", feet="WoodBlack", seats=3, pillows=("CushionMustard", "CushionTeal")):
-    arm, clear = 0.2, 0.135
+    arm, clear = 0.2, 0.165
     inner = w - 2 * arm
-    parts = [box(w - 0.02, d - 0.05, 0.17, mat, 0.03, 3).move(0, 0.01, clear)]
+    parts = [box(w - 0.02, d - 0.05, 0.14, mat, 0.03, 3).move(0, 0.01, clear)]
     parts += [leg for leg in legs(w - 0.04, d - 0.06, clear + 0.01, feet, 0.022, 0.07)]
     for x in (-1, 1):
         parts.append(cushion(arm, d - 0.04, 0.47, mat, 0.008, 3 + x).move(x * (w / 2 - arm / 2), 0, clear + 0.02))
@@ -342,25 +359,25 @@ def sofa(w=2.1, d=0.92, mat="SofaGray", feet="WoodBlack", seats=3, pillows=("Cus
     each = inner / seats
     for i in range(seats):
         x = -inner / 2 + each * (i + 0.5)
-        parts.append(cushion(each - 0.006, d - 0.24, 0.17, mat, 0.022, 11 + i).move(x, -0.09, clear + 0.155))
-        parts.append(cushion(each - 0.012, 0.19, 0.44, mat, 0.03, 21 + i).turn(x=-11).move(x, d / 2 - 0.26, clear + 0.3))
+        parts.append(cushion(each - 0.006, d - 0.24, 0.17, mat, 0.022, 11 + i).move(x, -0.09, clear + 0.125))
+        parts.append(cushion(each - 0.012, 0.19, 0.44, mat, 0.03, 21 + i).turn(x=-11).move(x, d / 2 - 0.26, clear + 0.27))
     for i, (cover, x) in enumerate(zip(pillows, (-inner / 2 + 0.2, inner / 2 - 0.22))):
-        parts.append(cushion(0.42, 0.13, 0.42, cover, 0.045, 31 + i).turn(y=(-8, 11)[i]).turn(x=-24).move(x, d / 2 - 0.44, clear + 0.33))
-    seat = clear + 0.155 + 0.17
-    anchors = [Anchor("SeatCushion", (inner / 2 - each, -0.2, seat + 0.004)), Anchor("UnderFurniture", (-w * 0.2, -d / 2 + 0.14, 0)), Anchor("UnderFurniture", (w * 0.22, -d / 2 + 0.15, 0))]
-    return Piece(join(parts), anchors=anchors, width=w, depth=d, height=0.85)
+        parts.append(cushion(0.42, 0.13, 0.42, cover, 0.045, 31 + i).turn(y=(-8, 11)[i]).turn(x=-24).move(x, d / 2 - 0.44, clear + 0.3))
+    shape = join(parts)
+    anchors = [Anchor("SeatCushion", on_top(shape, inner / 2 - each + 0.1, -0.2)), Anchor("UnderFurniture", (-w * 0.2, -d / 2 + 0.14, 0)), Anchor("UnderFurniture", (w * 0.22, -d / 2 + 0.15, 0))]
+    return Piece(shape, anchors=anchors, width=w, depth=d, height=0.85)
 
 
 @lru_cache(None)
 def armchair(mat="LeatherBrown", feet="WoodWalnut", w=0.86, d=0.86):
-    clear = 0.13
-    parts = [box(w - 0.02, d - 0.06, 0.16, mat, 0.03, 3).move(0, 0.01, clear)] + legs(w - 0.04, d - 0.08, clear + 0.01, feet, 0.022, 0.07)
+    clear = 0.16
+    parts = [box(w - 0.02, d - 0.06, 0.13, mat, 0.03, 3).move(0, 0.01, clear)] + legs(w - 0.04, d - 0.08, clear + 0.01, feet, 0.022, 0.07)
     for x in (-1, 1):
         parts.append(cushion(0.17, d - 0.06, 0.44, mat, 0.01, 3 + x).move(x * (w / 2 - 0.085), 0, clear + 0.02))
     parts.append(cushion(w - 0.05, 0.19, 0.72, mat, 0.01, 8).turn(x=-6).move(0, d / 2 - 0.12, clear + 0.02))
-    parts.append(cushion(w - 0.35, d - 0.24, 0.16, mat, 0.026, 6).move(0, -0.09, clear + 0.15))
-    seat = clear + 0.31
-    return Piece(join(parts), anchors=[Anchor("SeatCushion", (0.12, -0.05, seat + 0.012)), Anchor("UnderFurniture", (0, -d / 2 + 0.14, 0))], width=w, depth=d, height=0.87)
+    parts.append(cushion(w - 0.35, d - 0.24, 0.16, mat, 0.026, 6).move(0, -0.09, clear + 0.12))
+    shape = join(parts)
+    return Piece(shape, anchors=[Anchor("SeatCushion", on_top(shape, 0.06, -0.12)), Anchor("UnderFurniture", (0, -d / 2 + 0.14, 0))], width=w, depth=d, height=0.87)
 
 
 @lru_cache(None)
@@ -433,7 +450,7 @@ def bookcase(w=1.0, h=2.2, d=0.34, wood="WoodWalnut", levels=6, free=((3, 0), (4
         for half in (0, 1):
             x0 = -inner / 2 + half * inner / 2
             if (level, half) in free:
-                anchors.append(Anchor("Shelf", (x0 + inner / 4, -0.03, z + 0.022)))
+                anchors.append(Anchor("Shelf", (x0 + inner / 4, d / 2 - 0.183, z + 0.022)))
                 continue
             kind = rng.random()
             if kind < 0.74:
@@ -497,7 +514,7 @@ def cupboard(w=1.1, h=2.05, d=0.5, wood="WoodWalnut", metal="Brass", panel=True,
     for side, label in ((-1, "Left"), (1, "Right")):
         leaf = cupboard_leaf(w / 2 - 0.003, h - 0.095, wood, metal, panel)
         movers[label] = Part(leaf.mirror("x") if side > 0 else leaf, (side * (w / 2 - 0.001), -d / 2 - 0.008, 0.088), "Turn", (0, 0, 1), side * 108.0, "الخزانة", 1.1, "Door")
-    anchors = [Anchor("Cabinet", (side * w / 4, -0.035, look + 0.018), cover=label) for side, label in ((-1, "Left"), (1, "Right"))]
+    anchors = [Anchor("Cabinet", (side * (w / 4 - 0.004), 0.012, look + 0.018), cover=label) for side, label in ((-1, "Left"), (1, "Right"))]
     return Piece(join(parts), movers, anchors, width=w, depth=d, height=h)
 
 
@@ -533,24 +550,25 @@ def safe(w=0.5, d=0.48, h=0.6, stand=0.42, base="WoodWalnut"):
     leaf += [picture(0.09, 0.022, "AwardPlate").turn(x=90).move(-lw * 0.5, -0.0256, lh * 0.88)]
     hinge = (lw / 2, -d / 2 - 0.005, stand + 0.025)
     movers = {"Door": Part(join(leaf), hinge, "Turn", (0, 0, 1), 112.0, "الخزنة", 1.5, "Safe")}
-    front = (-lw * 0.24 + 0.0, -d / 2 - 0.0315, stand + lh * 0.5)
+    front = (-lw * 0.31, -d / 2 - 0.0315, stand + lh * 0.62)
     anchor = Anchor("Safe", (0, -0.06, stand + h * 0.52 + 0.013), cover="Door", outside=((front[0], front[1], front[2]), WALL_UP, WALL_DOWN))
     return Piece(join(parts), movers, [anchor], width=w + 0.06, depth=d + 0.03, height=stand + h)
 
 
 @lru_cache(None)
-def trash_bin(mat="SteelBlack", r=0.145, h=0.34, paper=True):
+def trash_bin(mat="SteelBlack", r=0.168, h=0.36, paper=True):
     line = rounded([(0, 0), (r * 0.78, 0, 0.006), (r, h, 0.003), (r - 0.004, h, 0.002), (r * 0.78 - 0.004, 0.006, 0.004), (0, 0.006)], 0.002, 3, closed=False)
     parts = [lathe(line, mat, 36), torus(r, 0.004, mat, 36, 8).move(z=h - 0.004)]
     rng = _rng(6)
-    fill = h * 0.52
+    fill = h - 0.172
     if paper:
         for i in range(9):
             q = ball(0.05, "Paper", 9, 6)
             q.points *= 1 + 0.22 * np.sin(q.points * 170 + i).sum(1)[:, None] / 3
-            parts.append(q.scale(1, 1, 0.8).turn(*rng.uniform(0, 360, 3)).grounded().move(*(rng.uniform(-0.055, 0.055, 2)), 0.012 + i * 0.012))
+            parts.append(q.scale(1, 1, 0.8).turn(*rng.uniform(0, 360, 3)).grounded().move(*(rng.uniform(-0.055, 0.055, 2)), fill - 0.175 + i * 0.012))
     parts.append(lathe([(0, fill - 0.03), (r * 0.86, fill - 0.035)], "PlasticBlack", 24))
-    return Piece(join(parts), anchors=[Anchor("TrashBin", (0, -0.01, fill + 0.012))], width=2 * r, depth=2 * r, height=h)
+    shape = join(parts)
+    return Piece(shape, anchors=[Anchor("TrashBin", on_top(shape, 0.0, 0.0, 0.055))], width=2 * r, depth=2 * r, height=h)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -612,13 +630,13 @@ def curtain(w=0.8, h=2.5, mat="CurtainGray", folds=7, seed=1, gathered=0.0):
         depth = 0.032 + 0.018 * down
         return np.stack([(u - 0.5) * width + 0.012 * np.cos(phase) + 0.01 * n * down, depth * np.sin(phase) + 0.012 * n * down, -h * down], axis=1)
 
-    return Piece(sheet(w, h, mat, folds * 10, 18, shape), solid=False, width=w, depth=0.1, height=h)
+    return Piece(sheet(w, h, mat, folds * 10, 18, shape), solid=False, cloth=True, width=w, depth=0.1, height=h)
 
 
 @lru_cache(None)
 def curtain_rail(w=2.4, metal="Brass"):
-    rail = [cylinder(0.014, w, metal, bevel=0.001, sides=18).turn(y=90).move(-w / 2, -0.09, 0)] + [ball(0.026, metal, 20, 12).move(x * w / 2, -0.09, -0.026) for x in (-1, 1)]
-    rail += [tube([(x * (w / 2 - 0.12), 0, 0), (x * (w / 2 - 0.12), -0.09, 0)], 0.008, metal, 10, smooth=False) for x in (-1, 1)]
+    rail = [cylinder(0.014, w, metal, bevel=0.001, sides=18).turn(y=90).move(-w / 2, -0.115, 0)] + [ball(0.026, metal, 20, 12).move(x * w / 2, -0.115, -0.026) for x in (-1, 1)]
+    rail += [tube([(x * (w / 2 - 0.12), 0, 0), (x * (w / 2 - 0.12), -0.115, 0)], 0.008, metal, 10, smooth=False) for x in (-1, 1)]
     return Piece(join(rail), solid=False)
 
 
@@ -633,7 +651,7 @@ def window(w=1.6, h=1.6, frame="WoodPainted", panes=2, rows=1, wall=0.22, sill=0
     for j in range(1, rows):
         parts.append(box(inner, 0.05, 0.035, frame, 0.003, grain="x").move(0, y0, f + (h - 2 * f) * j / rows - 0.0175))
     if sill > 0.05:
-        parts.append(box(w + 0.12, wall * 0.42 + 0.09, 0.03, stone, 0.006).move(0, wall * 0.21 - 0.06, -0.03))
+        parts.append(box(w + 0.1, wall * 0.42 + 0.045, 0.03, stone, 0.006).move(0, wall * 0.21 - 0.0225, -0.03))
     handle_x = (-inner / 2 + inner / panes + 0.0) if panes > 1 else inner / 2 + f / 2
     handle_z = min(h * 0.45, max(0.12, 1.12 - sill))
     parts += [p.move(handle_x, y0 - 0.04, handle_z) for p in (box(0.026, 0.008, 0.07, "Chrome", 0.002).move(z=-0.035), tube([(0, -0.004, 0), (0, -0.036, 0), (0.0, -0.036, -0.11)], 0.0075, "Chrome", 10, smooth=False))]
@@ -643,9 +661,12 @@ def window(w=1.6, h=1.6, frame="WoodPainted", panes=2, rows=1, wall=0.22, sill=0
 
 
 @lru_cache(None)
-def rain_pane(w, h):
-    """Rain on the outside of a window. The game plays the drops as a film of 64 pictures."""
-    return Piece(sheet(w, h, "RainGlass", unit=True).turn(x=90), solid=False, shadow=False)
+def rain_pane(w, h, tile=0.45):
+    """Rain on the outside of a window. Every field of the mesh shows the whole picture, which repeats at its edges."""
+    columns, rows = max(1, round(w / tile)), max(1, round(h / tile))
+    pane = sheet(w, h, "RainGlass", columns, rows, unit=True)
+    pane.uv = np.tile([(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)], (columns * rows, 1))
+    return Piece(pane.turn(x=90), solid=False, shadow=False)
 
 
 @lru_cache(None)
@@ -822,21 +843,34 @@ def chandelier(drop=0.55, arms=6, r=0.36, lumen=1700):
 
 
 @lru_cache(None)
-def neon(length=1.2, drop=0.0, tubes=2, lumen=2600, kelvin=4300, flicker=None, hum=True, cage=False, haze=1.0, housing="SteelWhite"):
-    """A fluorescent lamp at the ceiling or on chains."""
+def neon(length=1.2, drop=0.0, tubes=2, lumen=2600, kelvin=4300, flicker=None, hum=True, cage=False, haze=1.0, housing="SteelWhite", cone=None):
+    """A fluorescent lamp at the ceiling or on chains. cone is the angle of a beam that throws shadows and shows in the haze."""
     w = 0.05 * tubes + 0.05
     parts = [box(length + 0.06, w, 0.05, housing, 0.005).move(z=-drop - 0.05)]
     parts += [sweep(rectangle(w, 0.0015), [(-length / 2 - 0.02, 0, -drop - 0.052), (length / 2 + 0.02, 0, -drop - 0.052)], housing, up=(0, 1, 0))]
+    glow = []
     for i in range(tubes):
         y = (i - (tubes - 1) / 2) * 0.055
-        parts.append(cylinder(0.013, length, "LampNeon", bevel=0.001, sides=18).turn(y=90).move(-length / 2, y, -drop - 0.075))
+        glow.append(cylinder(0.013, length, "LampNeon", bevel=0.001, sides=18).turn(y=90).move(-length / 2, y, -drop - 0.075))
         parts += [box(0.018, 0.034, 0.045, "PlasticWhite", 0.003).move(x * (length / 2 + 0.006), y, -drop - 0.095) for x in (-1, 1)]
     if drop > 0.02:
         parts += [tube([(x * length * 0.36, 0, 0), (x * length * 0.36, 0, -drop)], 0.0022, "SteelScratched", 6, smooth=False) for x in (-1, 1)]
     if cage:
         parts += [tube([(x, -w / 2 - 0.01, -drop - 0.05), (x, -w / 2, -drop - 0.115), (x, w / 2, -drop - 0.115), (x, w / 2 + 0.01, -drop - 0.05)], 0.0016, "SteelScratched", 5, smooth=False) for x in np.linspace(-length / 2, length / 2, 15)]
-    lamp = Lamp((0, 0, -drop - 0.1), lumen, kelvin, "Tube", (0, 0, -1), (1, 0, 0), (length, 0.03), range=9, flicker=flicker, hum=hum, haze=haze)
-    return Piece(join(parts), lamps=[lamp], solid=False, shadow=False, width=length, depth=w, height=drop + 0.1)
+    at = (0, 0, -drop - 0.12)
+    share = 0.25 if cone else 1.0
+    lamps = [Lamp(at, lumen * share, kelvin, "Tube", size=(length, 0.03), range=9, shadows=False, haze=0.0)]
+    if cone:
+        lamps = [Lamp(at, lumen * (1 - share), kelvin, "Spot", size=(0.12, 0), angle=cone, inner=20, range=9, haze=haze)] + lamps
+    movers = {}
+    if flicker:
+        # The tubes are an object of their own, so that the game can dim them.
+        movers["Glow"] = Part(join(glow))
+        lamps[0].flicker, lamps[0].glow, lamps[0].hum = flicker, "Glow", hum
+    else:
+        parts += glow
+        lamps[0].hum = hum
+    return Piece(join(parts), movers, lamps=lamps, solid=False, shadow=False, width=length, depth=w, height=drop + 0.1)
 
 
 @lru_cache(None)

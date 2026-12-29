@@ -1,0 +1,1849 @@
+{
+ "environment": "JewelryStore",
+ "points": [
+  {
+   "kind": "WindowFrame",
+   "slot": 1,
+   "at": [
+    2.85,
+    1.2,
+    3.7738
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "forward": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "DoorHandle",
+   "slot": 1,
+   "at": [
+    0.4315,
+    0.85,
+    3.781
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "forward": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "Counter",
+   "slot": 1,
+   "at": [
+    2.64,
+    1.0,
+    -0.51
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Counter",
+   "slot": 2,
+   "at": [
+    -0.56,
+    1.0,
+    -0.51
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Shelf",
+   "slot": 1,
+   "at": [
+    4.105,
+    1.09667,
+    -3.485
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Shelf",
+   "slot": 2,
+   "at": [
+    2.145,
+    1.09667,
+    -3.485
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Shelf",
+   "slot": 3,
+   "at": [
+    1.405,
+    1.09667,
+    -3.485
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "UnderRug",
+   "slot": 1,
+   "at": [
+    1.72021,
+    0.0,
+    2.11337
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "cover": "Rug_Cloth"
+  },
+  {
+   "kind": "UnderRug",
+   "slot": 2,
+   "at": [
+    1.87577,
+    0.0,
+    2.26893
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "cover": "Rug_Cloth"
+  },
+  {
+   "kind": "SeatCushion",
+   "slot": 1,
+   "at": [
+    4.14,
+    0.47696,
+    1.5
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "UnderFurniture",
+   "slot": 1,
+   "at": [
+    4.05,
+    0.0,
+    1.91
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "UnderFurniture",
+   "slot": 2,
+   "at": [
+    4.06,
+    0.0,
+    1.259
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "UnderFurniture",
+   "slot": 3,
+   "at": [
+    1.97852,
+    0.0,
+    1.12854
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.78801,
+    0.0,
+    0.61566
+   ]
+  },
+  {
+   "kind": "SideTable",
+   "slot": 1,
+   "at": [
+    3.03,
+    0.42,
+    1.95
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "SideTable",
+   "slot": 2,
+   "at": [
+    3.09,
+    0.42,
+    1.62
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "SideTable",
+   "slot": 3,
+   "at": [
+    3.0,
+    0.42,
+    1.32
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "Drawer",
+   "slot": 1,
+   "at": [
+    -4.255,
+    0.5395,
+    -0.655
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "part": "Desk_Right",
+   "cover": "Desk_Right"
+  },
+  {
+   "kind": "Drawer",
+   "slot": 2,
+   "at": [
+    -4.255,
+    0.5395,
+    -1.645
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "part": "Desk_Left",
+   "cover": "Desk_Left"
+  },
+  {
+   "kind": "DeskTop",
+   "slot": 1,
+   "at": [
+    -4.19,
+    0.76,
+    -0.6385
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "DeskTop",
+   "slot": 2,
+   "at": [
+    -4.19,
+    0.76,
+    -1.66925
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "DeskTop",
+   "slot": 3,
+   "at": [
+    -4.6,
+    0.76,
+    -1.677
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "DeskTop",
+   "slot": 4,
+   "at": [
+    -4.6,
+    0.76,
+    -0.623
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "Computer",
+   "slot": 1,
+   "at": [
+    -4.415,
+    0.763,
+    -1.15
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "Safe",
+   "slot": 1,
+   "at": [
+    -4.45,
+    0.7474,
+    -3.15
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "cover": "Safe_Door",
+   "outside": {
+    "at": [
+     -4.2185,
+     0.7754,
+     -3.3081
+    ],
+    "up": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "forward": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "kind": "Cabinet",
+   "slot": 1,
+   "at": [
+    -0.524,
+    1.138,
+    -3.437
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "cover": "Cupboard_Left"
+  },
+  {
+   "kind": "Cabinet",
+   "slot": 2,
+   "at": [
+    -1.076,
+    1.138,
+    -3.437
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "cover": "Cupboard_Right"
+  },
+  {
+   "kind": "TrashBin",
+   "slot": 1,
+   "at": [
+    -2.55,
+    0.20423,
+    -0.55
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "TrashBin",
+   "slot": 2,
+   "at": [
+    -1.35,
+    0.20423,
+    -0.6
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "WindowGlass",
+   "slot": 1,
+   "at": [
+    2.05,
+    0.0,
+    3.3
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "WallSurface",
+   "slot": 1,
+   "at": [
+    -4.799,
+    1.5,
+    2.25
+   ],
+   "up": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "WallSurface",
+   "slot": 2,
+   "at": [
+    4.799,
+    1.5,
+    0.15
+   ],
+   "up": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "CeilingCorner",
+   "slot": 1,
+   "at": [
+    -4.73,
+    3.02867,
+    -3.63
+   ],
+   "up": [
+    0.5755,
+    -0.58103,
+    0.5755
+   ],
+   "forward": [
+    -0.41085,
+    -0.81388,
+    -0.41085
+   ]
+  },
+  {
+   "kind": "FloorOpen",
+   "slot": 1,
+   "at": [
+    -0.4,
+    0.0,
+    1.75
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "FloorOpen",
+   "slot": 2,
+   "at": [
+    -2.3,
+    0.0,
+    2.55
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "FloorOpen",
+   "slot": 3,
+   "at": [
+    -3.2,
+    0.0,
+    1.35
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "FloorOpen",
+   "slot": 4,
+   "at": [
+    -1.75,
+    0.0,
+    -2.35
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Body",
+   "slot": 1,
+   "at": [
+    2.75,
+    0.0,
+    -2.05
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "openables": [
+  {
+   "part": "Rug_Cloth",
+   "motion": "Shape",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": 1.0,
+   "noun": "طرف السجادة",
+   "seconds": 1.0,
+   "open": "RugLift",
+   "close": "RugLift"
+  },
+  {
+   "part": "Desk_Right",
+   "motion": "Slide",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 0.4,
+   "noun": "الدرج",
+   "seconds": 0.9,
+   "open": "DrawerOpen",
+   "close": "DrawerClose"
+  },
+  {
+   "part": "Desk_Left",
+   "motion": "Slide",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 0.4,
+   "noun": "الدرج",
+   "seconds": 0.9,
+   "open": "DrawerOpen",
+   "close": "DrawerClose"
+  },
+  {
+   "part": "Safe_Door",
+   "motion": "Turn",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": -112.0,
+   "noun": "الخزنة",
+   "seconds": 1.5,
+   "open": "SafeOpen",
+   "close": "SafeClose"
+  },
+  {
+   "part": "Cupboard_Left",
+   "motion": "Turn",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": 108.0,
+   "noun": "الخزانة",
+   "seconds": 1.1,
+   "open": "DoorOpen",
+   "close": "DoorClose"
+  },
+  {
+   "part": "Cupboard_Right",
+   "motion": "Turn",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": -108.0,
+   "noun": "الخزانة",
+   "seconds": 1.1,
+   "open": "DoorOpen",
+   "close": "DoorClose"
+  }
+ ],
+ "lamps": [
+  {
+   "kind": "Tube",
+   "at": [
+    2.95,
+    0.97,
+    -0.31
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    -0.35
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 420,
+   "kelvin": 3400,
+   "size": [
+    1.45,
+    0.01
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 1.8,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.0,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Tube",
+   "at": [
+    1.35,
+    0.97,
+    -0.31
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    -0.35
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 420,
+   "kelvin": 3400,
+   "size": [
+    1.45,
+    0.01
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 1.8,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.0,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Tube",
+   "at": [
+    -0.25,
+    0.97,
+    -0.31
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    -0.35
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 420,
+   "kelvin": 3400,
+   "size": [
+    1.45,
+    0.01
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 1.8,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.0,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Tube",
+   "at": [
+    3.8,
+    2.185,
+    -3.385
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    -0.3
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 520,
+   "kelvin": 3300,
+   "size": [
+    1.05,
+    0.01
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 2.6,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.0,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Tube",
+   "at": [
+    2.45,
+    2.185,
+    -3.385
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    -0.3
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 520,
+   "kelvin": 3300,
+   "size": [
+    1.05,
+    0.01
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 2.6,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.0,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Tube",
+   "at": [
+    1.1,
+    2.185,
+    -3.385
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    -0.3
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 520,
+   "kelvin": 3300,
+   "size": [
+    1.05,
+    0.01
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 2.6,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.0,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Tube",
+   "at": [
+    4.485,
+    2.185,
+    -1.9
+   ],
+   "to": [
+    0.3,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "lumen": 520,
+   "kelvin": 3300,
+   "size": [
+    1.05,
+    0.01
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 2.6,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.0,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    -4.6758,
+    0.995,
+    -1.367
+   ],
+   "to": [
+    0.12,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "lumen": 330,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 132,
+   "inner": 30,
+   "range": 3.2,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.5,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    4.67,
+    2.05,
+    2.55
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "lumen": 260,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 4,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.6,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    4.67,
+    2.05,
+    0.7
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "lumen": 260,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 4,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.6,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    4.67,
+    2.05,
+    -1.05
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "lumen": 260,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 4,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.6,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    0.05,
+    2.05,
+    -3.57
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 260,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 4,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.6,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    -4.67,
+    2.05,
+    -2.35
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "lumen": 260,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 4,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.6,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    3.55,
+    3.08,
+    3.03
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 620,
+   "kelvin": 3300,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 42,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 1.2,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    2.15,
+    3.08,
+    3.03
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 620,
+   "kelvin": 3300,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 42,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 1.2,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    -2.15,
+    3.08,
+    3.03
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 620,
+   "kelvin": 3300,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 42,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 1.2,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    -3.55,
+    3.08,
+    3.03
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 620,
+   "kelvin": 3300,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 42,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 1.2,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    2.95,
+    3.08,
+    -0.55
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 760,
+   "kelvin": 3200,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 56,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.9,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    1.35,
+    3.08,
+    -0.55
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 760,
+   "kelvin": 3200,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 56,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.9,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    -0.25,
+    3.08,
+    -0.55
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 760,
+   "kelvin": 3200,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 56,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.9,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    2.8,
+    3.08,
+    1.7
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 760,
+   "kelvin": 3200,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 56,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.9,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    -1.6,
+    3.08,
+    1.6
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 760,
+   "kelvin": 3200,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 56,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.9,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    -3.6,
+    3.08,
+    -1.5
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 760,
+   "kelvin": 3200,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 56,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.9,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    0.6,
+    3.08,
+    2.0
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 760,
+   "kelvin": 3200,
+   "size": [
+    0.04,
+    0
+   ],
+   "angle": 56,
+   "inner": 25,
+   "range": 6,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.9,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    0.0,
+    3.25,
+    4.6
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 900,
+   "kelvin": 3000,
+   "size": [
+    0.3,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 8,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 1.4,
+   "evening": false,
+   "hum": false,
+   "color": 16761466
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    1.6,
+    5.79,
+    9.48
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.05
+   ],
+   "along": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 5200,
+   "kelvin": 2400,
+   "size": [
+    0.1,
+    0
+   ],
+   "angle": 128,
+   "inner": 20,
+   "range": 16,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 2.2,
+   "evening": true,
+   "hum": false
+  }
+ ],
+ "loops": [
+  {
+   "loop": "RainWindow",
+   "at": [
+    0.0,
+    1.6,
+    3.4
+   ],
+   "volume": 1.0,
+   "near": 1.5,
+   "far": 11
+  },
+  {
+   "loop": "AirConditioning",
+   "at": [
+    -3.0,
+    2.9,
+    -2.8
+   ],
+   "volume": 0.4,
+   "near": 1,
+   "far": 9
+  },
+  {
+   "loop": "CityNight",
+   "at": [
+    0.0,
+    1.6,
+    4.7
+   ],
+   "volume": 0.6,
+   "near": 1.5,
+   "far": 13
+  }
+ ],
+ "views": [
+  {
+   "at": [
+    -3.9,
+    1.6,
+    3.0
+   ],
+   "to": [
+    6.1,
+    -0.6,
+    -4.0
+   ],
+   "lens": 22
+  },
+  {
+   "at": [
+    4.2,
+    1.75,
+    -3.0
+   ],
+   "to": [
+    -5.8,
+    -0.85,
+    5.4
+   ],
+   "lens": 22
+  }
+ ],
+ "workstations": [
+  {
+   "screen": "Map",
+   "prompt": "الخروج إلى الشارع",
+   "at": [
+    0.0,
+    1.2,
+    3.64
+   ],
+   "size": [
+    1.05,
+    2.4,
+    0.3
+   ],
+   "handle": [
+    0.378,
+    1.06,
+    3.6
+   ]
+  }
+ ],
+ "variations": [],
+ "tints": [],
+ "rain": [],
+ "cloth": [],
+ "loose": [],
+ "noCollider": [
+  "RoomTrim",
+  "Till",
+  "CardTerminal",
+  "Rug",
+  "DeskLamp",
+  "Clock",
+  "WallLamp",
+  "WallLamp_2",
+  "WallLamp_3",
+  "WallLamp_4",
+  "WallLamp_5",
+  "Downlight",
+  "Downlight_2",
+  "Downlight_3",
+  "Downlight_4",
+  "Downlight_5",
+  "Downlight_6",
+  "Downlight_7",
+  "Downlight_8",
+  "Downlight_9",
+  "Downlight_10",
+  "Downlight_11",
+  "Sign",
+  "Pavement",
+  "House",
+  "House_2",
+  "House_3",
+  "House_4",
+  "House_5",
+  "Street",
+  "StreetLamp",
+  "StreetLamp_2",
+  "StreetLamp_3"
+ ],
+ "noShadow": [
+  "Downlight",
+  "Downlight_2",
+  "Downlight_3",
+  "Downlight_4",
+  "Downlight_5",
+  "Downlight_6",
+  "Downlight_7",
+  "Downlight_8",
+  "Downlight_9",
+  "Downlight_10",
+  "Downlight_11"
+ ],
+ "surfaces": [
+  {
+   "object": "RoomFloor",
+   "sound": "FootstepWood"
+  },
+  {
+   "object": "Street",
+   "sound": "FootstepConcrete"
+  }
+ ],
+ "probes": [
+  {
+   "at": [
+    0.0,
+    1.55,
+    0.0
+   ],
+   "size": [
+    9.6,
+    3.1,
+    7.4
+   ]
+  }
+ ],
+ "moving": [
+  "Rug_Cloth",
+  "Desk_Right",
+  "Desk_Left",
+  "Safe_Door",
+  "Cupboard_Left",
+  "Cupboard_Right",
+  "Clock_Hour",
+  "Clock_Minute",
+  "Clock_Second"
+ ],
+ "outside": [],
+ "spawn": {
+  "at": [
+   0.0,
+   0.0,
+   2.95
+  ],
+  "forward": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "up": [
+   0.0,
+   1.0,
+   0.0
+  ]
+ },
+ "haze": 0.32,
+ "reverb": 0.45,
+ "exposure": -0.6,
+ "balance": -42.7
+}

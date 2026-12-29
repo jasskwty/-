@@ -93,6 +93,12 @@ namespace CrimeEngine.Core.Tests
             probe.HasLineOfSight = false;
             Assert.That(DiscoveryRules.Visibility(DiscoveryMethod.UvLight, AnchorKind.FloorOpen, probe), Is.Zero, "behind something");
 
+            var upwards = new DiscoveryProbe { Tool = ToolKind.Flashlight, Distance = 2.2f, ViewAngle = 4f, LightAngle = 80f, HasLineOfSight = true };
+            Assert.That(DiscoveryRules.Visibility(DiscoveryMethod.ObliqueAngle, AnchorKind.CeilingCorner, upwards), Is.GreaterThan(0.6f), "a lens glints");
+            Assert.That(DiscoveryRules.Visibility(DiscoveryMethod.ObliqueAngle, AnchorKind.UnderFurniture, upwards), Is.Zero, "too far for anything else");
+            upwards.Tool = ToolKind.None;
+            Assert.That(DiscoveryRules.Visibility(DiscoveryMethod.ObliqueAngle, AnchorKind.CeilingCorner, upwards), Is.InRange(0.1f, 0.4f), "without a lamp");
+
             var lamp = new DiscoveryProbe { Tool = ToolKind.Flashlight, Distance = 0.7f, ViewAngle = 5, HasLineOfSight = true, LightAngle = 15 };
             float raking = DiscoveryRules.Visibility(DiscoveryMethod.ObliqueAngle, AnchorKind.FloorOpen, lamp);
             lamp.LightAngle = 88;

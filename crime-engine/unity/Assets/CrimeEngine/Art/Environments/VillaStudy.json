@@ -1,0 +1,1213 @@
+{
+ "environment": "VillaStudy",
+ "points": [
+  {
+   "kind": "WindowFrame",
+   "slot": 1,
+   "at": [
+    -3.8512,
+    1.26,
+    -1.25
+   ],
+   "up": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "WindowGlass",
+   "slot": 1,
+   "at": [
+    -3.38,
+    0.0,
+    -1.25
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "DoorHandle",
+   "slot": 1,
+   "at": [
+    -2.201,
+    0.998,
+    3.0215
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "forward": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "Drawer",
+   "slot": 1,
+   "at": [
+    -1.95,
+    0.5395,
+    -0.67
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "part": "Desk_Right",
+   "cover": "Desk_Right"
+  },
+  {
+   "kind": "Drawer",
+   "slot": 2,
+   "at": [
+    -1.95,
+    0.5395,
+    0.67
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "part": "Desk_Left",
+   "cover": "Desk_Left"
+  },
+  {
+   "kind": "DeskTop",
+   "slot": 1,
+   "at": [
+    -1.96,
+    0.76,
+    -0.627
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "DeskTop",
+   "slot": 2,
+   "at": [
+    -1.96,
+    0.76,
+    0.6365
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "DeskTop",
+   "slot": 3,
+   "at": [
+    -1.54,
+    0.76,
+    0.646
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "DeskTop",
+   "slot": 4,
+   "at": [
+    -1.54,
+    0.76,
+    -0.646
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "Computer",
+   "slot": 1,
+   "at": [
+    -1.73,
+    0.763,
+    0.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "Cabinet",
+   "slot": 1,
+   "at": [
+    3.321,
+    1.138,
+    -2.747
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "cover": "Cupboard_Left"
+  },
+  {
+   "kind": "Cabinet",
+   "slot": 2,
+   "at": [
+    2.779,
+    1.138,
+    -2.747
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "cover": "Cupboard_Right"
+  },
+  {
+   "kind": "Shelf",
+   "slot": 1,
+   "at": [
+    2.1095,
+    1.237,
+    -2.802
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Shelf",
+   "slot": 2,
+   "at": [
+    1.5905,
+    1.237,
+    -2.802
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Shelf",
+   "slot": 3,
+   "at": [
+    0.4605,
+    1.237,
+    -2.802
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Counter",
+   "slot": 1,
+   "at": [
+    -0.542,
+    0.84,
+    -2.715
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Counter",
+   "slot": 2,
+   "at": [
+    -1.358,
+    0.84,
+    -2.715
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Safe",
+   "slot": 1,
+   "at": [
+    -2.6,
+    0.745,
+    -2.67
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "cover": "Safe_Door",
+   "outside": {
+    "at": [
+     -2.4605,
+     0.761,
+     -2.4585
+    ],
+    "up": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "forward": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "kind": "UnderRug",
+   "slot": 1,
+   "at": [
+    1.21163,
+    0.0,
+    -0.92979
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "cover": "Rug_Cloth"
+  },
+  {
+   "kind": "UnderRug",
+   "slot": 2,
+   "at": [
+    1.05607,
+    0.0,
+    -0.77423
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "cover": "Rug_Cloth"
+  },
+  {
+   "kind": "SeatCushion",
+   "slot": 1,
+   "at": [
+    3.0,
+    0.47775,
+    -0.21667
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "UnderFurniture",
+   "slot": 1,
+   "at": [
+    2.89,
+    0.0,
+    0.55
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "UnderFurniture",
+   "slot": 2,
+   "at": [
+    2.9,
+    0.0,
+    -0.29
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "SideTable",
+   "slot": 1,
+   "at": [
+    1.93,
+    0.42,
+    0.495
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "SideTable",
+   "slot": 2,
+   "at": [
+    1.99,
+    0.42,
+    0.1155
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "SideTable",
+   "slot": 3,
+   "at": [
+    1.9,
+    0.42,
+    -0.2295
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "UnderFurniture",
+   "slot": 3,
+   "at": [
+    1.95964,
+    0.0,
+    1.86282
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    -0.13917,
+    0.0,
+    -0.99027
+   ]
+  },
+  {
+   "kind": "TrashBin",
+   "slot": 1,
+   "at": [
+    -2.35,
+    0.20423,
+    -1.25
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "TrashBin",
+   "slot": 2,
+   "at": [
+    3.42,
+    0.20423,
+    1.6
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "WallSurface",
+   "slot": 1,
+   "at": [
+    -0.45,
+    1.5,
+    2.999
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "forward": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "WallSurface",
+   "slot": 2,
+   "at": [
+    0.65,
+    1.5,
+    2.999
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "forward": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "kind": "CeilingCorner",
+   "slot": 1,
+   "at": [
+    3.73,
+    3.22867,
+    -2.93
+   ],
+   "up": [
+    -0.5755,
+    -0.58103,
+    0.5755
+   ],
+   "forward": [
+    0.41085,
+    -0.81388,
+    -0.41085
+   ]
+  },
+  {
+   "kind": "FloorOpen",
+   "slot": 1,
+   "at": [
+    -0.35,
+    0.0,
+    2.35
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "FloorOpen",
+   "slot": 2,
+   "at": [
+    -3.05,
+    0.0,
+    1.7
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "FloorOpen",
+   "slot": 3,
+   "at": [
+    0.35,
+    0.0,
+    -1.75
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "FloorOpen",
+   "slot": 4,
+   "at": [
+    -1.75,
+    0.0,
+    -1.75
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "kind": "Body",
+   "slot": 1,
+   "at": [
+    -0.05,
+    0.0,
+    0.55
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "openables": [
+  {
+   "part": "Desk_Right",
+   "motion": "Slide",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 0.4,
+   "noun": "الدرج",
+   "seconds": 0.9,
+   "open": "DrawerOpen",
+   "close": "DrawerClose"
+  },
+  {
+   "part": "Desk_Left",
+   "motion": "Slide",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 0.4,
+   "noun": "الدرج",
+   "seconds": 0.9,
+   "open": "DrawerOpen",
+   "close": "DrawerClose"
+  },
+  {
+   "part": "Cupboard_Left",
+   "motion": "Turn",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": 108.0,
+   "noun": "الخزانة",
+   "seconds": 1.1,
+   "open": "DoorOpen",
+   "close": "DoorClose"
+  },
+  {
+   "part": "Cupboard_Right",
+   "motion": "Turn",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": -108.0,
+   "noun": "الخزانة",
+   "seconds": 1.1,
+   "open": "DoorOpen",
+   "close": "DoorClose"
+  },
+  {
+   "part": "Safe_Door",
+   "motion": "Turn",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": -112.0,
+   "noun": "الخزنة",
+   "seconds": 1.5,
+   "open": "SafeOpen",
+   "close": "SafeClose"
+  },
+  {
+   "part": "Rug_Cloth",
+   "motion": "Shape",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": 1.0,
+   "noun": "طرف السجادة",
+   "seconds": 1.0,
+   "open": "RugLift",
+   "close": "RugLift"
+  }
+ ],
+ "lamps": [
+  {
+   "kind": "Spot",
+   "at": [
+    -1.426,
+    0.995,
+    0.266
+   ],
+   "to": [
+    -0.12,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "lumen": 330,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 132,
+   "inner": 30,
+   "range": 3.2,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.5,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    3.35,
+    1.48,
+    -1.45
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 620,
+   "kelvin": 2700,
+   "size": [
+    0.09,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 6.5,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.7,
+   "evening": false,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    3.67,
+    2.05,
+    1.65
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "lumen": 260,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 4,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.6,
+   "evening": true,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    3.67,
+    2.05,
+    -1.65
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "lumen": 260,
+   "kelvin": 2700,
+   "size": [
+    0.05,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 4,
+   "near": 0.12,
+   "shadows": false,
+   "haze": 0.6,
+   "evening": true,
+   "hum": false
+  },
+  {
+   "kind": "Point",
+   "at": [
+    0.6,
+    2.68,
+    -0.1
+   ],
+   "to": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "lumen": 1700,
+   "kelvin": 2800,
+   "size": [
+    0.2,
+    0
+   ],
+   "angle": 90.0,
+   "inner": 40.0,
+   "range": 9,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 0.8,
+   "evening": true,
+   "hum": false
+  },
+  {
+   "kind": "Spot",
+   "at": [
+    -17.4,
+    5.55,
+    1.6
+   ],
+   "to": [
+    -0.05,
+    -1.0,
+    0.0
+   ],
+   "along": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "lumen": 5200,
+   "kelvin": 2400,
+   "size": [
+    0.1,
+    0
+   ],
+   "angle": 128,
+   "inner": 20,
+   "range": 16,
+   "near": 0.12,
+   "shadows": true,
+   "haze": 2.2,
+   "evening": true,
+   "hum": false
+  }
+ ],
+ "loops": [
+  {
+   "loop": "RainWindow",
+   "at": [
+    -3.6,
+    1.6,
+    0.0
+   ],
+   "volume": 0.9,
+   "near": 1.0,
+   "far": 9
+  },
+  {
+   "loop": "RoomTone",
+   "at": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "volume": 0.35,
+   "near": 2,
+   "far": 14
+  },
+  {
+   "loop": "CityNight",
+   "at": [
+    -4.8,
+    1.6,
+    0.0
+   ],
+   "volume": 0.3,
+   "near": 1.5,
+   "far": 12
+  }
+ ],
+ "views": [
+  {
+   "at": [
+    -3.2,
+    1.65,
+    2.6
+   ],
+   "to": [
+    4.4,
+    -0.65,
+    -4.2
+   ],
+   "lens": 24
+  },
+  {
+   "at": [
+    3.1,
+    1.5,
+    -2.3
+   ],
+   "to": [
+    -5.3,
+    -0.7,
+    2.9
+   ],
+   "lens": 26
+  }
+ ],
+ "workstations": [
+  {
+   "screen": "Map",
+   "prompt": "مغادرة المكان",
+   "at": [
+    -2.6,
+    1.08,
+    2.94
+   ],
+   "size": [
+    1.0,
+    2.16,
+    0.3
+   ],
+   "handle": [
+    -2.24,
+    1.06,
+    2.9
+   ]
+  }
+ ],
+ "variations": [
+  [
+   [
+    "Painting"
+   ],
+   [
+    "Painting_2"
+   ]
+  ]
+ ],
+ "tints": [],
+ "rain": [
+  "Rain",
+  "Rain_2"
+ ],
+ "cloth": [
+  "Curtain",
+  "Curtain_2",
+  "Curtain_3",
+  "Curtain_4"
+ ],
+ "loose": [],
+ "noCollider": [
+  "RoomTrim",
+  "Rain",
+  "Rail",
+  "Curtain",
+  "Curtain_2",
+  "Rain_2",
+  "Rail_2",
+  "Curtain_3",
+  "Curtain_4",
+  "DeskLamp",
+  "PenCup",
+  "Painting",
+  "Painting_2",
+  "Vase",
+  "Clock",
+  "Rug",
+  "Painting_3",
+  "Certificate",
+  "WallLamp",
+  "WallLamp_2",
+  "Chandelier",
+  "House",
+  "House_2",
+  "House_3",
+  "House_4",
+  "House_5",
+  "Street",
+  "StreetLamp",
+  "StreetLamp_2",
+  "StreetLamp_3"
+ ],
+ "noShadow": [
+  "Rain",
+  "Rain_2"
+ ],
+ "surfaces": [
+  {
+   "object": "RoomFloor",
+   "sound": "FootstepWood"
+  },
+  {
+   "object": "Street",
+   "sound": "FootstepConcrete"
+  }
+ ],
+ "probes": [
+  {
+   "at": [
+    0.0,
+    1.65,
+    0.0
+   ],
+   "size": [
+    7.6,
+    3.3,
+    6.0
+   ]
+  }
+ ],
+ "moving": [
+  "Desk_Right",
+  "Desk_Left",
+  "Cupboard_Left",
+  "Cupboard_Right",
+  "Safe_Door",
+  "Clock_Hour",
+  "Clock_Minute",
+  "Clock_Second",
+  "Rug_Cloth"
+ ],
+ "outside": [],
+ "spawn": {
+  "at": [
+   -2.6,
+   0.0,
+   2.25
+  ],
+  "forward": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "up": [
+   0.0,
+   1.0,
+   0.0
+  ]
+ },
+ "haze": 0.4,
+ "reverb": 0.28,
+ "exposure": -0.6,
+ "balance": -57.4
+}

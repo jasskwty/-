@@ -666,6 +666,12 @@
    "kind": "cutout"
   },
   {
+   "name": "PaintYellow",
+   "surface": "ConcreteFloor",
+   "tint": 15906565,
+   "tile": 4.0
+  },
+  {
    "name": "PaintingDesert",
    "picture": "PaintingDesert"
   },
@@ -771,6 +777,12 @@
    "tile": 2.4
   },
   {
+   "name": "PlasterPetrol",
+   "surface": "Plaster",
+   "tint": 4942443,
+   "tile": 2.0
+  },
+  {
    "name": "PlasterWarm",
    "surface": "Plaster",
    "tint": 14273976,
@@ -861,6 +873,16 @@
    "tint": 3825016,
    "coat": 1.0,
    "tile": 0.6
+  },
+  {
+   "name": "RainGlass",
+   "picture": "RainGlass",
+   "kind": "glass",
+   "smooth": [
+    0.6,
+    0.97
+   ],
+   "order": 2
   },
   {
    "name": "Receipt",
@@ -972,6 +994,10 @@
   {
    "name": "SteelBrushed",
    "surface": "SteelBrushed",
+   "smooth": [
+    0.36,
+    0.74
+   ],
    "tile": 0.6
   },
   {
@@ -984,6 +1010,16 @@
    "name": "SteelGalvanized",
    "surface": "SteelGalvanized",
    "tile": 0.8
+  },
+  {
+   "name": "SteelGray",
+   "surface": "PlasticFine",
+   "tint": 10199715,
+   "smooth": [
+    0.1,
+    0.95
+   ],
+   "tile": 0.07
   },
   {
    "name": "SteelGreen",
@@ -1011,12 +1047,26 @@
   {
    "name": "SteelScratched",
    "surface": "SteelScratched",
+   "smooth": [
+    0.34,
+    0.78
+   ],
    "tile": 0.5
   },
   {
    "name": "SteelWhite",
+   "surface": "PlasticFine",
+   "tint": 15856108,
+   "smooth": [
+    0.15,
+    1.0
+   ],
+   "tile": 0.07
+  },
+  {
+   "name": "SteelWorn",
    "surface": "SteelPainted",
-   "tint": 16053488,
+   "tint": 15000538,
    "tile": 1.0
   },
   {
@@ -1024,6 +1074,16 @@
    "surface": "SteelPainted",
    "tint": 14263851,
    "tile": 1.0
+  },
+  {
+   "name": "TableSteel",
+   "surface": "SteelPainted",
+   "tint": 9344664,
+   "smooth": [
+    0.2,
+    0.72
+   ],
+   "tile": 1.7
   },
   {
    "name": "Tea",

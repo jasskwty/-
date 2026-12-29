@@ -24,6 +24,9 @@ namespace CrimeEngine.Gameplay
 
             /// <summary>What hides the spot, or null.</summary>
             public Openable Cover;
+
+            /// <summary>Where prints lie that somebody left on the closed door, or null when they are inside.</summary>
+            public Transform Outside;
         }
 
         /// <summary>Alternatives of which only one is shown, so that two flats built from the same rooms differ.</summary>

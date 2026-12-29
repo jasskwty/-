@@ -29,6 +29,10 @@ namespace CrimeEngine.Gameplay
         /// <summary>The eyes sit in front of the spine, which keeps the chest out of the view when looking down.</summary>
         private const float EyeForward = 0.13f;
 
+        /// <summary>Who crouches and looks at the floor bends over it. The magnifier would not reach it otherwise.</summary>
+        private const float LeanDrop = 0.3f;
+        private const float LeanForward = 0.12f;
+
         [SerializeField] private CharacterActor actor;
 
         private CharacterController _body;
@@ -62,11 +66,13 @@ namespace CrimeEngine.Gameplay
 
         public Quaternion LookRotation => _look;
 
-        public Vector3 EyePosition => transform.position + Vector3.up * EyeHeight + Flat(_look * Vector3.forward) * EyeForward;
+        public Vector3 EyePosition => transform.position + Vector3.up * EyeHeight + Flat(_look * Vector3.forward) * (EyeForward + LeanForward * Lean);
 
         public float Speed => new Vector2(_velocity.x, _velocity.z).magnitude;
 
-        private float EyeHeight => Mathf.Lerp(StandingHeight, CrouchedHeight, _crouch) - EyeDrop;
+        private float EyeHeight => Mathf.Lerp(StandingHeight, CrouchedHeight, _crouch) - EyeDrop - LeanDrop * Lean;
+
+        private float Lean => _crouch * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(15f, 60f, _pitch));
 
         public void Initialize(GameControls controls, GameSettings settings, SoundPlayer sound)
         {

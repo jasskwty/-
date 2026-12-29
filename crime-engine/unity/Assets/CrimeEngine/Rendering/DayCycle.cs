@@ -40,10 +40,12 @@ namespace CrimeEngine.Rendering
         [SerializeField] private Light sun;
         [SerializeField, Range(0f, 1f), Tooltip("How visible the beams of light are.")] private float haze = 0.35f;
         [SerializeField, Tooltip("Stops added to the metered exposure.")] private float exposureCompensation = -0.5f;
+        [SerializeField, Range(-100f, 100f), Tooltip("White balance for the lamps of this place.")] private float lampBalance = -36f;
 
         private HDAdditionalLightData _sunData;
         private GradientSky _sky;
         private Fog _fog;
+        private WhiteBalance _balance;
 
         /// <summary>0 at noon, 1 in the middle of the night. Lamps and city lights use it.</summary>
         public float Darkness { get; private set; }
@@ -69,6 +71,8 @@ namespace CrimeEngine.Rendering
             _fog.maximumHeight.Override(12f);
             _fog.anisotropy.Override(0.45f);
             _fog.depthExtent.Override(28f);
+
+            _balance = profile.Add<WhiteBalance>();
 
             var exposure = profile.Add<Exposure>();
             exposure.mode.Override(ExposureMode.AutomaticHistogram);
@@ -96,6 +100,9 @@ namespace CrimeEngine.Rendering
             _sky.exposure.Override(key.SkyStops - cover * 1.2f);
             _fog.albedo.Override(Color.Lerp(Color.white, new Color(0.75f, 0.8f, 0.88f), cover));
             Darkness = Mathf.InverseLerp(9f, 1f, key.SkyStops);
+
+            // Eyes get used to the light of lamps. A camera has to be told, or every evening would be orange.
+            _balance.temperature.Override(Mathf.Lerp(-8f, lampBalance, Darkness));
             if (sun == null)
             {
                 return;

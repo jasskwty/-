@@ -17,7 +17,7 @@ WALL = {"wall_clock", "alarm_panel", "camera_module"}
 SCREENS = {"phone", "burner_phone", "wristwatch", "cash_bundle"}  # No light may be mirrored in them.
 VIEWS = {"award_plaque": (-14, 62), "statuette": (-16, 50), "shoe": (-50, 30), "laptop": (-28, 24), "photo_frame": (-24, 18), "document": (-10, 66), "contract": (-10, 66), "ledger": (-14, 52), "receipt": (-14, 58),
          "note_torn": (-8, 64), "envelope": (-12, 60), "card": (-12, 62), "phone": (-20, 58), "burner_phone": (-16, 60), "cargo_crate": (-32, 20), "tea_glass": (-28, 20),
-         "coffee_cup": (-30, 26), "tumbler_glass": (-28, 16), "pill_bottle": (-3, 22), "jewelry_case": (-26, 34), "watch_box": (-26, 34), "body_sheet": (-58, 34)}
+         "coffee_cup": (-30, 26), "jacket": (60, 42), "tumbler_glass": (-28, 16), "pill_bottle": (-3, 22), "jewelry_case": (-26, 34), "watch_box": (-26, 34), "body_sheet": (-58, 34)}
 
 
 def build(name):
@@ -53,7 +53,8 @@ def main():
         start = time.time()
         thing = build(name)
         triangles = sum(len(p.vertices) - 2 for p in thing.data.polygons)
-        shoot(name, thing)
+        if "__" not in name:
+            shoot(name, thing)
         materials = sorted({m.name for m in thing.data.materials})
         unknown = [m for m in materials if m not in MATERIALS]
         print(f"{name:16} {triangles:7} triangles  {time.time() - start:5.1f} s  {'UNKNOWN ' + str(unknown) if unknown else ''}", flush=True)

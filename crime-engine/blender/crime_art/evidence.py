@@ -32,6 +32,14 @@ def model(function):
     return function
 
 
+def lying_at(place):
+    """A second model of the same thing for places where it cannot lie as usual. The game looks for it by its name."""
+    def register(function):
+        MODELS[function.__name__.lstrip("_").rsplit("_in_", 1)[0] + "__" + place] = function
+        return function
+    return register
+
+
 def _rng(seed):
     return np.random.default_rng(seed)
 
@@ -255,17 +263,29 @@ def padlock():
     return Prop(shape.move(0, 0.035).turn(z=20), ((0.0, 0.03, 0.016), (0, 0, 1)))
 
 
-@model
-def key():
+def _key_parts():
     bow = prism([tuple(p) for p in circle(0.0125, 32) * (1, 0.9)], 0.0022, "Brass", 0.0005, holes=[[tuple(p) for p in circle(0.0038, 18) + (-0.0058, 0)]])
     teeth = [(0.0105, -0.0042), (0.0105, 0.0042), (0.045, 0.0042), (0.0488, 0.0008), (0.0462, -0.001), (0.0445, -0.0032), (0.0425, -0.0012), (0.04, -0.0038), (0.0375, -0.0018), (0.035, -0.004), (0.032, -0.0008), (0.029, -0.0035), (0.026, -0.0035), (0.024, -0.0042)]
     blade = prism(teeth, 0.002, "Brass", 0.0003).move(z=0.0001)
     groove = box(0.032, 0.0011, 0.0003, "SteelDark", 0).move(0.028, 0.0019, 0.0021)
-    ring = torus(0.0135, 0.0009, "SteelScratched", 40, 8).turn(x=12, y=-9).move(-0.0185, 0.003, -0.0002)
     tag = prism(rectangle(0.046, 0.024, 0.006), 0.0032, "PlasticRed", 0.001, holes=[[tuple(p) for p in circle(0.0024, 14) + (0.0185, 0)]])
     label = picture(0.029, 0.018, "Paper", 0.0).move(-0.005, 0, 0.0033)
-    tag = (tag + label).turn(z=52).move(-0.043, 0.018, 0)
-    return Prop(join([bow, blade, groove, ring, tag]).grounded(), ((-0.04, 0.02, 0.005), (0, 0, 1)))
+    return bow + blade + groove, torus(0.0135, 0.0009, "SteelScratched", 40, 8), tag + label
+
+
+@model
+def key():
+    metal, ring, tag = _key_parts()
+    return Prop(join([metal, ring.turn(x=12, y=-9).move(-0.0185, 0.003, -0.0002), tag.turn(z=52).move(-0.043, 0.018, 0)]).grounded(), ((-0.04, 0.02, 0.005), (0, 0, 1)))
+
+
+@lying_at("DoorHandle")
+def key_in_lock():
+    """The key sticks in the lock below the handle, and its ring and tag hang from it."""
+    metal, ring, tag = _key_parts()
+    lock = -0.053
+    parts = [metal.turn(y=90).move(-0.0011, lock, 0.0135), ring.turn(x=4).move(0, lock - 0.0118, 0.0193), tag.turn(y=9, z=90).turn(z=-3).move(0.0006, lock - 0.0415, 0.0172)]
+    return Prop(join(parts), ((0, lock - 0.04, 0.02), (0, 0, 1)))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -591,9 +611,8 @@ def card():
     return Prop(join([plate, ribbon, clip]), ((0, 0, 0.001), (0, 0, 1)))
 
 
-@model
-def photo_frame():
-    """Standing on its own foot. The glass has a crack."""
+def _picture_frame():
+    """The frame without its foot, face up."""
     w, h, border = 0.23, 0.18, 0.021
     profile = rounded([(0, 0), (border, 0), (border, 0.009), (border * 0.75, 0.014), (border * 0.35, 0.018), (0.002, 0.012)], 0.002, 3)
     rails = []
@@ -609,9 +628,20 @@ def photo_frame():
              tube([(0.02, 0.01, 0.0078), (-0.012, 0.024, 0.0078), (-0.04, 0.066, 0.0078)], 0.0002, "Chrome", 4, smooth=False),
              tube([(0.02, 0.01, 0.0078), (0.03, -0.02, 0.0078), (0.022, -0.066, 0.0078)], 0.0002, "Chrome", 4, smooth=False)]
     back = box(w - 0.012, h - 0.012, 0.003, "PaperBrown", 0.0005).move(z=0.0005)
-    front = join(rails + [photo, glass, back] + crack).turn(x=78).grounded()
+    return join(rails + [photo, glass, back] + crack)
+
+
+@model
+def photo_frame():
+    """Standing on its own foot. The glass has a crack."""
     foot = box(0.05, 0.0035, 0.135, "PaperBrown", 0.0008).turn(x=-20).move(0, 0.074, 0.0)
-    return Prop((front + foot).grounded(), ((0, -0.02, 0.09), (0, -1, 0.2)))
+    return Prop((_picture_frame().turn(x=78).grounded() + foot).grounded(), ((0, -0.02, 0.09), (0, -1, 0.2)))
+
+
+@lying_at("Drawer")
+def photo_frame_in_drawer():
+    """On its back, with the foot folded in."""
+    return Prop(_picture_frame().grounded(), ((0, 0, 0.02), (0, 0, 1)))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -792,15 +822,28 @@ def tape_roll():
     return Prop(join([roll, core, loose] + rings), ((0, -0.05, 0.03), (0, -1, 0.3)))
 
 
-@model
-def cord():
-    """A piece of cable in loose loops with its plug still on it."""
+def _loops():
     rng = _rng(33)
     points = []
     for i in range(46):
         a = i / 46 * 2 * np.pi * 4.3
         r = 0.082 + 0.012 * np.sin(a * 0.37) + rng.normal(0, 0.002)
         points.append((math.cos(a) * r + 0.006 * math.sin(a * 0.23), math.sin(a) * r * 0.86, 0.0036 + 0.0062 * int(a / (2 * np.pi)) + 0.0025 * abs(math.sin(a * 1.7))))
+    return points
+
+
+@lying_at("TrashBin")
+def cord_in_bin():
+    """Only the loops. The loose end is somewhere below."""
+    points = _loops()
+    end = np.array(points[-1])
+    return Prop(tube(points + [tuple(end + (-0.012, 0.022, -0.008)), tuple(end + (-0.03, 0.03, -0.022))], 0.0034, "Rubber", 10, detail=5), ((0.0, -0.07, 0.02), (0, 0, 1)))
+
+
+@model
+def cord():
+    """A piece of cable in loose loops with its plug still on it."""
+    points = _loops()
     tail = np.array(points[-1])
     points += [tuple(tail + (0.02, 0.03, -0.012)), tuple(tail + (0.075, 0.05, -0.0215)), (tail[0] + 0.13, tail[1] + 0.035, 0.0036)]
     cable = tube(points, 0.0034, "Rubber", 10, detail=5)
@@ -930,7 +973,8 @@ def jacket():
     game = sculpt_to_game("Jacket", join(parts), 5200, 1024, 0.006, smooth=(0.0, 0.9))
     buttons = [cylinder(0.0095, 0.0034, "PlasticBlack", bevel=0.0011, sides=22).move(0.011, y, _height(game, 0.011, y) - 0.0006) for y in (-0.035, -0.105)]
     holes = [cylinder(0.0011, 0.0004, "Rubber", bevel=0, sides=8).move(0.011 + dx, y + dy, _height(game, 0.011, y) + 0.0027) for y in (-0.035, -0.105) for dx in (-0.0022, 0.0022) for dy in (-0.0022, 0.0022)]
-    return Prop(join([game] + buttons + holes).grounded().turn(z=-7), ((0.0, 0.08, 0.06), (0, 0, 1)))
+    # It lies across, as cupboards are wider than deep.
+    return Prop(join([game] + buttons + holes).grounded().turn(z=83), ((-0.08, 0.0, 0.06), (0, 0, 1)))
 
 
 @model

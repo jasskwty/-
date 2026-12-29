@@ -48,12 +48,15 @@ namespace CrimeEngine.Core.Investigation
             }
         }
 
-        public static float MaxDistance(DiscoveryMethod method)
+        /// <summary>How far away an item can still be noticed, in metres.</summary>
+        public static float MaxDistance(DiscoveryMethod method, AnchorKind anchor)
         {
             switch (method)
             {
                 case DiscoveryMethod.NakedEye: return 3.2f;
-                case DiscoveryMethod.ObliqueAngle: return 1.7f;
+
+                // Nobody can bring the eye close to a ceiling, but a lens throws the light of a lamp back.
+                case DiscoveryMethod.ObliqueAngle: return anchor == AnchorKind.CeilingCorner ? 3.6f : 1.7f;
                 case DiscoveryMethod.UvLight: return 1.9f;
                 case DiscoveryMethod.Magnifier: return 0.9f;
                 case DiscoveryMethod.FingerprintPowder: return 1.1f;
@@ -96,7 +99,7 @@ namespace CrimeEngine.Core.Investigation
                 return 0f;
             }
 
-            float reach = MaxDistance(method);
+            float reach = MaxDistance(method, anchor);
             if (probe.Distance > reach || probe.ViewAngle > 32f)
             {
                 return 0f;
@@ -108,7 +111,7 @@ namespace CrimeEngine.Core.Investigation
 
             if (method == DiscoveryMethod.ObliqueAngle)
             {
-                visibility *= ObliqueFactor(probe);
+                visibility *= anchor == AnchorKind.CeilingCorner ? GlintFactor(probe) : ObliqueFactor(probe);
             }
 
             return visibility;
@@ -137,6 +140,12 @@ namespace CrimeEngine.Core.Investigation
             }
 
             return Math.Max(0.35f, 1f - (probe.LightAngle - 32f) / 40f);
+        }
+
+        /// <summary>A lens glints in any beam that hits it. In plain light it takes a long look.</summary>
+        private static float GlintFactor(DiscoveryProbe probe)
+        {
+            return probe.Tool == ToolKind.Flashlight || probe.Tool == ToolKind.UvLight ? 1f : 0.35f;
         }
 
         private static float Clamp01(float value)

@@ -1,4 +1,5 @@
 using System;
+using CrimeEngine.Core.Model;
 using UnityEngine;
 
 namespace CrimeEngine.Gameplay
@@ -19,8 +20,20 @@ namespace CrimeEngine.Gameplay
 
         public GameObject Find(string modelId)
         {
-            GameObject prefab = Array.Find(entries, entry => entry.ModelId == modelId).Prefab;
+            GameObject prefab = Look(modelId);
             return prefab != null ? prefab : throw new ArgumentException("No prefab for the evidence model " + modelId + ".");
+        }
+
+        /// <summary>Some things lie differently in some spots: a key on a door sticks in the lock.</summary>
+        public GameObject Find(string modelId, AnchorKind anchor)
+        {
+            GameObject prefab = Look(modelId + "__" + anchor);
+            return prefab != null ? prefab : Find(modelId);
+        }
+
+        private GameObject Look(string modelId)
+        {
+            return Array.Find(entries, entry => entry.ModelId == modelId).Prefab;
         }
     }
 }

@@ -16,7 +16,7 @@ from mathutils import Matrix, Vector
 
 from . import paths
 from .export import export_fbx
-from .mesh import Shape, finish, join, sheet
+from .mesh import Shape, box, finish, join, sheet
 
 SLOTS = {"DeskTop": 4, "Drawer": 2, "FloorOpen": 4, "UnderRug": 2, "UnderFurniture": 3, "Shelf": 3, "Safe": 1, "DoorHandle": 1, "WindowFrame": 1,
          "WindowGlass": 1, "TrashBin": 2, "SeatCushion": 1, "SideTable": 3, "Counter": 2, "Cabinet": 2, "CeilingCorner": 1, "WallSurface": 2, "Computer": 1, "Body": 1}
@@ -60,12 +60,14 @@ class Lamp:
     angle: float = 90.0
     inner: float = 40.0                # Percent.
     range: float = 9.0
+    near: float = 0.12                 # Closer things throw no shadow, such as the stem of the lamp itself.
     shadows: bool = True
     haze: float = 1.0                  # Share in the light shafts.
     flicker: Optional[tuple] = None    # Seconds of calm and depth.
     hum: bool = False
     evening: bool = False              # Off by day.
     color: Optional[int] = None
+    glow: Optional[str] = None         # The part that shines, for lamps that flicker.
 
 
 @dataclass
@@ -78,6 +80,7 @@ class Piece:
     loose: list = field(default_factory=list)      # (name, shape, place): things that can be pushed.
     solid: bool = True
     shadow: bool = True
+    cloth: bool = False                # Hangs from its upper edge and moves.
     width: float = 0.0
     depth: float = 0.0
     height: float = 0.0
@@ -96,8 +99,9 @@ def unity(vector):
 
 
 class Stage:
-    def __init__(self, kind):
+    def __init__(self, kind, searchable=True):
         self.kind = kind
+        self.searchable = searchable
         self.objects = []
         self.data = {"environment": kind, "points": [], "openables": [], "lamps": [], "loops": [], "views": [], "workstations": [], "variations": [], "tints": [],
                      "rain": [], "cloth": [], "loose": [], "noCollider": [], "noShadow": [], "surfaces": [], "probes": [], "moving": [], "outside": []}
@@ -156,6 +160,8 @@ class Stage:
             self.data["noCollider"].append(name)
         if not piece.shadow:
             self.data["noShadow"].append(name)
+        if piece.cloth:
+            self.data["cloth"].append(name)
         if sound:
             self.data["surfaces"].append({"object": name, "sound": sound})
         if group:
@@ -172,6 +178,7 @@ class Stage:
                 child.shape_key_add(name="Rest")
                 key_ = child.shape_key_add(name="Open")
                 key_.data.foreach_set("co", np.asarray(part.target, dtype=np.float32).ravel())
+                key_.value = 0.0
         for anchor in piece.anchors:
             if use is False or (use is not None and anchor.kind in use and use[anchor.kind] <= 0) or (use is not None and anchor.kind not in use):
                 continue
@@ -182,7 +189,7 @@ class Stage:
                        (world(anchor.outside[0]), turned(anchor.outside[1], turn), turned(anchor.outside[2], turn)) if anchor.outside else None)
         if lamps:
             for lamp in piece.lamps:
-                self.lamp(lamp, world(lamp.at), turned(lamp.to, turn), turned(lamp.along, turn), evening)
+                self.lamp(lamp, world(lamp.at), turned(lamp.to, turn), turned(lamp.along, turn), evening, f"{name}_{lamp.glow}" if lamp.glow else None)
         for key, shape, at in piece.loose:
             other = self._object(self._name(f"{name}_{key}"), shape, world(at), turn)
             self.data["loose"].append(other.name)
@@ -198,7 +205,7 @@ class Stage:
 
     def point(self, kind, at, up=UP, front=FRONT, part=None, cover=None, outside=None):
         slot = self._count.get(kind, 0) + 1
-        if slot > SLOTS[kind]:
+        if not self.searchable or slot > SLOTS[kind]:
             return
         self._count[kind] = slot
         entry = {"kind": kind, "slot": slot, "at": unity(at), "up": unity(up), "forward": unity(front)}
@@ -210,14 +217,16 @@ class Stage:
             entry["outside"] = {"at": unity(outside[0]), "up": unity(outside[1]), "forward": unity(outside[2])}
         self.data["points"].append(entry)
 
-    def lamp(self, lamp, at=None, to=None, along=None, evening=None):
+    def lamp(self, lamp, at=None, to=None, along=None, evening=None, glow=None):
         entry = {"kind": lamp.kind, "at": unity(at or lamp.at), "to": unity(to or lamp.to), "along": unity(along or lamp.along), "lumen": lamp.lumen, "kelvin": lamp.kelvin,
-                 "size": list(lamp.size), "angle": lamp.angle, "inner": lamp.inner, "range": lamp.range, "shadows": lamp.shadows, "haze": lamp.haze,
+                 "size": list(lamp.size), "angle": lamp.angle, "inner": lamp.inner, "range": lamp.range, "near": lamp.near, "shadows": lamp.shadows, "haze": lamp.haze,
                  "evening": lamp.evening if evening is None else evening, "hum": lamp.hum}
         if lamp.flicker:
             entry["flicker"] = list(lamp.flicker)
         if lamp.color is not None:
             entry["color"] = lamp.color
+        if glow:
+            entry["glow"] = glow
         self.data["lamps"].append(entry)
 
     def loop(self, sound, at, volume=1.0, near=1.0, far=12.0):
@@ -248,10 +257,18 @@ class Stage:
     def missing(self):
         return {kind: count - self._count.get(kind, 0) for kind, count in SLOTS.items() if self._count.get(kind, 0) < count}
 
+    def balance(self):
+        """What the camera has to do so that white looks almost white under these lamps: the temperature of Unity's White Balance."""
+        lamps = [lamp for lamp in self.data["lamps"] if not lamp["evening"] and "color" not in lamp]
+        mean = sum(lamp["lumen"] * 1e6 / lamp["kelvin"] for lamp in lamps) / sum(lamp["lumen"] for lamp in lamps)
+        # A room keeps some of its colour, or evening and morning would look the same.
+        return round(-65 * (_redness(1e6 / (mean * 0.58 + 1e6 / 6500 * 0.42)) - 0.31271) / 0.1, 1)
+
     def write(self):
         for group in self._groups.values():
             self.data["variations"].append([names for _, names in sorted(group.items())])
         finish([t for t in self.objects if t.type == "MESH"])
+        self.data["balance"] = self.balance()
         folder = paths.folder("Environments")
         export_fbx(folder / f"{self.kind}.fbx", self.objects)
         (folder / f"{self.kind}.json").write_text(json.dumps(self.data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -307,6 +324,12 @@ class Opening:
     sill: float = 0.0
 
 
+def _redness(kelvin):
+    """The first coordinate of the colour of a glowing body."""
+    t = 1000 / kelvin
+    return -0.2661239 * t ** 3 - 0.2343589 * t ** 2 + 0.8776956 * t + 0.17991 if kelvin < 4000 else -3.0258469 * t ** 3 + 2.1070379 * t ** 2 + 0.2226347 * t + 0.24039
+
+
 class Room:
     """Four walls, a floor and a ceiling around the origin of its own rectangle."""
 
@@ -322,7 +345,9 @@ class Room:
             base.uv = base.uv @ np.array([[c, s], [-s, c]])
         stage.static(base.move(*at), name + "Floor", sound=sound)
         if ceiling:
-            stage.static(sheet(width + 2 * thickness, depth + 2 * thickness, ceiling).turn(x=180).move(*at, height), name + "Ceiling")
+            # A slab above the ceiling keeps the sun out.
+            slab = box(width + 2 * thickness, depth + 2 * thickness, 0.25, outer, 0).move(*at, height + 0.02)
+            stage.static(sheet(width, depth, ceiling).turn(x=180).move(*at, height) + slab, name + "Ceiling")
         trims = []
         for side, turn in self.SIDES.items():
             if side in skip:
@@ -348,9 +373,9 @@ class Room:
                         trims.append(moulding(profile, x1 - x0).move(x=x0, z=z).turn(z=turn).move(*self.place(side, 0, 0)))
         if trims:
             stage.static(join(trims), name + "Trim", solid=False)
-        for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-            # Small posts close the corners between the walls from outside.
-            pass
+        # Posts close the corners between the walls.
+        posts = [box(thickness, thickness, height + 0.02, outer, 0).move(at[0] + x * (width + thickness) / 2, at[1] + y * (depth + thickness) / 2) for x in (-1, 1) for y in (-1, 1)]
+        stage.static(join(posts), name + "Corners")
 
     def length(self, side):
         return self.width if side in "NS" else self.depth
@@ -388,11 +413,17 @@ class Room:
         self.stage.point(kind, self.place(side, along, off + 0.001, z), normal, (0, 0, -1))
 
     def corner(self, side, along_end=True, z=None):
-        """The upper corner at one end of a wall."""
-        along = self.length(side) - 0.075 if along_end else 0.075
-        at = self.place(side, along, 0.075, (z or self.height) - 0.085)
-        middle = Vector((self.at[0], self.at[1], 1.2))
-        up = (middle - Vector(at)).normalized()
+        """A place in the upper corner at one end of a wall. A small bracket like those for detectors closes the corner behind it."""
+        reach = 0.21
+        x, y, top = self.place(side, self.length(side) if along_end else 0.0, 0.0, z or self.height)
+        sx, sy = (1 if x < self.at[0] else -1), (1 if y < self.at[1] else -1)
+        a, b, c = (Vector(p) for p in ((x + sx * reach, y, top - 0.002), (x, y + sy * reach, top - 0.002), (x, y, top - reach)))
+        up = (b - a).cross(c - a).normalized()
+        if up.dot(Vector((sx, sy, -1))) < 0:
+            a, b, up = b, a, -up
+        middle = (a + b + c) / 3
         down = Vector((0, 0, -1))
         front = (down - up * down.dot(up)).normalized()
-        self.stage.point("CeilingCorner", at, tuple(up), tuple(front))
+        flat = [((p - middle).dot(up.cross(front)), (p - middle).dot(-front)) for p in (a, b, c)]
+        self.stage.static(Shape([tuple(p) for p in (a, b, c)], [0, 1, 2], [3], flat, [0], ["PlasticLight"]), "Bracket")
+        self.stage.point("CeilingCorner", tuple(middle), tuple(up), tuple(front))

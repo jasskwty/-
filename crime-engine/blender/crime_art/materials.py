@@ -53,6 +53,7 @@ def _table():
     m["PlasterBlue"] = lit("Plaster", tint=0x7E8E99)
     m["PlasterGreen"] = lit("Plaster", tint=0x8D9A8A)
     m["PlasterDark"] = lit("Plaster", tint=0x4A4D52)
+    m["PlasterPetrol"] = lit("Plaster", tint=0x4B6A6B)
     m["PlasterCeiling"] = lit("Plaster", tint=0xEFEDE8)
     m["BlockGreen"] = lit("BlockPainted", tint=0x93A595, relief=True)
     m["BlockDark"] = lit("BlockPainted", tint=0x5E676B, relief=True)
@@ -61,6 +62,10 @@ def _table():
     m["WoodCherry"] = lit("WoodWalnut", tint=0xFFB48C)
 
     # Metal.
+    # Large plain sheets of steel must not look stained, so their gloss varies less.
+    m["SteelBrushed"] = lit("SteelBrushed", smooth=(0.36, 0.74))
+    m["SteelScratched"] = lit("SteelScratched", smooth=(0.34, 0.78))
+    m["TableSteel"] = lit("SteelPainted", tint=0x8E9698, tile=1.7, smooth=(0.2, 0.72))
     m["SteelDark"] = lit("SteelScratched", tint=0x4A4C50)
     m["SteelBlack"] = lit("SteelPainted", tint=0x2A2C2E)
     m["SteelGreen"] = lit("SteelPainted", tint=0x5F7468)
@@ -68,7 +73,10 @@ def _table():
     m["SteelRed"] = lit("SteelPainted", tint=0xA13A2E)
     m["SteelYellow"] = lit("SteelPainted", tint=0xD9A62B)
     m["SteelOrange"] = lit("SteelPainted", tint=0xC9662B)
-    m["SteelWhite"] = lit("SteelPainted", tint=0xF4F4F0)
+    m["SteelWhite"] = lit("PlasticFine", tint=0xF1F1EC, tile=0.07, smooth=(0.15, 1.0))
+    m["SteelWorn"] = lit("SteelPainted", tint=0xE4E3DA)
+    m["SteelGray"] = lit("PlasticFine", tint=0x9BA2A3, tile=0.07, smooth=(0.1, 0.95))
+    m["PaintYellow"] = lit("ConcreteFloor", tint=0xF2B705)
     m["Chrome"] = lit("Smooth", tint=0xE6E8EA, metal=1.0, smooth=(0.2, 1.0))
     m["Gold"] = lit("Smooth", tint=0xF2C368, metal=1.0, smooth=(0.1, 0.98))
     m["Silver"] = lit("SteelScratched", tint=0xF4F2EC, smooth=(0.15, 1.0))
@@ -168,6 +176,9 @@ def _table():
     m["AlarmFace"] = lit(picture="AlarmFace", glow=90)
     m["SignExit"] = lit(picture="SignExit", glow=180)
     m["SignShop"] = lit(picture="SignShop", glow=900)
+
+    # Rain on a pane. The game shows one of its 64 pictures at a time.
+    m["RainGlass"] = lit(picture="RainGlass", kind="glass", smooth=(0.6, 0.97), order=2)
 
     # Traces lie on other surfaces and are sorted after them.
     m["Fingerprint"] = lit(picture="Fingerprint", kind="fade", order=5)

@@ -1222,6 +1222,77 @@ def Stains():
     save("Stains", np.ones((size, size, 3)) * rgb(0x3A3126), 0.8, alpha=0.6 * field * (1 - smooth(np.hypot(x - 0.5, y - 0.5), 0.36, 0.5)))
 
 
+RAIN_FRAMES = 8          # In a row and in a column.
+RAIN_TILE = 0.45         # Metres that one picture covers.
+
+
+@drawn
+def RainGlass():
+    """Drops on a window pane: 64 pictures that repeat in time and at every edge.
+
+    Small drops sit still. Large ones run down a whole number of picture heights per round, pull a trail of beads behind
+    them and swallow what lies in their way.
+    """
+    size, frames = 384, RAIN_FRAMES * RAIN_FRAMES
+    rng = np.random.default_rng(12)
+    pixel = RAIN_TILE * 1000 / size
+    still = [(rng.uniform(0, size), rng.uniform(0, size), rng.uniform(1.0, 2.9) ** 1.25 / pixel, rng.uniform(0, 1)) for _ in range(230)]
+    runners = []
+    for i in range(7):
+        x = (i + rng.uniform(0.2, 0.8)) * size / 7
+        runners.append((x, rng.uniform(0, 1), int(rng.integers(1, 3)), rng.uniform(3.2, 4.6) / pixel, rng.uniform(0, 6.28), rng.uniform(4, 9) / pixel))
+    reach = 16
+    oy, ox = np.mgrid[-reach:reach + 1, -reach:reach + 1]
+    sheet = np.zeros((RAIN_FRAMES * size, RAIN_FRAMES * size))
+
+    def way(runner, down):
+        """Where a runner is across the pane when it is at a height. It repeats with the pane."""
+        x, _, _, _, phase, sway = runner
+        turn = 2 * np.pi * down / size
+        return x + sway * (np.sin(turn + phase) + 0.45 * np.sin(3 * turn + 2 * phase))
+
+    def drop(field, x, y, r, stretch=1.0):
+        ix, iy = int(round(x)), int(round(y))
+        dx, dy = ox + ix - x, oy + iy - y
+        dy = np.where(dy < 0, dy / stretch, dy)
+        cap = np.sqrt(np.clip(1 - (dx * dx + dy * dy) / (r * r), 0, None)) * r * pixel * 0.62
+        rows, columns = (oy[:, 0] + iy) % size, (ox[0] + ix) % size
+        field[np.ix_(rows, columns)] = np.maximum(field[np.ix_(rows, columns)], cap)
+
+    for frame in range(frames):
+        t = frame / frames
+        field = np.zeros((size, size))
+        # Seconds since a runner last passed a place decide how much of the trail is left.
+        passed = {}
+        for index, runner in enumerate(runners):
+            passed[index] = (runner[1] + runner[2] * t) % 1 * size
+        for x, y, r, phase in still:
+            grown = r
+            for index, runner in enumerate(runners):
+                gap = abs((x - way(runner, y) + size / 2) % size - size / 2)
+                if gap < runner[3] * 1.3:
+                    since = (passed[index] - y) % size / size
+                    grown = min(grown, r * smooth(since, 0.35, 1.0))
+            if grown > 0.5:
+                drop(field, x, y, grown)
+        for index, runner in enumerate(runners):
+            y = passed[index]
+            for bead in range(34):
+                spot = (bead + 0.5 + 0.3 * math.sin(bead * 7.3 + index)) * size / 34
+                since = (y - spot) % size / size
+                r = runner[3] * 0.5 * (1 - since) ** 0.8 * (0.55 + 0.45 * math.sin(bead * 12.9 + index * 5) ** 2)
+                if r > 0.5:
+                    drop(field, way(runner, spot), spot, r, 1.25)
+            drop(field, way(runner, y), y, runner[3], 1.9)
+        row, column = divmod(frame, RAIN_FRAMES)
+        sheet[row * size:(row + 1) * size, column * size:(column + 1) * size] = blur(field, 0.6)
+    wet = smooth(sheet, 0.12, 0.7)
+    base = np.ones((*sheet.shape, 3)) * rgb(0xE9F0F4)
+    folder = paths.folder("Textures", "Pictures")
+    picture(folder / "RainGlass_Base.png", np.round(np.dstack([base, wet]) * 32) / 32)
+    picture(folder / "RainGlass_Normal.jpg", normal_from_height(sheet, RAIN_TILE * RAIN_FRAMES) * 0.5 + 0.5, 88)
+
+
 def build(name):
     PICTURES[name]()
     return name

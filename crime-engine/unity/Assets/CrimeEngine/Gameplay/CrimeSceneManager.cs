@@ -147,11 +147,14 @@ namespace CrimeEngine.Gameplay
 
         private EvidenceObject Create(EvidencePlacement placement, Place.EvidencePoint point)
         {
-            GameObject instance = Instantiate(library.Find(placement.ModelId), point.Point);
+            bool isOutside = point.Outside != null && EvidenceModels.IsSurfaceTrace(placement.ModelId);
+            Transform spot = isOutside ? point.Outside : point.Point;
+            GameObject instance = Instantiate(library.Find(placement.ModelId, placement.Anchor), spot);
 
             // Loose things never lie exactly parallel to the furniture. Fixed ones do.
-            bool isLoose = !EvidenceModels.StaysInPlace(placement.ModelId) && Vector3.Dot(point.Point.up, Vector3.up) > 0.7f;
-            float turn = isLoose ? new System.Random(placement.VariationSeed).Next(-28, 29) : 0f;
+            bool isLoose = !EvidenceModels.StaysInPlace(placement.ModelId) && Vector3.Dot(spot.up, Vector3.up) > 0.7f;
+            int spread = Spread(placement.Anchor);
+            float turn = isLoose ? new System.Random(placement.VariationSeed).Next(-spread, spread + 1) : 0f;
             instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, turn, 0f));
             if (placement.ModelId != EvidenceModels.CargoCrate)
             {
@@ -159,8 +162,28 @@ namespace CrimeEngine.Gameplay
             }
 
             var item = instance.AddComponent<EvidenceObject>();
-            item.Place(placement, point.Cover);
+            item.Place(placement, isOutside ? null : point.Cover);
             return item;
+        }
+
+        /// <summary>How far a thing may be turned in its spot, in degrees. A drawer leaves less room than a floor.</summary>
+        private static int Spread(AnchorKind anchor)
+        {
+            switch (anchor)
+            {
+                case AnchorKind.Drawer:
+                case AnchorKind.Safe:
+                    return 4;
+                case AnchorKind.Cabinet:
+                case AnchorKind.Shelf:
+                    return 6;
+                case AnchorKind.DeskTop:
+                case AnchorKind.Computer:
+                case AnchorKind.Counter:
+                    return 10;
+                default:
+                    return 28;
+            }
         }
 
         private void Mark(EvidenceObject item, EvidenceView view)
