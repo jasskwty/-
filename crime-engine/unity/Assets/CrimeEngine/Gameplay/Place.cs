@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using CrimeEngine.Audio;
+using CrimeEngine.Core.Model;
+using CrimeEngine.Rendering;
+using UnityEngine;
+
+namespace CrimeEngine.Gameplay
+{
+    /// <summary>
+    /// One environment scene. The project builder fills in every field from the markers that were placed in Blender.
+    /// </summary>
+    public sealed class Place : MonoBehaviour
+    {
+        /// <summary>A spot where an item of evidence can lie.</summary>
+        [Serializable]
+        public struct EvidencePoint
+        {
+            public AnchorKind Kind;
+            public int Slot;
+
+            /// <summary>Its up axis points away from the surface.</summary>
+            public Transform Point;
+
+            /// <summary>What hides the spot, or null.</summary>
+            public Openable Cover;
+        }
+
+        /// <summary>Alternatives of which only one is shown, so that two flats built from the same rooms differ.</summary>
+        [Serializable]
+        public struct Variation
+        {
+            public GameObject[] Options;
+        }
+
+        /// <summary>A surface that takes one of several colours.</summary>
+        [Serializable]
+        public struct TintVariation
+        {
+            public Renderer Target;
+            public int MaterialIndex;
+            public Color[] Colors;
+        }
+
+        /// <summary>A lamp that hums as long as it shines.</summary>
+        [Serializable]
+        public struct HummingLamp
+        {
+            public FlickeringLight Lamp;
+            public LoopEmitter Hum;
+        }
+
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+
+        [SerializeField] private EnvironmentKind environment;
+        [SerializeField] private DayCycle day;
+        [SerializeField] private Transform spawn;
+        [SerializeField] private EvidencePoint[] evidencePoints = Array.Empty<EvidencePoint>();
+        [SerializeField, Tooltip("Views for the menu and for arriving.")] private Transform[] views = Array.Empty<Transform>();
+        [SerializeField] private Transform suspectSeat;
+        [SerializeField] private Transform detectiveSeat;
+        [SerializeField] private Transform wallClock;
+        [SerializeField] private LoopEmitter[] loops = Array.Empty<LoopEmitter>();
+        [SerializeField] private HummingLamp[] hummingLamps = Array.Empty<HummingLamp>();
+        [SerializeField, Tooltip("Shown only in rain.")] private GameObject[] rain = Array.Empty<GameObject>();
+        [SerializeField, Tooltip("Lamps that people switch on when it gets dark.")] private Light[] eveningLamps = Array.Empty<Light>();
+        [SerializeField] private Variation[] variations = Array.Empty<Variation>();
+        [SerializeField] private TintVariation[] tints = Array.Empty<TintVariation>();
+        [SerializeField, Range(0f, 1f)] private float reverb = 0.4f;
+
+        private bool _isRaining;
+
+        public EnvironmentKind Environment => environment;
+
+        public Transform Spawn => spawn;
+
+        public IReadOnlyList<Transform> Views => views;
+
+        public Transform SuspectSeat => suspectSeat;
+
+        public Transform DetectiveSeat => detectiveSeat;
+
+        public Transform WallClock => wallClock;
+
+        /// <summary>0 is a carpeted flat, 1 an empty hall.</summary>
+        public float Reverb => reverb;
+
+        /// <summary>Prepares the scene for one visit.</summary>
+        /// <param name="player">Plays the steady sounds.</param>
+        /// <param name="listener">The ears of the player.</param>
+        /// <param name="variationSeed">Decides furniture and colours that differ between places of one kind.</param>
+        /// <param name="isRaining">Whether rain runs down the windows.</param>
+        public void Enter(SoundPlayer player, Transform listener, int variationSeed, bool isRaining)
+        {
+            _isRaining = isRaining;
+            foreach (GameObject item in rain)
+            {
+                item.SetActive(isRaining);
+            }
+
+            foreach (LoopEmitter loop in loops)
+            {
+                bool isRain = loop.Loop == LoopId.RainWindow || loop.Loop == LoopId.RainRoof;
+                loop.gameObject.SetActive(!isRain || isRaining);
+                if (loop.gameObject.activeSelf)
+                {
+                    loop.Begin(player, listener);
+                }
+            }
+
+            Vary(new System.Random(variationSeed));
+        }
+
+        public void ApplyTime(float hour)
+        {
+            day.Apply(hour, _isRaining);
+            foreach (Light lamp in eveningLamps)
+            {
+                lamp.enabled = day.Darkness > 0.45f;
+            }
+        }
+
+        /// <summary>How restless the lamps are, 0 to 1.</summary>
+        public void SetUnrest(float unrest)
+        {
+            foreach (HummingLamp lamp in hummingLamps)
+            {
+                lamp.Lamp.Unrest = unrest;
+            }
+        }
+
+        public bool TryFindPoint(AnchorKind kind, int slot, out EvidencePoint point)
+        {
+            int index = Array.FindIndex(evidencePoints, p => p.Kind == kind && p.Slot == slot);
+            point = index < 0 ? default : evidencePoints[index];
+            return index >= 0;
+        }
+
+        private void Update()
+        {
+            foreach (HummingLamp lamp in hummingLamps)
+            {
+                lamp.Hum.Level = lamp.Lamp.Level;
+            }
+        }
+
+        private void Vary(System.Random random)
+        {
+            foreach (Variation variation in variations)
+            {
+                int chosen = random.Next(variation.Options.Length);
+                for (int i = 0; i < variation.Options.Length; i++)
+                {
+                    variation.Options[i].SetActive(i == chosen);
+                }
+            }
+
+            foreach (TintVariation tint in tints)
+            {
+                var block = new MaterialPropertyBlock();
+                tint.Target.GetPropertyBlock(block, tint.MaterialIndex);
+                block.SetColor(BaseColor, tint.Colors[random.Next(tint.Colors.Length)]);
+                tint.Target.SetPropertyBlock(block, tint.MaterialIndex);
+            }
+        }
+    }
+}

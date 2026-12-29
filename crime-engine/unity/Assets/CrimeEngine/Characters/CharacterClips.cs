@@ -21,7 +21,10 @@ namespace CrimeEngine.Characters
         SitBack,
 
         /// <summary>Collapsed over the table.</summary>
-        SitSlump
+        SitSlump,
+
+        /// <summary>Signing a statement.</summary>
+        SitWrite
     }
 
     /// <summary>The base movements of one body type, filled in by the project builder.</summary>

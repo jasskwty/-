@@ -60,6 +60,7 @@ namespace CrimeEngine.Audio
                 source.priority = 0;
                 source.volume = 0f;
                 source.ignoreListenerPause = true;
+                source.bypassListenerEffects = true;
                 source.clip = library.Find((MusicStem)i);
                 if (source.clip != null)
                 {

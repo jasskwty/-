@@ -36,6 +36,7 @@ namespace CrimeEngine.Audio
             _interface.playOnAwake = false;
             _interface.spatialBlend = 0f;
             _interface.ignoreListenerPause = true;
+            _interface.bypassListenerEffects = true;
             _settings.Changed += ApplySettings;
             ApplySettings();
         }

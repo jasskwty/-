@@ -12,7 +12,8 @@ namespace CrimeEngine.Characters
         Sitting,
         LeaningForward,
         LeaningBack,
-        Collapsed
+        Collapsed,
+        Writing
     }
 
     /// <summary>
@@ -23,13 +24,16 @@ namespace CrimeEngine.Characters
     public sealed class CharacterActor : MonoBehaviour
     {
         private const float TableReach = 0.35f;
+        private const float WalkSpeed = 1.55f;
+        private const float RunSpeed = 3.9f;
+        private const float SilentReactionSeconds = 2.5f;
 
         [SerializeField] private Animator animator;
         [SerializeField] private CharacterClips clips;
         [SerializeField] private AudioSource mouth;
         [SerializeField, Tooltip("What hands and feet can rest on.")] private LayerMask solid = Physics.DefaultRaycastLayers;
 
-        private readonly List<PlannedCue> _cues = new List<PlannedCue>();
+        private readonly List<FacialCue> _cues = new List<FacialCue>();
         private CharacterRig _rig;
         private CharacterWardrobe _wardrobe;
         private BodyAnimator _body;
@@ -41,16 +45,26 @@ namespace CrimeEngine.Characters
         private HandGrip _leftHand;
         private HandGrip _rightHand;
         private SpeechPlayer _speech;
+        private GameObject _pen;
         private Posture _posture;
         private float _sweat;
         private float _sweatTarget;
+        private float _reactedAt;
         private float _frozenUntil;
         private float _touchUntil;
         private float _touchWeight;
         private float _handsOnTable;
+        private Vector3 _reachPoint;
+        private Quaternion _reachRotation;
+        private float _reachCurl;
+        private float _reachTarget;
+        private float _reachWeight;
 
         /// <summary>Who the character talks to. Usually the camera of the detective.</summary>
         public Transform Partner { get; set; }
+
+        /// <summary>A point to look at when there is no <see cref="Partner"/>.</summary>
+        public Vector3? LookPoint { get; set; }
 
         public bool IsSpeaking => _speech.IsSpeaking;
 
@@ -76,7 +90,40 @@ namespace CrimeEngine.Characters
             _feet = new FootPlacement(_rig, solid);
             _speech = new SpeechPlayer(mouth);
             _body = new BodyAnimator(animator, clips);
+            _pen = _rig.Find("Prop_Pen").gameObject;
             Take(Posture.Standing, 0f);
+        }
+
+        /// <summary>Walks, runs or stands, for a character that moves through the room.</summary>
+        /// <param name="speed">Metres per second along the floor.</param>
+        /// <param name="crouch">0 upright, 1 crouched.</param>
+        public void Move(float speed, float crouch)
+        {
+            _posture = Posture.Standing;
+            _body.Move(speed, WalkSpeed, RunSpeed, crouch);
+        }
+
+        /// <summary>Brings the right hand to a point and closes it around what is there.</summary>
+        /// <param name="point">Where the palm should be.</param>
+        /// <param name="rotation">Forward is where the fingers point, up is the back of the hand.</param>
+        /// <param name="curl">0 is a flat hand, 1 a fist.</param>
+        public void Reach(Vector3 point, Quaternion rotation, float curl)
+        {
+            _reachPoint = point;
+            _reachRotation = rotation;
+            _reachCurl = curl;
+            _reachTarget = 1f;
+        }
+
+        public void LowerHand()
+        {
+            _reachTarget = 0f;
+        }
+
+        /// <summary>Takes the head out of the picture for a view through its own eyes. Its shadow stays.</summary>
+        public void SetHeadVisible(bool visible)
+        {
+            _wardrobe.SetHeadVisible(visible);
         }
 
         public void Take(Posture posture, float seconds = 1.1f)
@@ -99,7 +146,12 @@ namespace CrimeEngine.Characters
                 case Posture.Collapsed:
                     _body.Play(BodyClip.SitSlump, seconds * 1.6f);
                     break;
+                case Posture.Writing:
+                    _body.Play(BodyClip.SitWrite, seconds);
+                    break;
             }
+
+            _pen.SetActive(posture == Posture.Writing);
 
             _feet.Weight = posture == Posture.Standing ? 1f : 0f;
         }
@@ -125,10 +177,8 @@ namespace CrimeEngine.Characters
             }
 
             _cues.Clear();
-            foreach (FacialCue cue in performance.Cues)
-            {
-                _cues.Add(new PlannedCue { Cue = cue, At = Time.time + cue.At });
-            }
+            _cues.AddRange(performance.Cues);
+            _reactedAt = Time.time;
         }
 
         public void Speak(string text, SpokenLine line, float rate, float volume)
@@ -180,10 +230,12 @@ namespace CrimeEngine.Characters
             _layers.Tick(delta);
             _feet.Tick(delta);
 
-            Vector3 target = Partner != null ? Partner.position : _rig.FacePosition + _rig.Root.forward * 2f;
+            Vector3 target = Partner != null ? Partner.position : LookPoint ?? _rig.FacePosition + _rig.Root.forward * 2f;
             _head.Tick(target, delta);
             RestHandsOnTable(delta);
+            _rightHand.Weight = 0f;
             TouchFace(delta);
+            HoldReach(delta);
             _leftHand.Tick();
             _rightHand.Tick();
 
@@ -202,16 +254,18 @@ namespace CrimeEngine.Characters
             _wardrobe.Sweat = _sweat;
         }
 
+        /// <summary>Cues are planned as fractions of the line. A reaction without words is spread over a moment of silence.</summary>
         private void StartDueCues()
         {
+            float progress = _speech.IsSpeaking ? _speech.Progress : (Time.time - _reactedAt) / SilentReactionSeconds;
             for (int i = _cues.Count - 1; i >= 0; i--)
             {
-                if (Time.time < _cues[i].At)
+                if (progress < _cues[i].At)
                 {
                     continue;
                 }
 
-                FacialCue cue = _cues[i].Cue;
+                FacialCue cue = _cues[i];
                 _cues.RemoveAt(i);
                 _face.Play(cue.Kind, cue.Duration, cue.Intensity);
                 switch (cue.Kind)
@@ -232,7 +286,7 @@ namespace CrimeEngine.Characters
         /// <summary>Lays the hands on the real surface of the table instead of near it.</summary>
         private void RestHandsOnTable(float delta)
         {
-            bool isLeaning = _posture == Posture.LeaningForward || _posture == Posture.Collapsed;
+            bool isLeaning = _posture == Posture.LeaningForward || _posture == Posture.Collapsed || _posture == Posture.Writing;
             _handsOnTable = Mathf.MoveTowards(_handsOnTable, isLeaning ? 1f : 0f, delta * 1.5f);
             if (_handsOnTable <= 0f)
             {
@@ -259,7 +313,6 @@ namespace CrimeEngine.Characters
             _touchWeight = Mathf.MoveTowards(_touchWeight, Time.time < _touchUntil ? 1f : 0f, delta * 2.8f);
             if (_touchWeight <= 0f)
             {
-                _rightHand.Weight = 0f;
                 return;
             }
 
@@ -270,16 +323,25 @@ namespace CrimeEngine.Characters
             _rightHand.Weight = _touchWeight;
         }
 
+        private void HoldReach(float delta)
+        {
+            _reachWeight = Mathf.MoveTowards(_reachWeight, _reachTarget, delta * 4.5f);
+            if (_reachWeight <= 0f)
+            {
+                return;
+            }
+
+            float weight = Mathf.SmoothStep(0f, 1f, _reachWeight);
+            TwoBoneIk.Reach(_rig.RightArm, _reachPoint, _rig.Root.right * 0.6f + Vector3.down, weight);
+            _rightHand.Orient(_reachRotation, weight);
+            _rightHand.Curl = _reachCurl;
+            _rightHand.Weight = Mathf.Max(_rightHand.Weight, weight);
+        }
+
         private void OnDestroy()
         {
             _body?.Dispose();
             _wardrobe?.Release();
-        }
-
-        private struct PlannedCue
-        {
-            public FacialCue Cue;
-            public float At;
         }
     }
 }

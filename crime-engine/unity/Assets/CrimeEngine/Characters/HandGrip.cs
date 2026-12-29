@@ -3,18 +3,22 @@ using UnityEngine;
 
 namespace CrimeEngine.Characters
 {
-    /// <summary>Closes the fingers of a hand around something.</summary>
+    /// <summary>Turns a hand and closes its fingers around something.</summary>
     public sealed class HandGrip
     {
         private static readonly string[] Fingers = { "thumb", "index", "middle", "ring", "pinky" };
         private static readonly float[] JointDegrees = { 62f, 78f, 48f };
 
         private readonly List<Joint> _joints = new List<Joint>();
+        private readonly Transform _hand;
+        private readonly Quaternion _offset;
 
         public HandGrip(CharacterRig rig, Side side)
         {
             string suffix = side == Side.Left ? "_l" : "_r";
-            Vector3 wrist = (side == Side.Left ? rig.LeftArm : rig.RightArm).End.position;
+            _hand = (side == Side.Left ? rig.LeftArm : rig.RightArm).End;
+            _offset = Quaternion.identity;
+            Vector3 wrist = _hand.position;
             Transform index = rig.Find("index_01" + suffix);
             Transform pinky = rig.Find("pinky_01" + suffix);
             if (index == null || pinky == null)
@@ -24,6 +28,8 @@ namespace CrimeEngine.Characters
 
             // The two sides of a hand mirror each other, so the palm is on the opposite side of the same product.
             Vector3 palm = Vector3.Cross(index.position - wrist, pinky.position - wrist).normalized * (side == Side.Left ? 1f : -1f);
+            Vector3 fingers = (index.position + pinky.position) * 0.5f - wrist;
+            _offset = Quaternion.Inverse(Quaternion.LookRotation(fingers, -palm)) * _hand.rotation;
             foreach (string finger in Fingers)
             {
                 for (int joint = 1; joint <= 3; joint++)
@@ -49,6 +55,14 @@ namespace CrimeEngine.Characters
 
         /// <summary>0 leaves the fingers to the animation.</summary>
         public float Weight { get; set; }
+
+        /// <summary>Turns the hand without knowing how its bone is oriented.</summary>
+        /// <param name="rotation">Forward is where the fingers point, up is the back of the hand.</param>
+        /// <param name="weight">0 to 1.</param>
+        public void Orient(Quaternion rotation, float weight)
+        {
+            _hand.rotation = Quaternion.Slerp(_hand.rotation, rotation * _offset, weight);
+        }
 
         public void Tick()
         {

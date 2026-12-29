@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CrimeEngine.Core.Model;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CrimeEngine.Characters
 {
@@ -73,6 +74,19 @@ namespace CrimeEngine.Characters
             foreach (Renderer renderer in _model.GetComponentsInChildren<Renderer>(false))
             {
                 Paint(renderer, SkinTones[spec.SkinTone % SkinTones.Length], fabrics[spec.ColorVariant % fabrics.Length], spec.Age);
+            }
+        }
+
+        /// <summary>Hides everything above the neck but keeps its shadow.</summary>
+        public void SetHeadVisible(bool visible)
+        {
+            foreach (Renderer renderer in _model.GetComponentsInChildren<Renderer>(false))
+            {
+                bool isHead = !renderer.name.StartsWith("Outfit_", System.StringComparison.Ordinal) && !renderer.name.StartsWith("Body", System.StringComparison.Ordinal);
+                if (isHead)
+                {
+                    renderer.shadowCastingMode = visible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+                }
             }
         }
 

@@ -1,0 +1,23 @@
+{
+    "name": "CrimeEngine.Gameplay",
+    "rootNamespace": "CrimeEngine.Gameplay",
+    "references": [
+        "CrimeEngine.Core",
+        "CrimeEngine.Services",
+        "CrimeEngine.Rendering",
+        "CrimeEngine.Audio",
+        "CrimeEngine.Characters",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.HighDefinition.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
