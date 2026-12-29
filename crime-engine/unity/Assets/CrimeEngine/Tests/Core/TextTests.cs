@@ -36,6 +36,7 @@ namespace CrimeEngine.Core.Tests
             Assert.That(ArabicShaper.Shape("فحص DNA جديد"), Does.Contain(" AND "));
             Assert.That(ArabicShaper.Shape("قوة 85%"), Does.EndWith("%58"));
             Assert.That(ArabicShaper.Shape("النقاط: +40"), Does.EndWith("04+"));
+            Assert.That(ArabicShaper.Shape("الحرز ح-0013"), Does.EndWith("-3100"));
         }
 
         [Test]

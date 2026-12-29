@@ -70,6 +70,9 @@ namespace CrimeEngine.Gameplay
         /// <summary>The statement that can be doubted or refuted now, or null.</summary>
         public string StatementOnTable { get; private set; }
 
+        /// <summary>How the current answer is given, or null while nobody answers.</summary>
+        public Performance Performance { get; private set; }
+
         /// <summary>0 to 1 through the line that is being spoken. Subtitles follow it.</summary>
         public float SpeechProgress => _suspect != null && _suspect.IsSpeaking ? _suspect.SpeechProgress : 1f;
 
@@ -162,6 +165,7 @@ namespace CrimeEngine.Gameplay
             Destroy(_partner.gameObject);
             _suspect = null;
             Interview = null;
+            Performance = null;
             _pulse.IsRunning = false;
             _mood.Tension = 0f;
             _music.Tension = 0f;
@@ -219,6 +223,7 @@ namespace CrimeEngine.Gameplay
             _isSkipping = false;
             ChooseShot(turn);
             _suspect.React(turn.Performance);
+            Performance = turn.Performance;
             LineStarted?.Invoke(Person.Name, spoken.Text);
             _suspect.Speak(spoken.Text, spoken.Line, Person.Voice.Rate, _settings.VoiceVolume);
             SetPhase(InterviewPhase.Answering);
@@ -229,6 +234,7 @@ namespace CrimeEngine.Gameplay
 
             _suspect.StopSpeaking();
             await WaitAsync(0.35f, token);
+            Performance = null;
             if (turn.Reaction == ReactionKind.Confessed)
             {
                 // The confession is signed at once, before the lawyer or second thoughts arrive.

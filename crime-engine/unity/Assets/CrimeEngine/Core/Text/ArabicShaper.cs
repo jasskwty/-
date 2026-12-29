@@ -135,7 +135,7 @@ namespace CrimeEngine.Core.Text
                     continue;
                 }
 
-                if (IsLeftToRight(c) || IsSign(text, i, end))
+                if (IsLeftToRight(c) || IsSign(text, i, start, end))
                 {
                     int runEnd = RunEnd(text, i, end);
                     for (int k = runEnd - 1; k >= i; k--)
@@ -266,11 +266,15 @@ namespace CrimeEngine.Core.Text
             return close;
         }
 
-        /// <summary>A plus or minus directly in front of a number belongs to it.</summary>
-        private static bool IsSign(string text, int index, int end)
+        /// <summary>
+        /// A plus or minus directly in front of a number belongs to it. After a letter it is only a hyphen, as in the
+        /// number of a seal.
+        /// </summary>
+        private static bool IsSign(string text, int index, int start, int end)
         {
             char c = text[index];
-            return (c == '+' || c == '-') && index + 1 < end && text[index + 1] >= '0' && text[index + 1] <= '9';
+            bool isBeforeNumber = index + 1 < end && text[index + 1] >= '0' && text[index + 1] <= '9';
+            return (c == '+' || c == '-') && isBeforeNumber && (index == start || !char.IsLetter(text[index - 1]));
         }
 
         /// <summary>Digits of either script are written left to right, even inside Arabic.</summary>

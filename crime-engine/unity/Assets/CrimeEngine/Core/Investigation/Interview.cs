@@ -234,7 +234,7 @@ namespace CrimeEngine.Core.Investigation
             RequireRunning();
             Spend(1);
             return Finish(typed.Trim(), reply ?? DialogueBank.Confused(Random("confused")),
-                reply == null ? ReactionKind.DidNotUnderstand : ReactionKind.HeldFirm, Act(null, EmotionKind.Neutral), null, keepTable: true);
+                reply == null ? ReactionKind.DidNotUnderstand : ReactionKind.HeldFirm, Act(null, EmotionKind.Neutral), null);
         }
 
         /// <summary>Puts an earlier statement back on the table, so a new finding can be held against it.</summary>
@@ -264,13 +264,13 @@ namespace CrimeEngine.Core.Investigation
             {
                 Spend(1);
                 _mind.RightsRead = true;
-                return Finish(line, DialogueBank.RightsHeard(_person), ReactionKind.Answered, Act(null, EmotionKind.Neutral), null, keepTable: true);
+                return Finish(line, DialogueBank.RightsHeard(_person), ReactionKind.Answered, Act(null, EmotionKind.Neutral), null);
             }
 
             if (_mind.LawyerPresent && move != InterviewMove.Believe)
             {
                 Spend(1);
-                return Finish(line, DialogueBank.LawyerObjects(_person), ReactionKind.LawyerStepsIn, Act(null, EmotionKind.Neutral), null, keepTable: true);
+                return Finish(line, DialogueBank.LawyerObjects(_person), ReactionKind.LawyerStepsIn, Act(null, EmotionKind.Neutral), null);
             }
 
             Spend(2);
@@ -312,7 +312,7 @@ namespace CrimeEngine.Core.Investigation
 
             if (IsBroken(statement))
             {
-                return Finish(line, DialogueBank.Cornered(_person, Random("again")), ReactionKind.Rattled, Act(statement, EmotionKind.Fear), null, keepTable: true);
+                return Finish(line, DialogueBank.Cornered(_person, Random("again")), ReactionKind.Rattled, Act(statement, EmotionKind.Fear), null);
             }
 
             return Break(line, statement, source);
@@ -389,7 +389,7 @@ namespace CrimeEngine.Core.Investigation
         {
             if (statement == null)
             {
-                return Finish(line, DialogueBank.Believed(_person, Random("believe")), ReactionKind.Reassured, Act(null, EmotionKind.Neutral), null, keepTable: true);
+                return Finish(line, DialogueBank.Believed(_person, Random("believe")), ReactionKind.Reassured, Act(null, EmotionKind.Neutral), null);
             }
 
             double warmth = _person.Personality.Warmth;
@@ -406,7 +406,7 @@ namespace CrimeEngine.Core.Investigation
 
             return MaybeConfide(line, statement)
                    ?? Finish(line, DialogueBank.Believed(_person, Random("believe")), ReactionKind.Reassured,
-                       Act(null, lying ? EmotionKind.Relief : EmotionKind.Neutral), null, keepTable: true);
+                       Act(null, lying ? EmotionKind.Relief : EmotionKind.Neutral), null);
         }
 
         private InterviewTurn Doubt(string line, Statement statement, bool lying)
@@ -433,7 +433,7 @@ namespace CrimeEngine.Core.Investigation
             }
 
             return Finish(line, DialogueBank.Doubted(_person, Random("doubt")), ReactionKind.HeldFirm,
-                Act(statement, emotion), null, keepTable: true);
+                Act(statement, emotion), null);
         }
 
         private InterviewTurn StaySilent(string line, Statement statement, bool lying)
@@ -451,7 +451,7 @@ namespace CrimeEngine.Core.Investigation
             }
 
             return Finish(line, DialogueBank.Silence(_person, _mind, Random("silence")), ReactionKind.HeldFirm,
-                Act(statement, _mind.Stress > 60 ? EmotionKind.Fear : EmotionKind.Neutral), null, keepTable: true);
+                Act(statement, _mind.Stress > 60 ? EmotionKind.Fear : EmotionKind.Neutral), null);
         }
 
         private InterviewTurn Empathize(string line, Statement statement)
@@ -463,7 +463,7 @@ namespace CrimeEngine.Core.Investigation
             _mind.Stress = Limit(_mind.Stress - 6 * effect);
             return MaybeConfide(line, statement)
                    ?? Finish(line, DialogueBank.Comforted(_person, Random("comfort")), ReactionKind.Reassured,
-                       Act(null, _person.Personality.Warmth > 0.4 ? EmotionKind.Sadness : EmotionKind.Neutral), null, keepTable: true);
+                       Act(null, _person.Personality.Warmth > 0.4 ? EmotionKind.Sadness : EmotionKind.Neutral), null);
         }
 
         private InterviewTurn Press(string line, bool lying)
@@ -605,7 +605,7 @@ namespace CrimeEngine.Core.Investigation
             _context.Log($"{_person.Name}: {_person.G("طلب", "طلبت")} حضور محامٍ.");
             _context.Raise(InvestigationEventKind.LawyerRequested, "طلب محامٍ", _person.Name, _person.Id);
             return Finish(line, DialogueBank.AsksForLawyer(Random("lawyer")), ReactionKind.AskedForLawyer, Act(null, EmotionKind.Anger),
-                "حضر المحامي. لم يعد ينفع الضغط ولا الصمت، والأدلة وحدها تتكلم.", keepTable: true);
+                "حضر المحامي. لم يعد ينفع الضغط ولا الصمت، والأدلة وحدها تتكلم.");
         }
 
         private bool IsFurious()
@@ -615,7 +615,7 @@ namespace CrimeEngine.Core.Investigation
 
         private InterviewTurn LeaveIfFuriousOr(string line, string reply, ReactionKind reaction, EmotionKind emotion, string note)
         {
-            return IsFurious() ? Leave(line) : Finish(line, reply, reaction, Act(null, emotion), note, keepTable: true);
+            return IsFurious() ? Leave(line) : Finish(line, reply, reaction, Act(null, emotion), note);
         }
 
         private InterviewTurn Leave(string line)
@@ -624,7 +624,7 @@ namespace CrimeEngine.Core.Investigation
             {
                 _mind.Hostility = 70;
                 return _mind.LawyerPresent
-                    ? Finish(line, DialogueBank.LawyerObjects(_person), ReactionKind.LawyerStepsIn, Act(null, EmotionKind.Anger), null, keepTable: true)
+                    ? Finish(line, DialogueBank.LawyerObjects(_person), ReactionKind.LawyerStepsIn, Act(null, EmotionKind.Anger), null)
                     : CallLawyer(line);
             }
 
@@ -637,7 +637,7 @@ namespace CrimeEngine.Core.Investigation
             return turn;
         }
 
-        private InterviewTurn Finish(string line, string reply, ReactionKind reaction, Performance performance, string note, bool keepTable = false)
+        private InterviewTurn Finish(string line, string reply, ReactionKind reaction, Performance performance, string note)
         {
             _transcript.Add(new TranscriptLine { IsDetective = true, Speaker = "المحقق", Text = line });
             _transcript.Add(new TranscriptLine { Speaker = _person.Name, Text = reply });

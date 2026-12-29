@@ -35,6 +35,12 @@ namespace CrimeEngine.Services
         public float VoiceVolume = 1f;
         public float TextScale = 1f;
 
+        /// <summary>Puts small gestures into words during an interview, for players who cannot make them out.</summary>
+        public bool DescribeGestures = true;
+
+        /// <summary>Lets the colleague suggest where to look next, beyond what is simply unfinished.</summary>
+        public bool ShowHints = true;
+
         public bool UseServer = true;
         public string ServerUrl = "http://127.0.0.1:8787";
         public string ServerToken = string.Empty;

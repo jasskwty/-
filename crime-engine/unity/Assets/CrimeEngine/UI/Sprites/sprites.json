@@ -1,0 +1,10 @@
+{
+  "borders": {
+    "panel": 16,
+    "frame": 18,
+    "paper": 26,
+    "photo": 20,
+    "note": 22,
+    "viewfinder": 44
+  }
+}
