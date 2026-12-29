@@ -42,7 +42,11 @@ namespace CrimeEngine.Core.Investigation
         public List<string> StatementIds { get; set; } = new List<string>();
 
         /// <summary>The detective's own words. Read by the prosecutor, but never a substitute for evidence.</summary>
+        /// <summary>The detective's own reasoning. Optional.</summary>
         public string Rationale { get; set; }
+
+        /// <summary>The prosecutor's opinion of the reasoning, when a language model has read it.</summary>
+        public ArgumentReview Review { get; set; }
     }
 
     public sealed class WarrantDecision

@@ -104,8 +104,10 @@ namespace CrimeEngine.Core.Investigation
                 return null;
             }
 
+            int argument = request.Review?.Points
+                           ?? ArgumentRules.Score(request.Rationale, targetName, Exhibits.Where(e => sources.Contains(e.Id)).Select(e => e.Title));
             WarrantAssessment assessment = WarrantRules.Assess(
-                _context.File, _context.Ledger.Restrict(sources), _context.Ledger, _context.State.HeardStatements, request.Kind, request.TargetId);
+                _context.File, _context.Ledger.Restrict(sources), _context.Ledger, _context.State.HeardStatements, request.Kind, request.TargetId, argument);
             var decision = new WarrantDecision
             {
                 Number = _context.NextSerial("ن"),

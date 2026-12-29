@@ -81,8 +81,10 @@ namespace CrimeEngine.Core.Investigation
         /// <param name="heardStatements">Statements on record, for alibi checks.</param>
         /// <param name="kind">What is being asked for.</param>
         /// <param name="targetId">Character id, or location id for a storage search.</param>
+        /// <param name="argumentPoints">Credit for the written reasoning. It only counts on top of physical grounds.</param>
         public static WarrantAssessment Assess(
-            CaseFile file, FactLedger attached, FactLedger known, ICollection<string> heardStatements, WarrantKind kind, string targetId)
+            CaseFile file, FactLedger attached, FactLedger known, ICollection<string> heardStatements, WarrantKind kind, string targetId,
+            int argumentPoints = 0)
         {
             var result = new WarrantAssessment { Threshold = Threshold(kind, file.Difficulty) };
             switch (kind)
@@ -148,6 +150,7 @@ namespace CrimeEngine.Core.Investigation
                 return result;
             }
 
+            result.Score = Math.Min(100, result.Score + Math.Max(0, Math.Min(ArgumentRules.MaxPoints, argumentPoints)));
             if (result.Score < result.Threshold)
             {
                 result.Refusal = WarrantRefusal.Insufficient;

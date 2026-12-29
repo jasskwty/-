@@ -178,18 +178,21 @@ namespace CrimeEngine.Core.Investigation
             }
         }
 
-        public InterviewTurn Ask(string questionId)
+        /// <param name="questionId">Id of an open question.</param>
+        /// <param name="phrasing">The player's own words, when the question was typed.</param>
+        public InterviewTurn Ask(string questionId, string phrasing = null)
         {
             RequireRunning();
             InterviewQuestion question = Questions.FirstOrDefault(q => q.Id == questionId)
                                          ?? throw new ArgumentException("This question is not open: " + questionId + ".");
+            string line = string.IsNullOrWhiteSpace(phrasing) ? question.Text : phrasing.Trim();
             Spend(3);
             Statement statement = question.EvidenceId == null
                 ? _context.File.FindStatement(question.Id)
                 : _person.Statements.FirstOrDefault(s => s.AboutEvidenceId == question.EvidenceId);
             if (statement == null)
             {
-                return AnswerAboutUnrelatedItem(question);
+                return AnswerAboutUnrelatedItem(question, line);
             }
 
             bool repeated = !_context.State.HeardStatements.Add(statement.Id);
@@ -207,25 +210,31 @@ namespace CrimeEngine.Core.Investigation
 
             string text = repeated ? DialogueBank.AlreadyAnswered(Random("repeat")) + " " + statement.Text : statement.Text;
             EmotionKind emotion = question.Topic == TopicKind.Suspicions && _person.Personality.Aggression > 0.6 ? EmotionKind.Contempt : EmotionKind.Neutral;
-            return Finish(question.Text, text, ReactionKind.Answered, Act(statement, emotion), null);
+            return Finish(line, text, ReactionKind.Answered, Act(statement, emotion), null);
         }
 
-        /// <summary>Asks in the player's own words.</summary>
-        public InterviewTurn AskFreely(string text)
+        /// <summary>The open question closest to what the player typed, or null.</summary>
+        public InterviewQuestion MatchQuestion(string typed)
+        {
+            return QuestionMatcher.Match(typed, Questions);
+        }
+
+        /// <summary>Asks in the player's own words, without any language model.</summary>
+        public InterviewTurn AskFreely(string typed)
+        {
+            InterviewQuestion question = MatchQuestion(typed);
+            return question != null ? Ask(question.Id, typed) : Chat(typed, null);
+        }
+
+        /// <summary>Talk that touches no open question. It tells the detective nothing about the case.</summary>
+        /// <param name="typed">What the detective said.</param>
+        /// <param name="reply">A reply written elsewhere, or null for a stock line.</param>
+        public InterviewTurn Chat(string typed, string reply)
         {
             RequireRunning();
-            InterviewQuestion question = QuestionMatcher.Match(text, Questions);
-            if (question != null)
-            {
-                InterviewTurn turn = Ask(question.Id);
-                turn.DetectiveLine = text.Trim();
-                _transcript[_transcript.Count - 2].Text = turn.DetectiveLine;
-                return turn;
-            }
-
             Spend(1);
-            return Finish(text.Trim(), DialogueBank.Confused(Random("confused")), ReactionKind.DidNotUnderstand,
-                Act(null, EmotionKind.Neutral), null, keepTable: true);
+            return Finish(typed.Trim(), reply ?? DialogueBank.Confused(Random("confused")),
+                reply == null ? ReactionKind.DidNotUnderstand : ReactionKind.HeldFirm, Act(null, EmotionKind.Neutral), null, keepTable: true);
         }
 
         /// <summary>Puts an earlier statement back on the table, so a new finding can be held against it.</summary>
@@ -574,13 +583,13 @@ namespace CrimeEngine.Core.Investigation
             }
         }
 
-        private InterviewTurn AnswerAboutUnrelatedItem(InterviewQuestion question)
+        private InterviewTurn AnswerAboutUnrelatedItem(InterviewQuestion question, string line)
         {
             EvidenceItem item = _context.File.FindEvidence(question.EvidenceId);
             string answer = EvidenceAnswers.For(item, _person);
             _genericAnswers[question.Id] = answer;
             _onTable = question.Id;
-            return Finish(question.Text, answer, ReactionKind.Answered, Act(null, EmotionKind.Neutral), null);
+            return Finish(line, answer, ReactionKind.Answered, Act(null, EmotionKind.Neutral), null);
         }
 
         private InterviewTurn MaybeLawyer(string line)

@@ -13,8 +13,6 @@ namespace CrimeEngine.Core.Investigation
     /// </summary>
     internal static class WarrantLetterWriter
     {
-        private static readonly string[] WordsOfDoubt = { "أظن", "أعتقد", "أشعر", "أشك", "حدس", "إحساس", "يبدو لي", "ربما", "متأكد من داخلي" };
-
         /// <summary>Short reasons for the interface. The letter repeats them in full sentences.</summary>
         public static List<string> Reasons(CaseContext context, WarrantRequest request, WarrantAssessment assessment, string targetName)
         {
@@ -22,6 +20,11 @@ namespace CrimeEngine.Core.Investigation
             foreach (FactSupport ground in assessment.Grounds.Take(4))
             {
                 reasons.Add($"{ground.Fact.Text} المصدر: {SourceName(context.File, ground.SourceId)} ({StrengthWord(ground.Strength)}).");
+            }
+
+            if (request.Review?.Remark != null)
+            {
+                reasons.Add("عن تعليل الطلب: " + request.Review.Remark.Trim());
             }
 
             if (assessment.Approved)
@@ -57,7 +60,7 @@ namespace CrimeEngine.Core.Investigation
                     break;
             }
 
-            string doubt = WordsOfDoubt.FirstOrDefault(w => request.Rationale != null && request.Rationale.Contains(w));
+            string doubt = ArgumentRules.FindDoubt(request.Rationale);
             if (doubt != null)
             {
                 reasons.Add($"وردت في نص الطلب عبارة «{doubt}». النيابة تبني على ما يثبت، لا على ما يُظن.");
