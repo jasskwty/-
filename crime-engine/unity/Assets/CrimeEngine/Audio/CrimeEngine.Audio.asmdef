@@ -1,0 +1,17 @@
+{
+    "name": "CrimeEngine.Audio",
+    "rootNamespace": "CrimeEngine.Audio",
+    "references": [
+        "CrimeEngine.Core",
+        "CrimeEngine.Services"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,17 @@
+{
+    "name": "CrimeEngine.Characters",
+    "rootNamespace": "CrimeEngine.Characters",
+    "references": [
+        "CrimeEngine.Core",
+        "CrimeEngine.Services"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
