@@ -189,6 +189,29 @@ def _table():
     m["Residue"] = lit(picture="Residue", kind="fade", reactive=True, order=6)
     m["TireMarks"] = lit(picture="TireMarks", kind="fade", order=2)
     m["Stains"] = lit(picture="Stains", kind="fade", order=1)
+
+    # People. The game recognises skin, hair and dyed cloth by these names.
+    HAIR = 0x5A4436
+
+    def person(name, picture, **settings):
+        m[name] = lit(picture=picture, folder="People", **settings)
+
+    for gender in ("Male", "Female"):
+        for variant in range(4):
+            person(f"Skin{gender}{variant}", f"Head_{gender}_{variant}", smooth=(0.0, 0.92), subsurface="Skin")
+        person(f"SkinHands{gender}", f"Hands_{gender}", smooth=(0.0, 0.92), subsurface="Skin")
+        person(f"Lash{gender}", f"Lash_{gender}", kind="cutout", double=True, smooth=(0.0, 0.4))
+    for iris in ("Dark", "Brown", "Hazel", "Green"):
+        person("Eye" + iris, "Eye_" + iris, subsurface="Eye")
+    m["Cornea"] = lit("Smooth", kind="glass", alpha=0.0, smooth=(0.93, 0.985), order=1)
+    for brow in ("001", "002", "003", "004", "005", "008", "009", "010", "011", "012"):
+        person("HairBrow" + brow, "Brow_" + brow, tint=HAIR, kind="cutout", double=True, smooth=(0.0, 0.42))
+    person("HairStrands", "HairStrands", tint=HAIR, smooth=(0.0, 0.62))
+    for name in ("HairTail", "HairBob", "HairCurl"):
+        person(name, name, tint=HAIR, kind="cutout", double=True, smooth=(0.0, 0.62), order=1)
+    person("HairLocks", "Locks", tint=HAIR, kind="cutout", double=True, smooth=(0.0, 0.58), order=1)
+    person("Teeth", "Teeth", subsurface="Skin")
+    person("Tongue", "Tongue", smooth=(0.0, 0.8), subsurface="Skin")
     return m
 
 

@@ -7,8 +7,8 @@ together. Blender does the parts that need real geometry: bevels, booleans, subd
 
 import math
 
+import bpy  # Comes first, because it brings bmesh and mathutils with it.
 import bmesh
-import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.geometry import tessellate_polygon

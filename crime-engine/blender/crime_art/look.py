@@ -126,6 +126,13 @@ def dress(material):
         else:
             link(base.outputs["Alpha"], strength.inputs[0])
         link(strength.outputs[0], shader.inputs["Alpha"])
+    if spec.subsurface:
+        # Light wanders a few millimetres under the skin, the red part farthest.
+        spread, reach = {"Skin": ((1.0, 0.42, 0.26), 0.0018), "Eye": ((1.0, 0.62, 0.5), 0.0012)}[spec.subsurface]
+        shader.inputs["Subsurface Weight"].default_value = 1.0
+        shader.inputs["Subsurface Radius"].default_value = spread
+        shader.inputs["Subsurface Scale"].default_value = reach
+        shader.inputs["IOR"].default_value = 1.4
     if spec.coat:
         shader.inputs["Coat Weight"].default_value = spec.coat
         shader.inputs["Coat Roughness"].default_value = 0.04
