@@ -1,0 +1,14 @@
+# Unity writes these with Unix line endings on every system.
+*.asset text eol=lf
+*.mat text eol=lf
+*.meta text eol=lf
+*.prefab text eol=lf
+*.unity text eol=lf
+*.asmdef text eol=lf
+
+*.fbx binary
+*.jpg binary
+*.ogg binary
+*.png binary
+*.ttf binary
+*.wav binary

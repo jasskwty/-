@@ -1,0 +1,11 @@
+<linker>
+  <!-- Cases, settings and the answers of the server are read by reflection, which the linker cannot see. -->
+  <assembly fullname="CrimeEngine.Core" preserve="all" />
+  <assembly fullname="CrimeEngine.Services" preserve="all" />
+
+  <!-- Aes.Create() finds these by their names. -->
+  <assembly fullname="System.Core" ignoreIfMissing="1">
+    <type fullname="System.Security.Cryptography.AesCryptoServiceProvider" preserve="all" />
+    <type fullname="System.Security.Cryptography.AesManaged" preserve="all" />
+  </assembly>
+</linker>
