@@ -1,5 +1,6 @@
 using System;
 using CrimeEngine.Audio;
+using CrimeEngine.Characters;
 using CrimeEngine.Core.Model;
 using CrimeEngine.Rendering;
 using UnityEngine;
@@ -19,8 +20,8 @@ namespace CrimeEngine.Gameplay
             public GameObject Model;
 
             [Tooltip("Place of the model in front of the eye, in metres.")] public Vector3 Offset;
-            [Tooltip("Place of the hand on the model.")] public Transform Grip;
-            [Range(0f, 1f), Tooltip("How far the fingers close.")] public float Curl;
+            [Tooltip("The wrist on the model. Forward is where the fingers point, up is the back of the hand.")] public Transform Grip;
+            public ArmPose Arm;
         }
 
         private const float MagnifierFieldOfView = 19f;
@@ -209,7 +210,7 @@ namespace CrimeEngine.Gameplay
             model.SetPositionAndRotation(_detective.EyePosition + look * (_held.Offset + lowered), look);
             if (_held.Grip != null)
             {
-                _detective.Actor.Reach(_held.Grip.position, _held.Grip.rotation, _held.Curl);
+                _detective.Actor.Reach(_held.Grip.position, _held.Grip.rotation, _held.Arm);
             }
         }
     }

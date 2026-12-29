@@ -1,5 +1,6 @@
 using System;
 using CrimeEngine.Audio;
+using CrimeEngine.Characters;
 using CrimeEngine.Core.Investigation;
 using CrimeEngine.Rendering;
 using UnityEngine;
@@ -18,9 +19,14 @@ namespace CrimeEngine.Gameplay
         private const float DetailSeconds = 0.55f;
         private const float AnySideSeconds = 1.3f;
         private const float DegreesPerLook = 3.2f;
-        private const float LargestInHand = 0.16f;
+        private const float LargestInHand = 0.105f;
         private const float WallMargin = 0.15f;
 
+        /// <summary>The middle of the palm seen from the wrist.</summary>
+        private static readonly Vector3 Palm = new Vector3(0f, -0.025f, 0.09f);
+
+        /// <summary>An open hand with its palm up that comes from the lower right.</summary>
+        private static readonly Quaternion OpenHand = Quaternion.Euler(-12f, -30f, 178f);
         [SerializeField, Tooltip("A small lamp beside the camera, so that no detail drowns in the dark.")] private Light lamp;
 
         private GameControls _controls;
@@ -198,8 +204,9 @@ namespace CrimeEngine.Gameplay
             body.SetPositionAndRotation(_lift < 1f ? Vector3.Lerp(_home.TransformPoint(_homePosition), position, t) : position, rotation);
             if (_item.Radius < LargestInHand)
             {
-                Vector3 palm = center + _view * new Vector3(0.03f, -_item.Radius - 0.035f, 0f);
-                _detective.Actor.Reach(palm, _view * Quaternion.Euler(-12f, -30f, 178f), 0.35f);
+                Quaternion hand = _view * OpenHand;
+                Vector3 rest = center + _view * Vector3.down * (_item.Radius + 0.012f);
+                _detective.Actor.Reach(rest - hand * Palm, hand, new ArmPose(0.32f, 0.3f));
             }
         }
 

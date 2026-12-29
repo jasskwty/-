@@ -9,8 +9,9 @@ from . import clothes, faces, human
 # The people of the library are taller than their furniture expects.
 HEIGHTS = {"male": 1.775, "female": 1.650}
 
-# Degrees of the three joints of a finger in a fist, as in the game.
+# Degrees of the three joints of a finger and of the thumb in a fist, as in the game.
 FIST = (62.0, 78.0, 48.0)
+THUMB = (26.0, 52.0, 62.0)
 FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 
 FRONT, UP, LEFT = np.array([0.0, -1.0, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
@@ -185,16 +186,18 @@ class Pose:
         s = self.skeleton
         palm, straight = s.palm(side)
         curls = dict(zip(FINGERS[1:], np.broadcast_to(curl, 4)), thumb=thumb)
+        # Fingers close towards the palm, the thumb across it.
+        across = unit(unit(s.place(f"pinky_01_{side}") - s.place(f"index_01_{side}")) + palm * 0.25)
         middle = self._way(f"middle_01_{side}")
         for finger in FINGERS:
             for joint in (1, 2, 3):
                 name = f"{finger}_0{joint}_{side}"
                 i = s.index[name]
                 way = unit(s.tail[i] - s.head[i])
-                axis = np.cross(way, palm)
+                axis = np.cross(way, across if finger == "thumb" else palm)
                 if np.linalg.norm(axis) < 1e-3:
                     continue
-                degrees = FIST[joint - 1] * curls[finger] * (0.45 if finger == "thumb" else 1.0)
+                degrees = (THUMB if finger == "thumb" else FIST)[joint - 1] * curls[finger]
                 if joint == 1 and finger not in ("thumb", "middle"):
                     flat, goal = (v - palm * (v @ palm) for v in (way, middle))
                     angle = math.degrees(math.atan2(np.cross(flat, goal) @ palm, flat @ goal))

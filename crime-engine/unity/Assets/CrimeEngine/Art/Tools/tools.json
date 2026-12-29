@@ -1,0 +1,94 @@
+{
+ "tools": [
+  {
+   "tool": "Flashlight",
+   "offset": [
+    0.17,
+    -0.15,
+    0.36
+   ],
+   "curl": 0.52,
+   "thumb": 0.62,
+   "elbow": [
+    1.0,
+    -0.45,
+    0.2
+   ]
+  },
+  {
+   "tool": "UvLight",
+   "offset": [
+    0.17,
+    -0.15,
+    0.36
+   ],
+   "curl": 0.46,
+   "thumb": 0.5,
+   "elbow": [
+    1.0,
+    -0.45,
+    0.2
+   ]
+  },
+  {
+   "tool": "Magnifier",
+   "offset": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "curl": 0.62,
+   "thumb": 0.7,
+   "elbow": [
+    0.6,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "tool": "FingerprintPowder",
+   "offset": [
+    0.09,
+    -0.07,
+    0.4
+   ],
+   "curl": 0.5,
+   "thumb": 0.35,
+   "elbow": [
+    0.6,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "tool": "EvidenceBag",
+   "offset": [
+    0.1,
+    -0.12,
+    0.36
+   ],
+   "curl": 0.12,
+   "thumb": 0.3,
+   "elbow": [
+    0.6,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "tool": "Camera",
+   "offset": [
+    0.1,
+    -0.16,
+    0.34
+   ],
+   "curl": 0.42,
+   "thumb": 0.3,
+   "elbow": [
+    0.6,
+    -1.0,
+    0.0
+   ]
+  }
+ ]
+}

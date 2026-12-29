@@ -25,13 +25,17 @@ namespace CrimeEngine.Gameplay
         private const float ShoulderDistance = 1.9f;
         private const float PushForce = 1.1f;
         private const float TouchSeconds = 0.55f;
+        private const float PalmReach = 0.14f;
 
-        /// <summary>The eyes sit in front of the spine, which keeps the chest out of the view when looking down.</summary>
+        /// <summary>The eyes sit in front of the spine. A head that looks down goes further out, past the collar.</summary>
         private const float EyeForward = 0.13f;
+        private const float NodForward = 0.10f;
+        private const float NodDrop = 0.035f;
 
         /// <summary>Who crouches and looks at the floor bends over it. The magnifier would not reach it otherwise.</summary>
         private const float LeanDrop = 0.3f;
         private const float LeanForward = 0.12f;
+        private const float LeanDegrees = 40f;
 
         [SerializeField] private CharacterActor actor;
 
@@ -66,11 +70,15 @@ namespace CrimeEngine.Gameplay
 
         public Quaternion LookRotation => _look;
 
-        public Vector3 EyePosition => transform.position + Vector3.up * EyeHeight + Flat(_look * Vector3.forward) * (EyeForward + LeanForward * Lean);
+        public Vector3 EyePosition =>
+            transform.position + Vector3.up * EyeHeight + Flat(_look * Vector3.forward) * (EyeForward + LeanForward * Lean + NodForward * Nod);
 
         public float Speed => new Vector2(_velocity.x, _velocity.z).magnitude;
 
-        private float EyeHeight => Mathf.Lerp(StandingHeight, CrouchedHeight, _crouch) - EyeDrop - LeanDrop * Lean;
+        private float EyeHeight => Mathf.Lerp(StandingHeight, CrouchedHeight, _crouch) - EyeDrop - LeanDrop * Lean - NodDrop * Nod;
+
+        /// <summary>0 to 1 while the head bends down.</summary>
+        private float Nod => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(20f, 75f, _pitch));
 
         private float Lean => _crouch * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(15f, 60f, _pitch));
 
@@ -109,7 +117,8 @@ namespace CrimeEngine.Gameplay
             Vector3 direction = point - EyePosition;
             if (direction.sqrMagnitude < 1.4f)
             {
-                actor.Reach(point, Quaternion.LookRotation(direction), 0.5f);
+                Quaternion hand = Quaternion.LookRotation(direction);
+                actor.Reach(point - hand * Vector3.forward * PalmReach, hand, new ArmPose(0.35f, 0.3f));
                 _touchUntil = Time.time + TouchSeconds;
             }
         }
@@ -162,7 +171,7 @@ namespace CrimeEngine.Gameplay
             }
 
             actor.LookPoint = EyePosition + _look * Vector3.forward * 4f;
-            actor.Move(Speed, _crouch);
+            actor.Move(Speed, _crouch, LeanDegrees * Lean);
         }
 
         private void Turn()

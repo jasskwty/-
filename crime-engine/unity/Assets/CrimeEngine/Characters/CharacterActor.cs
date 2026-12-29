@@ -23,10 +23,17 @@ namespace CrimeEngine.Characters
     [DefaultExecutionOrder(100)]
     public sealed class CharacterActor : MonoBehaviour
     {
+        /// <summary>Height of the table for which the movements were made.</summary>
+        private const float TableHeight = 0.745f;
         private const float TableReach = 0.35f;
+        private const float TableTolerance = 0.12f;
         private const float WalkSpeed = 1.55f;
         private const float RunSpeed = 3.9f;
         private const float SilentReactionSeconds = 2.5f;
+
+        /// <summary>A hand that rubs the side of the neck, seen from between the eyes. The fingers go up and around it.</summary>
+        private static readonly Vector3 WristAtNeck = new Vector3(0.085f, -0.21f, 0.02f);
+        private static readonly Quaternion HandAtNeck = Quaternion.LookRotation(new Vector3(-0.2f, 0.55f, -0.8f), new Vector3(1f, 0.1f, -0.1f));
 
         [SerializeField] private Animator animator;
         [SerializeField] private CharacterClips clips;
@@ -56,7 +63,7 @@ namespace CrimeEngine.Characters
         private float _handsOnTable;
         private Vector3 _reachPoint;
         private Quaternion _reachRotation;
-        private float _reachCurl;
+        private ArmPose _reachPose;
         private float _reachTarget;
         private float _reachWeight;
 
@@ -97,21 +104,23 @@ namespace CrimeEngine.Characters
         /// <summary>Walks, runs or stands, for a character that moves through the room.</summary>
         /// <param name="speed">Metres per second along the floor.</param>
         /// <param name="crouch">0 upright, 1 crouched.</param>
-        public void Move(float speed, float crouch)
+        /// <param name="bend">Degrees by which the back bends to follow the view to the floor.</param>
+        public void Move(float speed, float crouch, float bend)
         {
             _posture = Posture.Standing;
+            _layers.Bend = bend;
             _body.Move(speed, WalkSpeed, RunSpeed, crouch);
         }
 
         /// <summary>Brings the right hand to a point and closes it around what is there.</summary>
-        /// <param name="point">Where the palm should be.</param>
+        /// <param name="wrist">Where the wrist should be.</param>
         /// <param name="rotation">Forward is where the fingers point, up is the back of the hand.</param>
-        /// <param name="curl">0 is a flat hand, 1 a fist.</param>
-        public void Reach(Vector3 point, Quaternion rotation, float curl)
+        /// <param name="pose">How far the hand closes and where the elbow goes.</param>
+        public void Reach(Vector3 wrist, Quaternion rotation, ArmPose pose)
         {
-            _reachPoint = point;
+            _reachPoint = wrist;
             _reachRotation = rotation;
-            _reachCurl = curl;
+            _reachPose = pose;
             _reachTarget = 1f;
         }
 
@@ -227,12 +236,14 @@ namespace CrimeEngine.Characters
             _layers.IsFrozen = isFrozen;
             _eyes.IsFrozen = isFrozen;
             _layers.SpeechEnergy = _face.SpeechEnergy;
+            Vector3 leftWrist = _rig.LeftArm.End.position;
+            Vector3 rightWrist = _rig.RightArm.End.position;
             _layers.Tick(delta);
             _feet.Tick(delta);
 
             Vector3 target = Partner != null ? Partner.position : LookPoint ?? _rig.FacePosition + _rig.Root.forward * 2f;
             _head.Tick(target, delta);
-            RestHandsOnTable(delta);
+            RestHandsOnTable(leftWrist, rightWrist, delta);
             _rightHand.Weight = 0f;
             TouchFace(delta);
             HoldReach(delta);
@@ -283,8 +294,11 @@ namespace CrimeEngine.Characters
             }
         }
 
-        /// <summary>Lays the hands on the real surface of the table instead of near it.</summary>
-        private void RestHandsOnTable(float delta)
+        /// <summary>
+        /// Keeps the hands on the table while the body above them breathes, leans and speaks. The movements lay them on a
+        /// table of their own height; on another one they rise or sink by the difference.
+        /// </summary>
+        private void RestHandsOnTable(Vector3 leftWrist, Vector3 rightWrist, float delta)
         {
             bool isLeaning = _posture == Posture.LeaningForward || _posture == Posture.Collapsed || _posture == Posture.Writing;
             _handsOnTable = Mathf.MoveTowards(_handsOnTable, isLeaning ? 1f : 0f, delta * 1.5f);
@@ -293,18 +307,25 @@ namespace CrimeEngine.Characters
                 return;
             }
 
-            Rest(_rig.LeftArm, -_rig.Root.right);
-            Rest(_rig.RightArm, _rig.Root.right);
+            Rest(_rig.LeftArm, leftWrist);
+            Rest(_rig.RightArm, rightWrist);
         }
 
-        private void Rest(Limb arm, Vector3 outward)
+        private void Rest(Limb arm, Vector3 wrist)
         {
-            Vector3 hand = arm.End.position;
-            if (Physics.Raycast(hand + Vector3.up * TableReach, Vector3.down, out RaycastHit hit, TableReach * 2f, solid, QueryTriggerInteraction.Ignore))
+            if (!Physics.Raycast(wrist + Vector3.up * TableReach, Vector3.down, out RaycastHit hit, TableReach * 2f, solid, QueryTriggerInteraction.Ignore))
             {
-                var place = new Vector3(hand.x, hit.point.y + 0.035f, hand.z);
-                TwoBoneIk.Reach(arm, place, outward + Vector3.down * 0.6f, _handsOnTable);
+                return;
             }
+
+            float missing = hit.point.y - (_rig.Root.position.y + TableHeight);
+            if (Mathf.Abs(missing) > TableTolerance)
+            {
+                return;
+            }
+
+            Vector3 elbow = arm.Lower.position - Vector3.Lerp(arm.Upper.position, arm.End.position, 0.5f);
+            TwoBoneIk.Reach(arm, wrist + Vector3.up * missing, elbow, _handsOnTable);
         }
 
         /// <summary>A hand that goes to the neck or the mouth calms its owner. Interrogators watch for it.</summary>
@@ -317,10 +338,12 @@ namespace CrimeEngine.Characters
             }
 
             Quaternion face = _rig.FaceRotation;
-            Vector3 neck = _rig.FacePosition + face * new Vector3(0.075f, -0.17f, -0.03f);
-            TwoBoneIk.Reach(_rig.RightArm, neck, _rig.Root.right + Vector3.down, Mathf.SmoothStep(0f, 1f, _touchWeight));
-            _rightHand.Curl = 0.4f;
-            _rightHand.Weight = _touchWeight;
+            float weight = Mathf.SmoothStep(0f, 1f, _touchWeight);
+            TwoBoneIk.Reach(_rig.RightArm, _rig.FacePosition + face * WristAtNeck, _rig.Root.right + Vector3.down, weight);
+            _rightHand.Orient(face * HandAtNeck, weight);
+            _rightHand.Curl = 0.3f;
+            _rightHand.Thumb = 0.2f;
+            _rightHand.Weight = weight;
         }
 
         private void HoldReach(float delta)
@@ -332,9 +355,10 @@ namespace CrimeEngine.Characters
             }
 
             float weight = Mathf.SmoothStep(0f, 1f, _reachWeight);
-            TwoBoneIk.Reach(_rig.RightArm, _reachPoint, _rig.Root.right * 0.6f + Vector3.down, weight);
+            TwoBoneIk.Reach(_rig.RightArm, _reachPoint, _rig.Root.TransformDirection(_reachPose.Elbow), weight);
             _rightHand.Orient(_reachRotation, weight);
-            _rightHand.Curl = _reachCurl;
+            _rightHand.Curl = _reachPose.Curl;
+            _rightHand.Thumb = _reachPose.Thumb;
             _rightHand.Weight = Mathf.Max(_rightHand.Weight, weight);
         }
 

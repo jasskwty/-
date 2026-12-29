@@ -17,9 +17,6 @@ SEAT, TABLE, EDGE = 0.487, 0.745, -0.46
 
 WALK_SPEED, RUN_SPEED = 1.55, 3.9
 
-# The player sees through the eyes of this body. They stay this far in front of the middle of the feet.
-EYES = -0.135
-
 
 def wave(t, seconds, times, phase=0.0):
     """A sine that fits `times` into the clip, so that its end meets its beginning."""
@@ -353,7 +350,7 @@ def sit_write(skeleton, t, seconds):
     x = 0.035 - 0.070 * along + 0.0022 * writing * math.sin(quick * 33)
     y = 0.0030 * writing * math.sin(quick * 41 + 1) + 0.012 * (1 if t / seconds < 0.5 else -1) * math.sin(math.pi * min(1, line * 8))
     pose.arm("r", [x - 0.055, EDGE - 0.150 + y, top + 0.012 + 0.012 * lifted], [-1.0, 0.35, -0.25], [0.52, -0.85, -0.10], [-0.74, -0.22, 0.64])
-    pose.fingers("r", (0.46, 0.50, 0.60, 0.66), 0.52)
+    pose.fingers("r", (0.46, 0.50, 0.60, 0.66), 0.34)
     return pose
 
 

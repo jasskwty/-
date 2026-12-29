@@ -67,6 +67,23 @@ namespace CrimeEngine.Core.Tests
             }
         }
 
+        [TestCaseSource(nameof(Kinds))]
+        public void PeopleOfOneCaseLookAndSoundDifferent(CrimeCategory category, int difficulty)
+        {
+            foreach (CaseFile file in Files(category, difficulty))
+            {
+                foreach (IGrouping<Gender, Character> group in file.Characters.GroupBy(c => c.Gender))
+                {
+                    int possible = Math.Min(group.Count(), 4);
+                    Assert.That(group.Select(c => c.Appearance.HeadVariant).Distinct().Count(), Is.EqualTo(possible), "heads, seed " + file.Seed);
+                    Assert.That(group.Select(c => c.Voice.VoiceIndex).Distinct().Count(), Is.EqualTo(possible), "voices, seed " + file.Seed);
+                }
+
+                Character first = file.Characters[0];
+                Assert.That(first.Appearance.HeadVariant >= 2, Is.EqualTo(first.Age >= 45), "seed " + file.Seed);
+            }
+        }
+
         [Test]
         public void TheSameSeedGivesTheSameCase()
         {

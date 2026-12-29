@@ -4,6 +4,7 @@ import math
 
 import bpy
 import numpy as np
+from scipy import ndimage
 
 from . import paths
 from .look import cycles, dress_all
@@ -93,6 +94,13 @@ def bake(name, high, low, size=1024, reach=0.004, occlusion_distance=0.08, sampl
     occlusion = run("AO", count=samples)[..., 0]
     rough = run("ROUGHNESS")[..., 0]
     metal = _through(source, run, "Metallic")[..., 0]
+
+    # In deep folds a ray misses the high shape or meets the wrong side of it: the normal points sideways or the place
+    # is inside another fold. Such places take over what lies next to them.
+    missed = (_through(source, run, None)[..., 0] < 0.98) | (normal[..., 2] < 0.67) | (occlusion < 0.04)
+    missed = ndimage.binary_dilation(missed)
+    nearest = tuple(ndimage.distance_transform_edt(missed, return_distances=False, return_indices=True))
+    base, normal, occlusion, rough, metal = (data[nearest] for data in (base, normal, occlusion, rough, metal))
     folder = paths.folder("Textures", "Baked")
     picture(folder / f"{name}_Base.jpg", base)
     picture(folder / f"{name}_Normal.png", normal)
@@ -105,7 +113,9 @@ def bake(name, high, low, size=1024, reach=0.004, occlusion_distance=0.08, sampl
 
 
 def _through(source, run, name, **options):
-    """Bakes one input of the surface shader. Blender has no pass for metal, and its colour pass leaves metals black."""
+    """Bakes one input of the surface shader. Blender has no pass for metal, and its colour pass leaves metals black.
+
+    Without a name everything that is hit becomes white."""
     changed = []
     for slot in source.data.materials:
         tree = slot.node_tree
@@ -113,8 +123,10 @@ def _through(source, run, name, **options):
         shader = next(n for n in tree.nodes if n.bl_idname == "ShaderNodeBsdfPrincipled")
         before = output.inputs[0].links[0].from_socket
         light = tree.nodes.new("ShaderNodeEmission")
-        entry = shader.inputs[name]
-        if entry.links:
+        entry = shader.inputs[name] if name else None
+        if entry is None:
+            light.inputs[0].default_value = (1, 1, 1, 1)
+        elif entry.links:
             tree.links.new(entry.links[0].from_socket, light.inputs[0])
         elif entry.type == "RGBA":
             light.inputs[0].default_value = entry.default_value

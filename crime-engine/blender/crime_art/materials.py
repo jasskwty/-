@@ -205,7 +205,7 @@ def _table():
     for iris in ("Dark", "Brown", "Hazel", "Green"):
         person("Eye" + iris, "Eye_" + iris, subsurface="Eye")
     m["Cornea"] = lit("Smooth", kind="glass", alpha=0.0, smooth=(0.93, 0.985), order=1)
-    for brow in ("001", "002", "003", "004", "005", "008", "009", "010", "011", "012"):
+    for brow in ("002", "005", "008", "009", "010", "011", "012"):
         person("HairBrow" + brow, "Brow_" + brow, tint=HAIR, kind="cutout", double=True, smooth=(0.0, 0.42))
     person("HairStrands", "HairStrands", tint=HAIR, smooth=(0.0, 0.62))
     for name in ("HairTail", "HairBob", "HairCurl"):

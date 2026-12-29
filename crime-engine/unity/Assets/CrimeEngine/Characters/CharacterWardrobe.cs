@@ -15,7 +15,7 @@ namespace CrimeEngine.Characters
 
         private static readonly Color[] SkinTones =
         {
-            new Color(1f, 0.93f, 0.87f), new Color(0.93f, 0.8f, 0.69f), new Color(0.78f, 0.61f, 0.49f), new Color(0.55f, 0.4f, 0.31f)
+            new Color(1f, 0.94f, 0.89f), new Color(0.93f, 0.82f, 0.73f), new Color(0.79f, 0.66f, 0.56f), new Color(0.53f, 0.43f, 0.37f)
         };
 
         private static readonly Dictionary<OutfitKind, Color[]> Fabrics = new Dictionary<OutfitKind, Color[]>

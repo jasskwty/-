@@ -28,6 +28,9 @@ namespace CrimeEngine.Characters
         /// <summary>Degrees. Positive leans towards the other person.</summary>
         public float Lean { get; set; }
 
+        /// <summary>Degrees by which the back bends forward at once, for a body that follows the view of the player.</summary>
+        public float Bend { get; set; }
+
         /// <summary>0 to 1.</summary>
         public float ShoulderTension { get; set; }
 
@@ -56,8 +59,9 @@ namespace CrimeEngine.Characters
             float inhale = Mathf.Sin(_phase);
             float sway = (Mathf.PerlinNoise(now * 0.17f, _seed) - 0.5f) * 2f;
 
-            _rig.Spine.rotation = Quaternion.AngleAxis(_lean * 0.5f, right) * Quaternion.AngleAxis(sway * 1.2f, forward) * _rig.Spine.rotation;
-            _rig.Chest.rotation = Quaternion.AngleAxis(_lean * 0.5f - inhale * 0.8f + _beat * 1.5f, right) * _rig.Chest.rotation;
+            float lean = (_lean + Bend) * 0.5f;
+            _rig.Spine.rotation = Quaternion.AngleAxis(lean, right) * Quaternion.AngleAxis(sway * 1.2f, forward) * _rig.Spine.rotation;
+            _rig.Chest.rotation = Quaternion.AngleAxis(lean - inhale * 0.8f + _beat * 1.5f, right) * _rig.Chest.rotation;
 
             float raise = _shoulders * 7f + inhale * (0.7f + _shoulders) + _beat * 1.2f;
             _rig.LeftShoulder.rotation = Quaternion.AngleAxis(-raise, forward) * _rig.LeftShoulder.rotation;

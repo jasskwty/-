@@ -155,6 +155,14 @@ def dress_all():
             material["dressed"] = True
 
 
+def recolor(name, value):
+    """Gives a dressed material another tint, as the wardrobe of the game does."""
+    material = bpy.data.materials.get(name)
+    if material and material.node_tree:
+        mix = next(n for n in material.node_tree.nodes if n.bl_idname == "ShaderNodeMix" and n.blend_type == "MULTIPLY")
+        mix.inputs[7].default_value = linear(value)
+
+
 def reset():
     """An empty file."""
     bpy.ops.wm.read_factory_settings(use_empty=True)

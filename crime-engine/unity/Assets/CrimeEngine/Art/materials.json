@@ -1,8 +1,21 @@
 {
  "materials": [
   {
+   "name": "AbayaTrim",
+   "surface": "FabricVelvet",
+   "tint": 2763312,
+   "double": true,
+   "tile": 0.4
+  },
+  {
    "name": "AccessCard",
    "picture": "AccessCard"
+  },
+  {
+   "name": "Agal",
+   "surface": "FabricVelvet",
+   "tint": 1710620,
+   "tile": 0.05
   },
   {
    "name": "AlarmFace",
@@ -99,6 +112,15 @@
    "name": "BurnerScreen",
    "picture": "BurnerScreen",
    "glow": 60
+  },
+  {
+   "name": "ButtonPearl",
+   "surface": "PlasticFine",
+   "smooth": [
+    0.5,
+    0.9
+   ],
+   "tile": 0.11
   },
   {
    "name": "CameraScreen",
@@ -243,6 +265,18 @@
    "tile": 0.4
   },
   {
+   "name": "Cornea",
+   "surface": "Smooth",
+   "kind": "glass",
+   "smooth": [
+    0.93,
+    0.985
+   ],
+   "alpha": 0.0,
+   "order": 1,
+   "tile": 0.6
+  },
+  {
    "name": "CrateLabel",
    "picture": "CrateLabel"
   },
@@ -303,6 +337,30 @@
    "picture": "EnvelopeFront"
   },
   {
+   "name": "EyeBrown",
+   "picture": "Eye_Brown",
+   "folder": "People",
+   "subsurface": "Eye"
+  },
+  {
+   "name": "EyeDark",
+   "picture": "Eye_Dark",
+   "folder": "People",
+   "subsurface": "Eye"
+  },
+  {
+   "name": "EyeGreen",
+   "picture": "Eye_Green",
+   "folder": "People",
+   "subsurface": "Eye"
+  },
+  {
+   "name": "EyeHazel",
+   "picture": "Eye_Hazel",
+   "folder": "People",
+   "subsurface": "Eye"
+  },
+  {
    "name": "FabricLinen",
    "surface": "FabricLinen",
    "tile": 0.25
@@ -311,6 +369,72 @@
    "name": "FabricSofa",
    "surface": "FabricSofa",
    "tile": 0.3
+  },
+  {
+   "name": "FabricTintAbaya",
+   "picture": "FabricTintAbaya",
+   "folder": "Baked",
+   "smooth": [
+    0.0,
+    0.62
+   ],
+   "double": true,
+   "detail": "Weave",
+   "repeat": 22.0
+  },
+  {
+   "name": "FabricTintDishdasha",
+   "picture": "FabricTintDishdasha",
+   "folder": "Baked",
+   "smooth": [
+    0.0,
+    0.62
+   ],
+   "double": true,
+   "detail": "Weave",
+   "repeat": 22.0
+  },
+  {
+   "name": "FabricTintHijab",
+   "picture": "FabricTintHijab",
+   "folder": "Baked",
+   "smooth": [
+    0.0,
+    0.6
+   ],
+   "double": true,
+   "detail": "Weave",
+   "repeat": 12.0
+  },
+  {
+   "name": "FabricTintPlain",
+   "surface": "FabricCotton",
+   "double": true,
+   "tile": 0.15
+  },
+  {
+   "name": "FabricTintShirt",
+   "picture": "Casual",
+   "folder": "People",
+   "double": true,
+   "detail": "Weave",
+   "repeat": 34.0
+  },
+  {
+   "name": "FabricTintSuit",
+   "picture": "Suit",
+   "folder": "People",
+   "double": true,
+   "detail": "Weave",
+   "repeat": 26.0
+  },
+  {
+   "name": "FabricTintWork",
+   "picture": "Work",
+   "folder": "People",
+   "double": true,
+   "detail": "Weave",
+   "repeat": 26.0
   },
   {
    "name": "FabricVelvet",
@@ -342,6 +466,18 @@
    "name": "Foam",
    "surface": "Foam",
    "tile": 0.4
+  },
+  {
+   "name": "Ghutra",
+   "picture": "Ghutra",
+   "folder": "Baked",
+   "smooth": [
+    0.0,
+    0.6
+   ],
+   "double": true,
+   "detail": "Weave",
+   "repeat": 14.0
   },
   {
    "name": "Glass",
@@ -470,6 +606,152 @@
    "tile": 0.5
   },
   {
+   "name": "HairBob",
+   "picture": "HairBob",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.62
+   ],
+   "double": true,
+   "order": 1
+  },
+  {
+   "name": "HairBrow002",
+   "picture": "Brow_002",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.42
+   ],
+   "double": true
+  },
+  {
+   "name": "HairBrow005",
+   "picture": "Brow_005",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.42
+   ],
+   "double": true
+  },
+  {
+   "name": "HairBrow008",
+   "picture": "Brow_008",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.42
+   ],
+   "double": true
+  },
+  {
+   "name": "HairBrow009",
+   "picture": "Brow_009",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.42
+   ],
+   "double": true
+  },
+  {
+   "name": "HairBrow010",
+   "picture": "Brow_010",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.42
+   ],
+   "double": true
+  },
+  {
+   "name": "HairBrow011",
+   "picture": "Brow_011",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.42
+   ],
+   "double": true
+  },
+  {
+   "name": "HairBrow012",
+   "picture": "Brow_012",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.42
+   ],
+   "double": true
+  },
+  {
+   "name": "HairCurl",
+   "picture": "HairCurl",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.62
+   ],
+   "double": true,
+   "order": 1
+  },
+  {
+   "name": "HairLocks",
+   "picture": "Locks",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.58
+   ],
+   "double": true,
+   "order": 1
+  },
+  {
+   "name": "HairStrands",
+   "picture": "HairStrands",
+   "folder": "People",
+   "tint": 5915702,
+   "smooth": [
+    0.0,
+    0.62
+   ]
+  },
+  {
+   "name": "HairTail",
+   "picture": "HairTail",
+   "folder": "People",
+   "tint": 5915702,
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.62
+   ],
+   "double": true,
+   "order": 1
+  },
+  {
    "name": "Jacket",
    "picture": "Jacket",
    "folder": "Baked",
@@ -477,6 +759,14 @@
     0.0,
     0.9
    ]
+  },
+  {
+   "name": "Jeans",
+   "picture": "Casual",
+   "folder": "People",
+   "double": true,
+   "detail": "Weave",
+   "repeat": 26.0
   },
   {
    "name": "Keyboard",
@@ -598,6 +888,28 @@
    "name": "LaptopScreen",
    "picture": "LaptopScreen",
    "glow": 220
+  },
+  {
+   "name": "LashFemale",
+   "picture": "Lash_Female",
+   "folder": "People",
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.4
+   ],
+   "double": true
+  },
+  {
+   "name": "LashMale",
+   "picture": "Lash_Male",
+   "folder": "People",
+   "kind": "cutout",
+   "smooth": [
+    0.0,
+    0.4
+   ],
+   "double": true
   },
   {
    "name": "Leaf",
@@ -931,6 +1243,16 @@
    "order": 4
   },
   {
+   "name": "ShoesDress",
+   "picture": "ShoesDress",
+   "folder": "People"
+  },
+  {
+   "name": "ShoesWork",
+   "picture": "ShoesWork",
+   "folder": "People"
+  },
+  {
    "name": "SignExit",
    "picture": "SignExit",
    "glow": 180
@@ -949,6 +1271,106 @@
     1.0
    ],
    "tile": 0.5
+  },
+  {
+   "name": "SkinFemale0",
+   "picture": "Head_Female_0",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
+  },
+  {
+   "name": "SkinFemale1",
+   "picture": "Head_Female_1",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
+  },
+  {
+   "name": "SkinFemale2",
+   "picture": "Head_Female_2",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
+  },
+  {
+   "name": "SkinFemale3",
+   "picture": "Head_Female_3",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
+  },
+  {
+   "name": "SkinHandsFemale",
+   "picture": "Hands_Female",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
+  },
+  {
+   "name": "SkinHandsMale",
+   "picture": "Hands_Male",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
+  },
+  {
+   "name": "SkinMale0",
+   "picture": "Head_Male_0",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
+  },
+  {
+   "name": "SkinMale1",
+   "picture": "Head_Male_1",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
+  },
+  {
+   "name": "SkinMale2",
+   "picture": "Head_Male_2",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
+  },
+  {
+   "name": "SkinMale3",
+   "picture": "Head_Male_3",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.92
+   ],
+   "subsurface": "Skin"
   },
   {
    "name": "SofaBeige",
@@ -1076,6 +1498,14 @@
    "tile": 1.0
   },
   {
+   "name": "SuitShirt",
+   "picture": "Suit",
+   "folder": "People",
+   "double": true,
+   "detail": "Weave",
+   "repeat": 40.0
+  },
+  {
    "name": "TableSteel",
    "surface": "SteelPainted",
    "tint": 9344664,
@@ -1098,6 +1528,12 @@
    "tile": 0.6
   },
   {
+   "name": "Teeth",
+   "picture": "Teeth",
+   "folder": "People",
+   "subsurface": "Skin"
+  },
+  {
    "name": "Terrazzo",
    "surface": "Terrazzo",
    "tile": 1.2
@@ -1118,6 +1554,16 @@
    "picture": "TireMarks",
    "kind": "fade",
    "order": 2
+  },
+  {
+   "name": "Tongue",
+   "picture": "Tongue",
+   "folder": "People",
+   "smooth": [
+    0.0,
+    0.8
+   ],
+   "subsurface": "Skin"
   },
   {
    "name": "Toolmark",
@@ -1223,6 +1669,22 @@
    "name": "WoodWalnut",
    "surface": "WoodWalnut",
    "tile": 1.2
+  },
+  {
+   "name": "WorkMetal",
+   "picture": "Work",
+   "folder": "People",
+   "metal": 0.6,
+   "double": true
+  },
+  {
+   "name": "WorkShirt",
+   "picture": "Casual",
+   "folder": "People",
+   "tint": 12172736,
+   "double": true,
+   "detail": "Weave",
+   "repeat": 34.0
   }
  ]
 }

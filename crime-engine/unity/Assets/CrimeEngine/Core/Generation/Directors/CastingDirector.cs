@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CrimeEngine.Core.Common;
@@ -10,6 +11,10 @@ namespace CrimeEngine.Core.Generation.Directors
     internal static class CastingDirector
     {
         private const int HeadVariants = 4;
+
+        /// <summary>The first two heads are young, the last two are not.</summary>
+        private const int MatureHead = 2;
+        private const int MatureAge = 45;
         private const int VoicesPerGender = 4;
 
         public static void Run(CaseComposition c)
@@ -139,10 +144,10 @@ namespace CrimeEngine.Core.Generation.Directors
             character.PoliceRecord = CreatePoliceRecord(character, random);
             character.HasSamplesOnFile = character.PoliceRecord != Backgrounds.NoRecord && random.Chance(0.5);
             character.ConsentsToSamples = culpritRole == CulpritRole.None ? random.Chance(0.8) : random.Chance(0.12);
-            character.Appearance = CreateAppearance(random, role, character);
+            character.Appearance = CreateAppearance(c, random, role, character);
             character.Voice = new VoiceSpec
             {
-                VoiceIndex = random.Range(0, VoicesPerGender),
+                VoiceIndex = ChooseVoice(c, gender, random.Range(0, VoicesPerGender)),
                 Pitch = (float)(1.04 - (character.Age - 20) * 0.0035),
                 Rate = (float)random.Range(0.94, 1.06)
             };
@@ -184,7 +189,7 @@ namespace CrimeEngine.Core.Generation.Directors
             return random.Pick(Backgrounds.OldRecords);
         }
 
-        private static AppearanceSpec CreateAppearance(DeterministicRandom random, RoleDefinition role, Character character)
+        private static AppearanceSpec CreateAppearance(CaseComposition c, DeterministicRandom random, RoleDefinition role, Character character)
         {
             OutfitKind outfit = random.Pick(character.Gender == Gender.Male ? role.MaleOutfits : role.FemaleOutfits);
             HeadwearKind headwear = HeadwearKind.None;
@@ -201,12 +206,45 @@ namespace CrimeEngine.Core.Generation.Directors
             {
                 Gender = character.Gender,
                 Age = character.Age,
-                HeadVariant = random.Range(0, HeadVariants),
+                HeadVariant = ChooseHead(c, character, random.Range(0, HeadVariants)),
                 SkinTone = random.Range(0, 4),
                 Outfit = outfit,
                 Headwear = headwear,
                 ColorVariant = random.Range(0, 6)
             };
+        }
+
+        /// <summary>A head that fits the age, unless another person of the case has it already.</summary>
+        private static int ChooseHead(CaseComposition c, Character character, int wish)
+        {
+            int own = character.Age >= MatureAge ? MatureHead : 0;
+            int other = MatureHead - own;
+            int first = wish % MatureHead;
+            int second = 1 - first;
+            return FirstUnused(
+                new[] { own + first, own + second, other + first, other + second },
+                head => c.File.Characters.Any(o => o.Gender == character.Gender && o.Appearance.HeadVariant == head));
+        }
+
+        /// <summary>People of one case can be told apart with closed eyes.</summary>
+        private static int ChooseVoice(CaseComposition c, Gender gender, int wish)
+        {
+            return FirstUnused(
+                Enumerable.Range(wish, VoicesPerGender).Select(i => i % VoicesPerGender).ToArray(),
+                voice => c.File.Characters.Any(o => o.Gender == gender && o.Voice.VoiceIndex == voice));
+        }
+
+        private static int FirstUnused(int[] wishes, Func<int, bool> isUsed)
+        {
+            foreach (int wish in wishes)
+            {
+                if (!isUsed(wish))
+                {
+                    return wish;
+                }
+            }
+
+            return wishes[0];
         }
 
         private static void CreateHome(CaseComposition c, DeterministicRandom random, Character character)
