@@ -160,7 +160,7 @@ def villa_study(s):
     s.loop("RainWindow", room.place("E", 3.0, 0.2, 1.6), 0.9, 1.0, 9)
     s.loop("RoomTone", (0, 0, 1.5), 0.35, 2, 14)
     s.loop("CityNight", room.place("E", 3.0, -1.0, 1.6), 0.3, 1.5, 12)
-    s.set(haze=0.4, reverb=0.28, exposure=-0.6)
+    s.set(haze=0.4, reverb=0.28, exposure=-0.6, reflection=0.17)
 
 
 @place
@@ -231,7 +231,7 @@ def apartment(s):
     s.loop("RoomTone", (0, 0, 1.4), 0.3, 2, 14)
     s.tint("RoomWallN", "PlasterBlue", [0x7E8E99, 0x8D8478, 0x74836F, 0x9A7F74])
     s.tint("Sofa", "SofaGray", [0x8E9298, 0x6B86A6, 0xC9B79C, 0x7B8F7E])
-    s.set(haze=0.3, reverb=0.25, exposure=-0.5)
+    s.set(haze=0.3, reverb=0.25, exposure=-0.5, reflection=0.26)
 
 
 @place
@@ -294,7 +294,7 @@ def suspect_residence(s):
     s.tint("RoomWallE", "PlasterGreen", [0x8D9A8A, 0x9C9282, 0x8496A0, 0xA58F86])
     s.tint("RoomWallS", "PlasterGreen", [0x8D9A8A, 0x9C9282, 0x8496A0, 0xA58F86])
     s.tint("RoomWallW", "PlasterGreen", [0x8D9A8A, 0x9C9282, 0x8496A0, 0xA58F86])
-    s.set(haze=0.35, reverb=0.3, exposure=-0.5)
+    s.set(haze=0.35, reverb=0.3, exposure=-0.5, reflection=0.31)
 
 
 @place
@@ -379,7 +379,7 @@ def jewelry_store(s):
     s.loop("RainWindow", room.place("S", 4.8, 0.3, 1.6), 1.0, 1.5, 11)
     s.loop("AirConditioning", (3.0, 2.8, 2.9), 0.4, 1, 9)
     s.loop("CityNight", room.place("S", 4.8, -1.0, 1.6), 0.6, 1.5, 13)
-    s.set(haze=0.32, reverb=0.45, exposure=-0.6)
+    s.set(haze=0.32, reverb=0.45, exposure=-0.6, reflection=0.28)
 
 
 @place
@@ -460,7 +460,7 @@ def warehouse(s):
     s.loop("RainRoof", (0, 0, 5.8), 1.0, 5.0, 22)
     s.loop("NeonHum", (8.75, 0.9, 2.55), 0.35, 0.6, 5)
     s.loop("RoomTone", (0, 0, 2.5), 0.4, 4, 24)
-    s.set(haze=0.7, reverb=0.85, exposure=-0.5)
+    s.set(haze=0.7, reverb=0.85, exposure=-0.5, reflection=0.1)
 
 
 def tube_rods(*ends):
@@ -517,7 +517,7 @@ def storage_unit(s):
     s.loop("NeonHum", (0.2, 0.2, 2.45), 0.6, 0.6, 7)
     s.loop("RainRoof", (0, 0, 2.8), 0.7, 2.0, 12)
     s.loop("RoomTone", (0, 0, 1.4), 0.4, 2, 14)
-    s.set(haze=0.65, reverb=0.7, exposure=-0.6)
+    s.set(haze=0.65, reverb=0.7, exposure=-0.6, reflection=0.15)
 
 
 @place
@@ -587,7 +587,7 @@ def corporate_office(s):
     s.loop("AirConditioning", (0, 0, 2.8), 0.5, 2, 13)
     s.loop("OfficeMurmur", (-3, 0, 1.4), 0.3, 1.5, 10)
     s.loop("RainWindow", room.place("E", 3.4, 0.2, 1.5), 0.7, 1.0, 9)
-    s.set(haze=0.2, reverb=0.25, exposure=-0.4)
+    s.set(haze=0.2, reverb=0.25, exposure=-0.4, reflection=0.16)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -662,7 +662,7 @@ def headquarters(s):
     s.loop("RainWindow", room.place("E", 3.75, 0.2, 1.6), 0.9, 1.2, 10)
     s.loop("AirConditioning", (0, 0, 3.2), 0.3, 2, 13)
     s.loop("CityNight", room.place("E", 3.75, -1.0, 1.6), 0.4, 1.5, 12)
-    s.set(haze=0.5, reverb=0.35, exposure=-0.7)
+    s.set(haze=0.5, reverb=0.35, exposure=-0.7, reflection=0.19)
 
 
 @place
@@ -714,7 +714,7 @@ def interrogation_room(s):
     s.loop("RainWindow", room.place("E", 1.7, 0.15, 1.6), 1.0, 0.9, 9)
     s.loop("NeonHum", (-0.35, 0.15, 2.05), 0.75, 0.5, 6)
     s.loop("RoomTone", (0, 0, 1.4), 0.4, 2, 12)
-    s.set(haze=0.85, reverb=0.55, exposure=-0.8)
+    s.set(haze=0.85, reverb=0.55, exposure=-0.8, reflection=0.11)
 
 
 @place
@@ -786,7 +786,7 @@ def forensics_lab(s):
     s.loop("LabEquipment", (-4.6, 3.2, 1.2), 0.6, 1.0, 9)
     s.loop("FridgeHum", room.place("W", 2.9, 0.4, 0.5), 0.5, 0.7, 6)
     s.loop("AirConditioning", (0, 0, 2.9), 0.5, 2, 14)
-    s.set(haze=0.12, reverb=0.5, exposure=-0.3)
+    s.set(haze=0.12, reverb=0.5, exposure=-0.3, reflection=0.62)
 
 
 @place
@@ -841,7 +841,7 @@ def prosecutor_office(s):
     s.probe((-w / 2, -d / 2, 0), (w / 2, d / 2, h))
     s.loop("RainWindow", room.place("N", 4.0, 0.2, 1.8), 0.7, 1.2, 10)
     s.loop("RoomTone", (0, 0, 1.6), 0.35, 2, 14)
-    s.set(haze=0.4, reverb=0.32, exposure=-0.5)
+    s.set(haze=0.4, reverb=0.32, exposure=-0.5, reflection=0.22)
 
 
 def build(kind):

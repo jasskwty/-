@@ -291,6 +291,7 @@ namespace CrimeEngine.Gameplay
             graphics.Changed += OnGraphicsChanged;
             cases.CaseOpened += OnCaseOpened;
             cases.CaseLeft += OnCaseLeft;
+            cases.SaveFailed += OnSaveFailed;
             crimeScene.Found += OnEvidenceFound;
             crimeScene.Handled += OnEvidenceHandled;
             inspection.Examined += OnExamined;
@@ -464,7 +465,12 @@ namespace CrimeEngine.Gameplay
             }
 
             await TransitionAsync(Session.Dossier.Title, EnterFieldAsync);
-            OpenScreen(ScreenKind.Briefing);
+
+            // The player may have left again while the curtain was opening.
+            if (Mode == GameMode.Field)
+            {
+                OpenScreen(ScreenKind.Briefing);
+            }
         }
 
         private async Task ContinueCaseAsync()
@@ -638,9 +644,10 @@ namespace CrimeEngine.Gameplay
             Cursor.visible = !isFree;
         }
 
+        /// <summary>Shows what has been waiting. Nobody could read it behind the curtain.</summary>
         private void ReleaseNotices()
         {
-            while (_held.Count > 0)
+            while (Mode != GameMode.Traveling && _held.Count > 0)
             {
                 Noticed?.Invoke(_held.Dequeue());
             }
@@ -682,6 +689,11 @@ namespace CrimeEngine.Gameplay
             time.Attach(null);
             laboratory.Attach(null);
             prosecutor.Attach(null);
+        }
+
+        private void OnSaveFailed()
+        {
+            Notify(NoticeKind.Warning, "تعذّر حفظ القضية", "تحقق من المساحة الخالية في القرص. يمكنك متابعة اللعب، لكن التقدّم لن يُحفظ.");
         }
 
         private void OnCaseEvent(InvestigationEvent raised)

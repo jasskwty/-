@@ -3,7 +3,7 @@
  "points": [
   {
    "kind": "WindowFrame",
-   "slot": 1,
+   "slot": 0,
    "at": [
     2.85,
     1.2,
@@ -22,7 +22,7 @@
   },
   {
    "kind": "DoorHandle",
-   "slot": 1,
+   "slot": 0,
    "at": [
     0.4315,
     0.85,
@@ -41,7 +41,7 @@
   },
   {
    "kind": "Counter",
-   "slot": 1,
+   "slot": 0,
    "at": [
     2.64,
     1.0,
@@ -60,7 +60,7 @@
   },
   {
    "kind": "Counter",
-   "slot": 2,
+   "slot": 1,
    "at": [
     -0.56,
     1.0,
@@ -79,7 +79,7 @@
   },
   {
    "kind": "Shelf",
-   "slot": 1,
+   "slot": 0,
    "at": [
     4.105,
     1.09667,
@@ -98,7 +98,7 @@
   },
   {
    "kind": "Shelf",
-   "slot": 2,
+   "slot": 1,
    "at": [
     2.145,
     1.09667,
@@ -117,7 +117,7 @@
   },
   {
    "kind": "Shelf",
-   "slot": 3,
+   "slot": 2,
    "at": [
     1.405,
     1.09667,
@@ -136,7 +136,7 @@
   },
   {
    "kind": "UnderRug",
-   "slot": 1,
+   "slot": 0,
    "at": [
     1.72021,
     0.0,
@@ -156,7 +156,7 @@
   },
   {
    "kind": "UnderRug",
-   "slot": 2,
+   "slot": 1,
    "at": [
     1.87577,
     0.0,
@@ -176,7 +176,7 @@
   },
   {
    "kind": "SeatCushion",
-   "slot": 1,
+   "slot": 0,
    "at": [
     4.14,
     0.47696,
@@ -195,7 +195,7 @@
   },
   {
    "kind": "UnderFurniture",
-   "slot": 1,
+   "slot": 0,
    "at": [
     4.05,
     0.0,
@@ -214,7 +214,7 @@
   },
   {
    "kind": "UnderFurniture",
-   "slot": 2,
+   "slot": 1,
    "at": [
     4.06,
     0.0,
@@ -233,7 +233,7 @@
   },
   {
    "kind": "UnderFurniture",
-   "slot": 3,
+   "slot": 2,
    "at": [
     1.97852,
     0.0,
@@ -252,7 +252,7 @@
   },
   {
    "kind": "SideTable",
-   "slot": 1,
+   "slot": 0,
    "at": [
     3.03,
     0.42,
@@ -271,7 +271,7 @@
   },
   {
    "kind": "SideTable",
-   "slot": 2,
+   "slot": 1,
    "at": [
     3.09,
     0.42,
@@ -290,7 +290,7 @@
   },
   {
    "kind": "SideTable",
-   "slot": 3,
+   "slot": 2,
    "at": [
     3.0,
     0.42,
@@ -309,7 +309,7 @@
   },
   {
    "kind": "Drawer",
-   "slot": 1,
+   "slot": 0,
    "at": [
     -4.255,
     0.5395,
@@ -330,7 +330,7 @@
   },
   {
    "kind": "Drawer",
-   "slot": 2,
+   "slot": 1,
    "at": [
     -4.255,
     0.5395,
@@ -351,7 +351,7 @@
   },
   {
    "kind": "DeskTop",
-   "slot": 1,
+   "slot": 0,
    "at": [
     -4.19,
     0.76,
@@ -370,7 +370,7 @@
   },
   {
    "kind": "DeskTop",
-   "slot": 2,
+   "slot": 1,
    "at": [
     -4.19,
     0.76,
@@ -389,7 +389,7 @@
   },
   {
    "kind": "DeskTop",
-   "slot": 3,
+   "slot": 2,
    "at": [
     -4.6,
     0.76,
@@ -408,7 +408,7 @@
   },
   {
    "kind": "DeskTop",
-   "slot": 4,
+   "slot": 3,
    "at": [
     -4.6,
     0.76,
@@ -427,7 +427,7 @@
   },
   {
    "kind": "Computer",
-   "slot": 1,
+   "slot": 0,
    "at": [
     -4.415,
     0.763,
@@ -446,7 +446,7 @@
   },
   {
    "kind": "Safe",
-   "slot": 1,
+   "slot": 0,
    "at": [
     -4.45,
     0.7474,
@@ -483,7 +483,7 @@
   },
   {
    "kind": "Cabinet",
-   "slot": 1,
+   "slot": 0,
    "at": [
     -0.524,
     1.138,
@@ -503,7 +503,7 @@
   },
   {
    "kind": "Cabinet",
-   "slot": 2,
+   "slot": 1,
    "at": [
     -1.076,
     1.138,
@@ -523,7 +523,7 @@
   },
   {
    "kind": "TrashBin",
-   "slot": 1,
+   "slot": 0,
    "at": [
     -2.55,
     0.20423,
@@ -542,7 +542,7 @@
   },
   {
    "kind": "TrashBin",
-   "slot": 2,
+   "slot": 1,
    "at": [
     -1.35,
     0.20423,
@@ -561,7 +561,7 @@
   },
   {
    "kind": "WindowGlass",
-   "slot": 1,
+   "slot": 0,
    "at": [
     2.05,
     0.0,
@@ -580,7 +580,7 @@
   },
   {
    "kind": "WallSurface",
-   "slot": 1,
+   "slot": 0,
    "at": [
     -4.799,
     1.5,
@@ -599,7 +599,7 @@
   },
   {
    "kind": "WallSurface",
-   "slot": 2,
+   "slot": 1,
    "at": [
     4.799,
     1.5,
@@ -618,7 +618,7 @@
   },
   {
    "kind": "CeilingCorner",
-   "slot": 1,
+   "slot": 0,
    "at": [
     -4.73,
     3.02867,
@@ -637,7 +637,7 @@
   },
   {
    "kind": "FloorOpen",
-   "slot": 1,
+   "slot": 0,
    "at": [
     -0.4,
     0.0,
@@ -656,7 +656,7 @@
   },
   {
    "kind": "FloorOpen",
-   "slot": 2,
+   "slot": 1,
    "at": [
     -2.3,
     0.0,
@@ -675,7 +675,7 @@
   },
   {
    "kind": "FloorOpen",
-   "slot": 3,
+   "slot": 2,
    "at": [
     -3.2,
     0.0,
@@ -694,7 +694,7 @@
   },
   {
    "kind": "FloorOpen",
-   "slot": 4,
+   "slot": 3,
    "at": [
     -1.75,
     0.0,
@@ -713,7 +713,7 @@
   },
   {
    "kind": "Body",
-   "slot": 1,
+   "slot": 0,
    "at": [
     2.75,
     0.0,
@@ -1845,5 +1845,6 @@
  "haze": 0.32,
  "reverb": 0.45,
  "exposure": -0.6,
+ "reflection": 0.28,
  "balance": -42.7
 }

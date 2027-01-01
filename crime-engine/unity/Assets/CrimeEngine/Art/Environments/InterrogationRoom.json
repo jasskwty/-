@@ -391,5 +391,6 @@
  "haze": 0.85,
  "reverb": 0.55,
  "exposure": -0.8,
+ "reflection": 0.11,
  "balance": -23.8
 }

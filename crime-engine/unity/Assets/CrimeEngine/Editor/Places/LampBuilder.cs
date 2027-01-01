@@ -16,11 +16,6 @@ namespace CrimeEngine.Editor
     /// </summary>
     internal sealed class LampBuilder
     {
-        /// <summary>
-        /// Share of the light of a lamp that comes back from the room. Measured against path traced pictures of the places.
-        /// </summary>
-        private const float BounceShare = 0.45f;
-
         /// <summary>Weaker lamps leave no visible reflection.</summary>
         private const float BounceThreshold = 200f;
 
@@ -229,7 +224,7 @@ namespace CrimeEngine.Editor
             var light = item.GetComponent<Light>();
             light.range = Mathf.Max(6f, bounce.Range);
             light.lightUnit = LightUnit.Lumen;
-            light.intensity = LightUnitUtils.ConvertIntensity(light, bounce.Lumen * BounceShare, LightUnit.Lumen, LightUnit.Candela);
+            light.intensity = LightUnitUtils.ConvertIntensity(light, bounce.Lumen * _description.Reflection, LightUnit.Lumen, LightUnit.Candela);
 
             // Walls and wooden floors take some of the blue out of it.
             light.useColorTemperature = true;

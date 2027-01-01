@@ -169,6 +169,8 @@ class Stage:
             options.setdefault(group[1], []).append(name)
         for key, part in piece.parts.items():
             child = self._object(f"{name}_{key}", part.shape, part.pivot, 0.0, thing)
+            if part.target is not None and use is False:
+                continue  # Nothing is hidden below this rug, so nobody has to lift it.
             self.data["moving"].append(child.name)
             if part.motion:
                 self.data["openables"].append({
@@ -204,10 +206,11 @@ class Stage:
     # -- What the game needs to know ----------------------------------------------------------------------------------
 
     def point(self, kind, at, up=UP, front=FRONT, part=None, cover=None, outside=None):
-        slot = self._count.get(kind, 0) + 1
-        if not self.searchable or slot > SLOTS[kind]:
+        # The game counts the slots of a kind from 0.
+        slot = self._count.get(kind, 0)
+        if not self.searchable or slot >= SLOTS[kind]:
             return
-        self._count[kind] = slot
+        self._count[kind] = slot + 1
         entry = {"kind": kind, "slot": slot, "at": unity(at), "up": unity(up), "forward": unity(front)}
         if part:
             entry["part"] = part

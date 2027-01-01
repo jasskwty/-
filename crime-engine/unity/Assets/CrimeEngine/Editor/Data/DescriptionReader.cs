@@ -40,13 +40,20 @@ namespace CrimeEngine.Editor
 
             public override bool CanConvert(Type type)
             {
-                return type == typeof(Vector3) || type == typeof(Vector2);
+                Type value = Nullable.GetUnderlyingType(type) ?? type;
+                return value == typeof(Vector3) || value == typeof(Vector2);
             }
 
             public override object ReadJson(JsonReader reader, Type type, object existing, JsonSerializer serializer)
             {
+                Type optional = Nullable.GetUnderlyingType(type);
+                if (optional != null && reader.TokenType == JsonToken.Null)
+                {
+                    return null;
+                }
+
                 JArray numbers = JArray.Load(reader);
-                int length = type == typeof(Vector3) ? 3 : 2;
+                int length = (optional ?? type) == typeof(Vector3) ? 3 : 2;
                 if (numbers.Count != length)
                 {
                     throw new JsonSerializationException("Expected " + length + " numbers at " + reader.Path + ".");

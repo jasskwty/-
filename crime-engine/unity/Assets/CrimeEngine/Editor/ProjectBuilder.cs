@@ -31,7 +31,7 @@ namespace CrimeEngine.Editor
 
         private static readonly Step[] Steps =
         {
-            new Step("Render pipeline", 1f, (log, _) => log.Try("Render pipeline", PipelineStep.Run)),
+            new Step("Render pipeline", 1f, (log, _) => PipelineStep.Run()),
             new Step("Materials", 3f, (log, progress) => MaterialStep.Run(log, value => progress(string.Empty, value))),
             new Step("Models", 6f, (log, progress) => ModelStep.Run(log, value => progress(string.Empty, value))),
             new Step("Evidence", 2f, (log, progress) => EvidenceStep.Run(log, value => progress(string.Empty, value))),
@@ -119,7 +119,8 @@ namespace CrimeEngine.Editor
                 {
                     float before = done;
                     Report(step.Name, before / total);
-                    step.Work(log, (detail, value) => Report(detail.Length > 0 ? step.Name + ": " + detail : step.Name, (before + step.Weight * value) / total));
+                    log.Try(step.Name, () => step.Work(log, (detail, value) =>
+                        Report(detail.Length > 0 ? step.Name + ": " + detail : step.Name, (before + step.Weight * value) / total)));
                     done += step.Weight;
                 }
             }

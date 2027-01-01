@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CrimeEngine.Audio;
+using CrimeEngine.Core.Generation.Content;
 using CrimeEngine.Core.Model;
 using CrimeEngine.Gameplay;
 using CrimeEngine.Rendering;
@@ -162,6 +163,17 @@ namespace CrimeEngine.Editor
             }
         }
 
+        /// <summary>Cases are written before anybody has seen the room, so every spot they may use has to exist.</summary>
+        private IEnumerable<string> MissingPoints()
+        {
+            return EnvironmentCatalog.IsSearchable(_kind)
+                ? from anchor in EnvironmentCatalog.Slots
+                  from slot in Enumerable.Range(0, anchor.Value)
+                  where !_description.Points.Any(point => point.Kind == anchor.Key && point.Slot == slot)
+                  select anchor.Key + " " + slot
+                : Enumerable.Empty<string>();
+        }
+
         private Openable AddOpenable(OpenablePart mark)
         {
             Transform item = Find(mark.Part);
@@ -244,6 +256,11 @@ namespace CrimeEngine.Editor
 
         private object[] AddPoints(IReadOnlyDictionary<string, Openable> openables)
         {
+            foreach (string missing in MissingPoints())
+            {
+                _log.Error(_kind + " has no place for evidence at " + missing + ".");
+            }
+
             Transform group = Group("Points");
             return _description.Points.Select(mark =>
             {

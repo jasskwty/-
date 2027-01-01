@@ -29,20 +29,6 @@
    "seconds": 0.9,
    "open": "DrawerOpen",
    "close": "DrawerClose"
-  },
-  {
-   "part": "Rug_Cloth",
-   "motion": "Shape",
-   "axis": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "amount": 1.0,
-   "noun": "طرف السجادة",
-   "seconds": 1.0,
-   "open": "RugLift",
-   "close": "RugLift"
   }
  ],
  "lamps": [
@@ -413,7 +399,6 @@
  "moving": [
   "Desk_Right",
   "Desk_Left",
-  "Rug_Cloth",
   "Clock_Hour",
   "Clock_Minute",
   "Clock_Second"
@@ -439,5 +424,6 @@
  "haze": 0.4,
  "reverb": 0.32,
  "exposure": -0.5,
+ "reflection": 0.22,
  "balance": -57.4
 }

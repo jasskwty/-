@@ -37,6 +37,9 @@ namespace CrimeEngine.Editor
         public float Haze;
         public float Reverb;
         public float Exposure;
+
+        /// <summary>Share of the light of the lamps that comes back from the room, measured in path traced pictures of it.</summary>
+        public float Reflection;
         public float Balance;
     }
 

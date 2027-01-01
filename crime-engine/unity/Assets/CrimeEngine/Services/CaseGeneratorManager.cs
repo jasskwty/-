@@ -22,12 +22,16 @@ namespace CrimeEngine.Services
 
         private SaveStore _store;
         private CancellationTokenSource _running;
+        private bool _isSaveFailing;
 
         /// <summary>A new or reopened case is ready to be played.</summary>
         public event Action<InvestigationSession> CaseOpened;
 
         /// <summary>The player returned to the menu.</summary>
         public event Action CaseLeft;
+
+        /// <summary>The disk is full or refuses to be written to. Raised once until a save works again.</summary>
+        public event Action SaveFailed;
 
         public InvestigationSession Session { get; private set; }
 
@@ -99,7 +103,7 @@ namespace CrimeEngine.Services
                 Open(session);
                 return session;
             }
-            catch (Exception exception) when (exception is VaultException || exception is IOException)
+            catch (Exception exception) when (exception is VaultException || exception is IOException || exception is UnauthorizedAccessException)
             {
                 Debug.LogWarning("The saved case cannot be opened: " + exception.Message);
                 return null;
@@ -113,18 +117,33 @@ namespace CrimeEngine.Services
                 return;
             }
 
-            if (Session.IsClosed)
+            try
             {
-                _store.Delete();
-                return;
-            }
+                if (Session.IsClosed)
+                {
+                    _store.Delete();
+                    return;
+                }
 
-            _store.Write(Session.Save(_store.Vault), new SaveSummary
+                var summary = new SaveSummary
+                {
+                    Title = Session.Dossier.Title,
+                    Clock = Session.Clock.DateText + " – " + Session.Clock.ClockText,
+                    TimeLeft = Session.Clock.TimeLeftText
+                };
+                _store.Write(Session.Save(_store.Vault), summary);
+                _isSaveFailing = false;
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
-                Title = Session.Dossier.Title,
-                Clock = Session.Clock.DateText + " – " + Session.Clock.ClockText,
-                TimeLeft = Session.Clock.TimeLeftText
-            });
+                // The case goes on in memory, and the next save may work again.
+                Debug.LogWarning("The case cannot be saved: " + exception.Message);
+                if (!_isSaveFailing)
+                {
+                    _isSaveFailing = true;
+                    SaveFailed?.Invoke();
+                }
+            }
         }
 
         public void LeaveCase()

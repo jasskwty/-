@@ -14,6 +14,7 @@ namespace CrimeEngine.UI
 
         private CanvasGroup _group;
         private TMP_Text _caption;
+        private int _orders;
 
         public void Create(UiKit kit)
         {
@@ -37,17 +38,27 @@ namespace CrimeEngine.UI
 
         public async Task OpenAsync(CancellationToken token)
         {
-            await FadeAsync(0f, OpenSeconds, token);
-            _group.blocksRaycasts = false;
+            if (await FadeAsync(0f, OpenSeconds, token))
+            {
+                _group.blocksRaycasts = false;
+            }
         }
 
-        private async Task FadeAsync(float target, float seconds, CancellationToken token)
+        /// <summary>
+        /// The player can already leave again while the curtain is still opening. Only the last order counts then, or both
+        /// would pull at it forever.
+        /// </summary>
+        /// <returns>False when another order has taken over.</returns>
+        private async Task<bool> FadeAsync(float target, float seconds, CancellationToken token)
         {
-            while (!Mathf.Approximately(_group.alpha, target))
+            int order = ++_orders;
+            while (order == _orders && !Mathf.Approximately(_group.alpha, target))
             {
                 _group.alpha = Mathf.MoveTowards(_group.alpha, target, Time.unscaledDeltaTime / seconds);
                 await Awaitable.NextFrameAsync(token);
             }
+
+            return order == _orders;
         }
     }
 }
