@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- The rules of the game, compiled from the same files as the Unity project, for the browser. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CA1416;IL2026;IL2104</NoWarn>
+    <DebugType>none</DebugType>
+    <RootNamespace>CrimeEngine.Web</RootNamespace>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../unity/Assets/CrimeEngine/Core/**/*.cs" LinkBase="Core" Exclude="../../unity/Assets/CrimeEngine/Core/Security/CaseVault.cs" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <TrimmerRootAssembly Include="Brain" />
+    <TrimmerRootAssembly Include="Newtonsoft.Json" />
+    <TrimmerRootAssembly Include="System.Collections" />
+  </ItemGroup>
+</Project>

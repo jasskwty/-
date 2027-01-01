@@ -1,0 +1,25 @@
+{
+  "Files": [
+    {
+      "Id": "/home/user/-/crime-engine/web/brain/wwwroot/index.html",
+      "PackagePath": "staticwebassets/index.html"
+    },
+    {
+      "Id": "obj/Release/net8.0/staticwebassets/msbuild.Brain.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj/Release/net8.0/staticwebassets/msbuild.build.Brain.props",
+      "PackagePath": "build\\Brain.props"
+    },
+    {
+      "Id": "obj/Release/net8.0/staticwebassets/msbuild.buildMultiTargeting.Brain.props",
+      "PackagePath": "buildMultiTargeting\\Brain.props"
+    },
+    {
+      "Id": "obj/Release/net8.0/staticwebassets/msbuild.buildTransitive.Brain.props",
+      "PackagePath": "buildTransitive\\Brain.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

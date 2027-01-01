@@ -1,0 +1,2 @@
+/home/user/-/crime-engine/web/brain/bin/Release/net8.0/publish/Brain.runtimeconfig.json
+/home/user/-/crime-engine/web/brain/bin/Release/net8.0/publish/web.config
